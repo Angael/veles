@@ -17,8 +17,10 @@
 ## CI/CD
 - Avoid GitHub Actions and GitHub CI/CD for sensitive prod workflows; this repo is public
 - Pushing to `main` makes Dokploy pull, install, and deploy to prod
-- Never run Drizzle commands yourself; leave them to the human user. Exception: the `sync` skill (`sync down` / `sync up`) runs `db:generate`, `db:reset` and `db:migrate:prod` when the user invokes it.
-- DB migrations need to be run before pushing/merging to `main`
+- Never run Drizzle commands yourself; leave them to the human user. Exception: when the user asks to sync or merge a PR, run the steps below.
+- Before push: if both `main` and the branch added migrations (conflict or same number), save the branch SQL, delete the branch's `packages/db/drizzle` SQL and snapshot files, take main's `meta/_journal.json`, and run `pnpm db:generate`. Stop and ask if the new SQL differs in meaning or drizzle-kit prompts. Then run `pnpm db:reset`.
+- Before merge to `main`: show the SQL of migrations this branch adds. Stop and ask if any is destructive (`DROP`, `TRUNCATE`, `ALTER ... TYPE`, `NOT NULL` without default, data-deleting `DELETE`/`UPDATE`). Then run `pnpm db:migrate:prod`; do not merge if it fails.
+- Worktrees: symlink missing `.env` / `.env.prod` from the main checkout.
 - Static branch `pr-assets` hosts images for PRs and issues. Clean it periodically (ensure assets are unused).
 
 ## Pull Requests
