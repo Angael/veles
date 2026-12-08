@@ -162,6 +162,13 @@
       "when": 1794488799355,
       "tag": "0022_clear_bug",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796758961786,
+      "tag": "0023_dusty_hitman",
+      "breakpoints": true
     }
   ]
 }
