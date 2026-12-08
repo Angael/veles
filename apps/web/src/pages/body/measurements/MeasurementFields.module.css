@@ -1,0 +1,52 @@
+.fieldset {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  & legend {
+    margin-bottom: var(--space-xs);
+    padding: 0;
+    color: var(--c-accent-strong);
+    font-size: var(--text-xs);
+  }
+}
+
+.rows {
+  display: grid;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.5rem;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 3.5rem;
+
+  & + & {
+    border-top: var(--border-width) solid var(--c-border);
+  }
+}
+
+.name {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+  color: var(--c-text-strong);
+  font-weight: var(--font-weight-semibold);
+}
+
+.hint {
+  overflow: hidden;
+  color: var(--c-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-regular);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.more {
+  justify-self: start;
+}

@@ -60,8 +60,8 @@ export const Route = createRootRouteWithContext<{ dbClient: DbClient; queryClien
         {
           name: 'description',
           content: translate({
-            en: 'Private place for workouts, body weight, food logging, and shared personal files.',
-            pl: 'Prywatne miejsce na treningi, wagę ciała, dziennik jedzenia i wspólne pliki.',
+            en: 'Private place for workouts, body measurements, food logging, and shared personal files.',
+            pl: 'Prywatne miejsce na treningi, pomiary ciała, dziennik jedzenia i wspólne pliki.',
           }),
         },
       ],

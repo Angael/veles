@@ -1,0 +1,101 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label label'
+    'value change';
+  align-items: baseline;
+  gap: 0.15rem var(--space-xs);
+  width: 100%;
+  min-height: 4rem;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid var(--c-border);
+  border-radius: var(--radius-xs);
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  background: var(--c-surface-inset);
+}
+
+.button {
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+
+  &[aria-pressed='true'] {
+    border-color: var(--c-primary-border-soft);
+    background: var(--c-primary-surface);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-primary-focus);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not([aria-pressed='true']) {
+      border-color: var(--c-border-hover);
+      background: var(--c-surface-raised);
+    }
+  }
+}
+
+.label {
+  grid-area: label;
+  overflow: hidden;
+  color: var(--c-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value {
+  grid-area: value;
+  color: var(--c-text-strong);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.unit {
+  color: var(--c-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-regular);
+}
+
+.change {
+  grid-area: change;
+  color: var(--c-text);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+
+  &[data-flat] {
+    color: var(--c-muted);
+  }
+}
+
+.note {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--c-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (--phone) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

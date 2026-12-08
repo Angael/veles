@@ -6,11 +6,17 @@ import { readAgentPermissions } from '@/server/agentAccess.server';
 import { db } from '@/server/db.server';
 import { type ReadPage, toNutrition } from './mcp-read-helpers.server';
 import { readFoodDays } from './mcp-read-nutrition.server';
-import { readWeights } from './mcp-read-personal.server';
+import { readBodyMeasurements, readWeights } from './mcp-read-personal.server';
 import { readWorkoutSessions } from './mcp-read-workouts.server';
 
 export const MAX_DAYS = 31;
-export const dayFeatures = ['calories', 'calorie_goals', 'weight', 'workouts'] as const;
+export const dayFeatures = [
+  'calories',
+  'calorie_goals',
+  'weight',
+  'body_measurements',
+  'workouts',
+] as const;
 
 type Nutrition = ReturnType<typeof toNutrition>;
 type FoodDay = {
@@ -24,6 +30,8 @@ type FoodDay = {
 /** Logged and not a cheat day: the total is the real intake, so it can count in averages. */
 const isCompleteDay = (day: FoodDay) => day.entries.length > 0 && !day.offPlan;
 type Weight = { date: string; weightKg: number };
+type WeightDay = { date: string; weightKg: number | null };
+type Measurements = { date: string; cm: Record<string, number> };
 type Session = { date: string };
 
 const round = (value: number) => Math.round(value * 100) / 100;
@@ -62,7 +70,7 @@ export async function readDays(userId: string, from: string, to: string) {
   if (!dayFeatures.some((feature) => can[feature].read)) {
     throw new ClientSafeError('Agent access is not allowed.');
   }
-  const [food, goals, weights, sessions] = await Promise.all([
+  const [food, goals, weights, measurements, sessions] = await Promise.all([
     can.calories.read ? readAll<FoodDay>(readFoodDays, userId, from, to) : null,
     can.calorie_goals.read
       ? db
@@ -71,11 +79,20 @@ export async function readDays(userId: string, from: string, to: string) {
           .where(and(eq(calorieGoals.userId, userId), lte(calorieGoals.effectiveDate, to)))
           .orderBy(desc(calorieGoals.effectiveDate))
       : null,
-    can.weight.read ? readAll<Weight>(readWeights, userId, from, to) : null,
+    can.weight.read
+      ? // Photo-only days have no weigh-in, so they never count as one.
+        readAll<WeightDay>(readWeights, userId, from, to).then((days) =>
+          days.filter((entry): entry is Weight => entry.weightKg !== null),
+        )
+      : null,
+    can.body_measurements.read
+      ? readAll<Measurements>(readBodyMeasurements, userId, from, to)
+      : null,
     can.workouts.read ? readAll<Session>(readWorkoutSessions, userId, from, to) : null,
   ]);
   const foodByDate = new Map(food?.map((day) => [day.date, day]));
   const weightByDate = new Map(weights?.map((entry) => [entry.date, entry]));
+  const cmByDate = new Map(measurements?.map((entry) => [entry.date, entry.cm]));
   const sessionsByDate = Map.groupBy(sessions ?? [], (session) => session.date);
 
   const days = dates.map((date) => {
@@ -121,6 +138,7 @@ export async function readDays(userId: string, from: string, to: string) {
               : null,
         }),
       ...(weights && { weight: weightByDate.get(date) ?? null }),
+      ...(measurements && { measurementsCm: cmByDate.get(date) ?? null }),
       ...(sessions && { workouts: sessionsByDate.get(date) ?? [] }),
     };
   });

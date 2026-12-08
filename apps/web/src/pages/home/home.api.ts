@@ -1,7 +1,7 @@
 import { type } from 'arktype';
 import { arkTypeValidator } from '@tanstack/arktype-adapter';
 import { createServerFn } from '@tanstack/react-start';
-import { and, desc, eq, lte } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, lte } from 'drizzle-orm';
 import {
   calorieGoals,
   diaryEntries,
@@ -67,7 +67,9 @@ export const getHomeDashboard = createServerFn({ method: 'GET' })
         db
           .select({ date: weightEntries.date, weightGrams: weightEntries.weightGrams })
           .from(weightEntries)
-          .where(eq(weightEntries.userId, session.user.id))
+          .where(
+            and(eq(weightEntries.userId, session.user.id), isNotNull(weightEntries.weightGrams)),
+          )
           .orderBy(desc(weightEntries.date))
           .limit(8),
         db
@@ -151,7 +153,9 @@ export const getHomeDashboard = createServerFn({ method: 'GET' })
       lastDiaryEntryDate: diaryRows[0]?.entryDate ?? null,
       lastWorkout: workoutRows[0] ?? null,
       weightEntries: weightRows
-        .map((entry) => ({ date: entry.date, weightKg: entry.weightGrams / 1_000 }))
+        .flatMap(({ date, weightGrams }) =>
+          weightGrams === null ? [] : [{ date, weightKg: weightGrams / 1_000 }],
+        )
         .toReversed(),
     };
   });

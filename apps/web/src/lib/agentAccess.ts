@@ -7,7 +7,8 @@ import type { Localized } from './i18n/locale';
  */
 export const agentFeatures = {
   notes: { label: { en: 'Notes and shopping lists', pl: 'Notatki i listy zakupów' } },
-  weight: { label: { en: 'Weight', pl: 'Waga' } },
+  weight: { label: { en: 'Weight and progress photos', pl: 'Waga i zdjęcia postępów' } },
+  body_measurements: { label: { en: 'Body measurements', pl: 'Obwody ciała' } },
   workouts: { label: { en: 'Workouts', pl: 'Treningi' } },
   recipes: { label: { en: 'Recipes', pl: 'Przepisy' } },
   calories: { label: { en: 'Food diary', pl: 'Dziennik posiłków' } },

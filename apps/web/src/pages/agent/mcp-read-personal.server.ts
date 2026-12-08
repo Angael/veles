@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray, lt } from 'drizzle-orm';
 import {
+  bodyMeasurements,
   listItems,
   notes,
   recipeImages,
@@ -75,7 +76,7 @@ export async function readNotes(userId: string, query: ReadQuery) {
   };
 }
 
-/** Owned weight entries, newest date first, in kg, with progress photo URLs. */
+/** Owned weight days, newest date first, in kg (null on photo-only days), with progress photo URLs. */
 export async function readWeights(userId: string, query: ReadQuery) {
   const rows = await db
     .select({
@@ -110,8 +111,48 @@ export async function readWeights(userId: string, query: ReadQuery) {
     nextCursor: page.nextCursor,
     items: page.items.map(({ weightGrams, ...entry }) => ({
       ...entry,
-      weightKg: weightGrams / 1000,
+      weightKg: weightGrams === null ? null : weightGrams / 1000,
       photoUrls: photoUrls.get(entry.id) ?? [],
+    })),
+  };
+}
+
+/**
+ * Owned tape measurements, one item per date (newest first) with cm per measured site, so agents
+ * never regroup raw rows. id, cursor, and from/to are dates.
+ */
+export async function readBodyMeasurements(userId: string, query: ReadQuery) {
+  const owned = and(
+    eq(bodyMeasurements.userId, userId),
+    query.id ? eq(bodyMeasurements.date, parseKey(query.id, 'date')) : undefined,
+    query.cursor ? lt(bodyMeasurements.date, parseKey(query.cursor, 'date')) : undefined,
+    inDateRange(bodyMeasurements.date, query),
+  );
+  const dateRows = await db
+    .selectDistinct({ date: bodyMeasurements.date })
+    .from(bodyMeasurements)
+    .where(owned)
+    .orderBy(desc(bodyMeasurements.date))
+    .limit(query.limit + 1);
+  const page = toPage(dateRows, query.limit, (row) => row.date);
+  const dates = page.items.map((row) => row.date);
+  const rows = dates.length
+    ? await db
+        .select({
+          date: bodyMeasurements.date,
+          site: bodyMeasurements.site,
+          lengthMm: bodyMeasurements.lengthMm,
+        })
+        .from(bodyMeasurements)
+        .where(and(eq(bodyMeasurements.userId, userId), inArray(bodyMeasurements.date, dates)))
+    : [];
+  const byDate = Map.groupBy(rows, (row) => row.date);
+  return {
+    nextCursor: page.nextCursor,
+    items: dates.map((date) => ({
+      id: date,
+      date,
+      cm: Object.fromEntries((byDate.get(date) ?? []).map((row) => [row.site, row.lengthMm / 10])),
     })),
   };
 }

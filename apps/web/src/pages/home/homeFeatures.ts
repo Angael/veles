@@ -26,7 +26,7 @@ export type HomeFeature = {
   icon: LucideIcon;
   title: Localized;
   description: Localized;
-  to: '/calories' | '/weight' | '/workouts' | '/recipes' | '/todos' | '/diary' | '/account';
+  to: '/calories' | '/body' | '/workouts' | '/recipes' | '/todos' | '/diary' | '/account';
   /** Section of the target page, used when several features share one page. */
   hash?: string;
 };
@@ -49,12 +49,12 @@ export const homeFeatures: HomeFeature[] = [
   {
     id: 'weight',
     icon: ScaleIcon,
-    title: { en: 'Body weight', pl: 'Waga ciała' },
+    title: { en: 'Body', pl: 'Miary' },
     description: {
-      en: 'Log privately and see long-term direction without losing the daily detail.',
-      pl: 'Zapisuj prywatnie i obserwuj długoterminowy kierunek bez utraty codziennych szczegółów.',
+      en: 'Log weight and tape measurements privately, chart each one, and compare progress photos side by side.',
+      pl: 'Prywatnie zapisuj wagę i obwody, śledź każdy wymiar na wykresie i porównuj zdjęcia postępów obok siebie.',
     },
-    to: '/weight',
+    to: '/body',
   },
   {
     id: 'recipes',

@@ -16,6 +16,8 @@ export type MobileNavPrefs = {
 const COOKIE_NAME = 'veles-mobile-nav';
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 const PINNED_MARK = '+';
+/** Keys renamed since a cookie may have been saved: old key -> current key. */
+const RENAMED_KEYS: Record<string, NavbarItemKey> = { weight: 'body' };
 const ALL_KEYS = NAVBAR_ITEMS.map((item) => item.key);
 
 const DEFAULT_PREFS: MobileNavPrefs = {
@@ -27,7 +29,7 @@ function isKey(value: string): value is NavbarItemKey {
   return ALL_KEYS.some((key) => key === value);
 }
 
-/** Cookie value is the ordered key list, pinned keys prefixed: `+diary,+todos,weight`. */
+/** Cookie value is the ordered key list, pinned keys prefixed: `+diary,+todos,body`. */
 function serialize({ order, pinned }: MobileNavPrefs) {
   return order.map((key) => (pinned.includes(key) ? PINNED_MARK + key : key)).join(',');
 }
@@ -37,7 +39,11 @@ function parse(value: string | undefined): MobileNavPrefs {
   if (!value) {
     return DEFAULT_PREFS;
   }
-  const entries = value.split(',');
+  const entries = value.split(',').map((entry) => {
+    const key = entry.replace(PINNED_MARK, '');
+    const renamed = RENAMED_KEYS[key];
+    return renamed ? entry.replace(key, renamed) : entry;
+  });
   const keys = entries.map((entry) => entry.replace(PINNED_MARK, '')).filter(isKey);
   const pinned = entries
     .filter((entry) => entry.startsWith(PINNED_MARK))
