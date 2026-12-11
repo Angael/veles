@@ -1,0 +1,88 @@
+@import '../../../styles/breakpoints.css';
+
+/* Secondary to the macros: smaller text, thinner meters, one row of three. */
+.extras {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  min-width: 0;
+  padding-top: var(--space-sm);
+  border-top: var(--border-width) dashed var(--c-border);
+}
+
+.item {
+  --nutrient-color: var(--c-muted-strong);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.2rem var(--space-xs);
+  min-width: 0;
+  color: var(--nutrient-color);
+
+  &[data-nutrient='saturatedFat'] {
+    --nutrient-color: var(--c-nutrient-saturated-fat);
+  }
+
+  &[data-nutrient='salt'] {
+    --nutrient-color: var(--c-nutrient-salt);
+  }
+
+  &[data-nutrient='fiber'] {
+    --nutrient-color: var(--c-nutrient-fiber);
+  }
+
+  & dt {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &::before {
+      content: '';
+      flex: none;
+      width: 0.375rem;
+      height: 0.375rem;
+      border-radius: var(--radius-pill);
+      background: currentcolor;
+    }
+  }
+}
+
+.value {
+  color: var(--c-muted-strong);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+
+  & strong {
+    color: var(--c-text-strong);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  [data-over] > & strong {
+    color: var(--c-danger-text);
+  }
+
+  [data-reached] > & strong {
+    color: var(--c-success-text);
+  }
+}
+
+.meter {
+  grid-column: 1 / -1;
+}
+
+@media (--phone) {
+  .item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+}

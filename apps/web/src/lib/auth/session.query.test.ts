@@ -15,6 +15,7 @@ describe('session user query', () => {
       email: 'user@example.test',
       image: null,
       name: 'Test User',
+      showExtraNutrients: true,
     });
 
     const queryClient = new QueryClient();

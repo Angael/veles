@@ -13,6 +13,9 @@ export async function setDailyCalorieGoalRecord(
     proteinLimitHundredths: optionalHundredths(data.protein),
     fatLimitHundredths: optionalHundredths(data.fat),
     carbsLimitHundredths: optionalHundredths(data.carbs),
+    saturatedFatLimitHundredths: optionalHundredths(data.saturatedFat),
+    saltLimitHundredths: optionalHundredths(data.salt),
+    fiberLimitHundredths: optionalHundredths(data.fiber),
   };
 
   const [goal] = await db

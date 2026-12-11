@@ -1,3 +1,5 @@
+import type { ExtraNutrients } from '@/lib/nutrition';
+
 export type FormulaSex = 'female' | 'male';
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'very-active';
 export type MacroPercentages = {
@@ -5,12 +7,13 @@ export type MacroPercentages = {
   fat: number;
   carbs: number;
 };
-export type NutritionGoalValues = {
+export type MacroGoalValues = {
   kcal: number | null;
   protein: number | null;
   fat: number | null;
   carbs: number | null;
 };
+export type NutritionGoalValues = MacroGoalValues & ExtraNutrients;
 
 export const DEFAULT_MACRO_PERCENTAGES: MacroPercentages = {
   protein: 25,
@@ -43,7 +46,7 @@ export function estimateMaintenanceKcal(input: {
 export function macrosFromPercentages(
   kcal: number,
   percentages: MacroPercentages,
-): NutritionGoalValues {
+): MacroGoalValues {
   return {
     kcal,
     protein: roundToOneDecimal((kcal * percentages.protein) / 100 / 4),
@@ -54,7 +57,7 @@ export function macrosFromPercentages(
 
 /** Derives each macro's calorie share so direct gram edits stay reflected in the percentage editor. */
 export function percentagesFromMacros(
-  values: NutritionGoalValues,
+  values: MacroGoalValues,
   fallback: MacroPercentages = DEFAULT_MACRO_PERCENTAGES,
 ): MacroPercentages {
   if (!values.kcal || values.kcal <= 0) return fallback;
@@ -70,6 +73,25 @@ export function percentagesFromMacros(
       values.carbs === null
         ? fallback.carbs
         : roundToOneDecimal((values.carbs * 4 * 100) / values.kcal),
+  };
+}
+
+/** Saturated fat limit as a share of kcal (WHO: under 10%), at 9 kcal per gram. */
+const SATURATED_FAT_KCAL_SHARE = 0.1;
+/** WHO daily salt maximum in grams. */
+const RECOMMENDED_SALT_GRAMS = 5;
+/** Dietary guideline fiber target per 1000 kcal. */
+const FIBER_GRAMS_PER_1000_KCAL = 14;
+
+/**
+ * Common guideline targets for the extra nutrients at a kcal goal: saturated fat and salt are
+ * maximums, fiber is a minimum. Whole grams, except salt.
+ */
+export function recommendedExtraNutrients(kcal: number): ExtraNutrients {
+  return {
+    saturatedFat: Math.round((kcal * SATURATED_FAT_KCAL_SHARE) / 9),
+    salt: RECOMMENDED_SALT_GRAMS,
+    fiber: Math.round((kcal / 1000) * FIBER_GRAMS_PER_1000_KCAL),
   };
 }
 

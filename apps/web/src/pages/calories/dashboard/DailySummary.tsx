@@ -3,6 +3,8 @@ import { GoalIcon } from 'lucide-react';
 import { Btn } from '@/components/ui/btn/Btn';
 import { Card } from '@/components/ui/card/Card';
 import type { CalorieGoal, CalorieTotals } from '../calories.api';
+import { ExtraNutrientsSummary } from './ExtraNutrientsSummary';
+import { NutritionMeter } from './NutritionMeter';
 import { useCountUp } from './useCountUp';
 import css from './DailySummary.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
@@ -53,7 +55,7 @@ export function DailySummary({ goal, totals }: DailySummaryProps) {
         </div>
         {goal ? (
           <>
-            <Meter goal={goal.kcal} size='lg' value={totals.kcal} />
+            <NutritionMeter goal={goal.kcal} size='lg' value={totals.kcal} />
             <EnergyStatus consumed={totals.kcal} goal={goal.kcal} />
           </>
         ) : (
@@ -86,6 +88,7 @@ export function DailySummary({ goal, totals }: DailySummaryProps) {
           value={totals.carbs ?? 0}
         />
       </dl>
+      <ExtraNutrientsSummary goal={goal} totals={totals} />
     </Card>
   );
 }
@@ -130,30 +133,9 @@ function Macro({
       </dd>
       {hasGoal ? (
         <dd className={css.macroMeter}>
-          <Meter goal={goal} size='sm' value={value} />
+          <NutritionMeter goal={goal} size='sm' value={value} />
         </dd>
       ) : null}
-    </div>
-  );
-}
-
-/**
- * Progress track shared by kcal and macros, colored by `currentColor`. It scales to whichever of
- * value and goal is larger, so an overage grows from the goal notch instead of clipping at 100%.
- */
-function Meter({ goal, size, value }: { goal: number; size: 'sm' | 'lg'; value: number }) {
-  const scale = Math.max(value, goal);
-  const isOver = value > goal;
-  const withinShare = scale > 0 ? (Math.min(value, goal) / scale) * 100 : 0;
-
-  return (
-    <div aria-hidden='true' className={css.meter} data-over={isOver || undefined} data-size={size}>
-      <span className={css.meterFill} style={{ width: `${withinShare}%` }} />
-      <span
-        className={css.meterOver}
-        style={{ left: `${withinShare}%`, width: `${isOver ? 100 - withinShare : 0}%` }}
-      />
-      <span className={css.meterMarker} style={{ left: `${withinShare}%` }} />
     </div>
   );
 }

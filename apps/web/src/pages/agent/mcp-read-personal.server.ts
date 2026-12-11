@@ -157,7 +157,7 @@ export async function readBodyMeasurements(userId: string, query: ReadQuery) {
   };
 }
 
-/** Whole-number nutrition for agents, with macros nested apart from kcal. */
+/** Whole-number nutrition for agents (salt to 0.1 g), with macros and extras nested apart from kcal. */
 function agentNutrition(nutrition: Nutrition | null) {
   if (!nutrition) return null;
   return {
@@ -166,6 +166,11 @@ function agentNutrition(nutrition: Nutrition | null) {
       protein: wholeOrNull(nutrition.protein),
       fat: wholeOrNull(nutrition.fat),
       carbs: wholeOrNull(nutrition.carbs),
+    },
+    extras: {
+      saturatedFat: wholeOrNull(nutrition.saturatedFat),
+      salt: nutrition.salt === null ? null : Math.round(nutrition.salt * 10) / 10,
+      fiber: wholeOrNull(nutrition.fiber),
     },
   };
 }

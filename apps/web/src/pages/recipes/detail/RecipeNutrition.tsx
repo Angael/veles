@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import clsx from 'clsx';
 import { FlameIcon } from 'lucide-react';
 import { Btn } from '@/components/ui/btn/Btn';
+import { ExtraNutrientsInline } from '@/components/ui/extra-nutrients/ExtraNutrientsInline';
 import type { RecipeLibraryItem } from '../recipes.api';
 import { isLoggableIngredient, sumIngredientNutrition } from '../recipeNutrition';
 import { RecipePortionSlider } from '../RecipePortionSlider';
@@ -61,6 +62,7 @@ export function RecipeNutrition({ onPortionsChange, portions, recipe, scale }: P
               value={nutrition.carbs}
             />
           </dl>
+          <ExtraNutrientsInline values={nutrition} />
         </div>
       ) : null}
 

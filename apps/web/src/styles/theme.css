@@ -77,6 +77,10 @@
   --c-macro-protein: #7dd3fc;
   --c-macro-fat: #fbbf7a;
   --c-macro-carb: #a7e3a1;
+  /* Secondary nutrients: saturated fat leans toward fat but warmer, salt is mineral lilac, fiber is grain. */
+  --c-nutrient-saturated-fat: #f9a8b8;
+  --c-nutrient-salt: #c4b5fd;
+  --c-nutrient-fiber: #e6d08a;
   /* Body chart lines: weight keeps the accent, each tape site gets its own hue. */
   --c-body-weight: var(--c-accent);
   --c-body-waist: #f87171;

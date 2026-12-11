@@ -15,12 +15,14 @@ import {
   DEFAULT_MACRO_PERCENTAGES,
   macrosFromPercentages,
   percentagesFromMacros,
+  recommendedExtraNutrients,
   type MacroPercentages,
   type NutritionGoalValues,
 } from './calorieGoalCalculator';
 import { MacroPercentageEditor } from './MacroPercentageEditor';
 import css from './CalorieGoalsPage.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
+import { useShowExtraNutrients } from '@/lib/extraNutrientsVisibility';
 
 export function CalorieGoalsPage({
   goal,
@@ -30,11 +32,15 @@ export function CalorieGoalsPage({
   latestWeightKg: number | null;
 }) {
   const { t } = useI18n();
+  const showExtraNutrients = useShowExtraNutrients();
   const initialValues: NutritionGoalValues = {
     kcal: goal?.kcal ?? null,
     protein: goal?.protein ?? null,
     fat: goal?.fat ?? null,
     carbs: goal?.carbs ?? null,
+    saturatedFat: goal?.saturatedFat ?? null,
+    salt: goal?.salt ?? null,
+    fiber: goal?.fiber ?? null,
   };
   const [values, setValues] = useState(initialValues);
   const [percentages, setPercentages] = useState(() =>
@@ -49,6 +55,9 @@ export function CalorieGoalsPage({
       protein: formData.optionalNumber('protein'),
       fat: formData.optionalNumber('fat'),
       carbs: formData.optionalNumber('carbs'),
+      saturatedFat: formData.optionalNumber('saturatedFat'),
+      salt: formData.optionalNumber('salt'),
+      fiber: formData.optionalNumber('fiber'),
     });
     await navigate({
       replace: true,
@@ -60,14 +69,16 @@ export function CalorieGoalsPage({
 
   function applyPercentages(nextPercentages: MacroPercentages) {
     setPercentages(nextPercentages);
-    if (values.kcal !== null) setValues(macrosFromPercentages(values.kcal, nextPercentages));
+    if (values.kcal !== null)
+      setValues({ ...values, ...macrosFromPercentages(values.kcal, nextPercentages) });
   }
 
   function updateGoalValue(field: keyof NutritionGoalValues, value: number | null) {
     if (field === 'kcal') {
-      setValues(
-        value === null ? { ...values, kcal: null } : macrosFromPercentages(value, percentages),
-      );
+      setValues({
+        ...values,
+        ...(value === null ? { kcal: null } : macrosFromPercentages(value, percentages)),
+      });
       return;
     }
 
@@ -80,7 +91,7 @@ export function CalorieGoalsPage({
       <TypedForm className={css.sections} errorMsg={goalMutation.error?.message} onSubmit={submit}>
         <CalorieGoalCalculator
           initialWeightKg={latestWeightKg}
-          onApply={setValues}
+          onApply={(macros) => setValues({ ...values, ...macros })}
           percentages={percentages}
         />
         <MacroPercentageEditor onChange={applyPercentages} percentages={percentages} />
@@ -92,7 +103,34 @@ export function CalorieGoalsPage({
               {t({ en: 'Review daily targets', pl: 'Sprawdź dzienne cele' })}
             </h2>
           </div>
-          <KcalMacrosForm kcalInput={{ min: 1 }} onValueChange={updateGoalValue} values={values} />
+          <KcalMacrosForm
+            extraNutrients={showExtraNutrients ? 'shown' : 'hidden'}
+            kcalInput={{ min: 1 }}
+            onValueChange={updateGoalValue}
+            values={values}
+          />
+          {showExtraNutrients ? (
+            <div className={css.extrasHint}>
+              <p>
+                {t({
+                  en: 'Saturated fat and salt are daily maximums. Fiber is a minimum to reach.',
+                  pl: 'Tłuszcze nasycone i sól to dzienne maksimum. Błonnik to minimum do osiągnięcia.',
+                })}
+              </p>
+              <Btn
+                disabled={!values.kcal}
+                onClick={() => {
+                  if (values.kcal)
+                    setValues({ ...values, ...recommendedExtraNutrients(values.kcal) });
+                }}
+                size='sm'
+                type='button'
+                variant='ghost'
+              >
+                {t({ en: 'Use recommended', pl: 'Użyj zalecanych' })}
+              </Btn>
+            </div>
+          ) : null}
 
           <FormSubmitRow>
             <Btn loading={goalMutation.isPending} type='submit'>

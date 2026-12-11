@@ -10,7 +10,7 @@ import {
   type ActivityLevel,
   type FormulaSex,
   type MacroPercentages,
-  type NutritionGoalValues,
+  type MacroGoalValues,
 } from './calorieGoalCalculator';
 import css from './CalorieGoalsPage.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
@@ -48,7 +48,7 @@ const ACTIVITY_OPTIONS = [
 type CalorieGoalCalculatorProps = {
   initialWeightKg: number | null;
   percentages: MacroPercentages;
-  onApply: (values: NutritionGoalValues) => void;
+  onApply: (values: MacroGoalValues) => void;
 };
 
 /** Collects the inputs needed for a transparent maintenance-calorie estimate. */
