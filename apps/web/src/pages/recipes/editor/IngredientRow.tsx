@@ -27,6 +27,9 @@ export function IngredientRow({ ingredient, onEdit, onRemove, product }: Props) 
           protein: product.proteinPer100g,
           fat: product.fatPer100g,
           carbs: product.carbsPer100g,
+          saturatedFat: product.saturatedFatPer100g,
+          salt: product.saltPer100g,
+          fiber: product.fiberPer100g,
         }
       : null,
   });
@@ -58,6 +61,7 @@ export function IngredientRow({ ingredient, onEdit, onRemove, product }: Props) 
         carbs={nutrition?.carbs}
         category={product?.category}
         density='compact'
+        extras={nutrition}
         fat={nutrition?.fat}
         imageUrl={product?.imageUrl ?? null}
         kcal={nutrition?.kcal}

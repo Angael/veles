@@ -14,6 +14,9 @@ type Nutrition = {
   proteinPer100g: number | null;
   fatPer100g: number | null;
   carbsPer100g: number | null;
+  saturatedFatPer100g: number | null;
+  saltPer100g: number | null;
+  fiberPer100g: number | null;
 };
 
 export type FoodPhotoResult = Nutrition & {
@@ -33,10 +36,13 @@ const requestTimeoutMs = 90_000;
 const photosPrompt = `You read photos of one food product for a calorie diary.
 The photos come in any order. They can show the front, the back, the nutrition table, the ingredients, or food without a package. Combine what you can read from all of them.
 Return ONLY one JSON object:
-{"food": true, "name": string, "unit": "package"|"piece"|"slice"|"serving", "unitGrams": number|null, "coverPhoto": number, "nutritionTableVisible": boolean, "kcalPer100g": number|null, "proteinPer100g": number|null, "fatPer100g": number|null, "carbsPer100g": number|null}
+{"food": true, "name": string, "unit": "package"|"piece"|"slice"|"serving", "unitGrams": number|null, "coverPhoto": number, "nutritionTableVisible": boolean, "kcalPer100g": number|null, "proteinPer100g": number|null, "fatPer100g": number|null, "carbsPer100g": number|null, "saturatedFatPer100g": number|null, "saltPer100g": number|null, "fiberPer100g": number|null}
 Rules:
 - Nutrition values are per 100 g (or 100 ml). If the label only shows per serving, convert to per 100 g.
 - If kJ and kcal are both shown, use kcal. Never return kJ.
+- "saturatedFatPer100g" is the "of which saturates" / "w tym kwasy tłuszczowe nasycone" row under fat.
+- "saltPer100g" is salt ("sól"). If the label shows only sodium, return sodium × 2.5. Watch for mg: 400 mg is 0.4 g.
+- "fiberPer100g" is fiber ("błonnik"). Return null for any row the label does not show; never return 0 for a missing row.
 - "nutritionTableVisible": true only if a nutrition table is readable. If false, return null for all nutrition values. Do not guess them.
 - "name": short product name with brand, in the language printed on the package. For food without a package use a plain name in Polish, e.g. "Banan".
 - "unit": what one portion of this product is. Use "package" for packaged products, "piece" for single items such as a fruit or an egg, "slice" for sliced food, "serving" otherwise.
@@ -46,8 +52,9 @@ Rules:
 
 const lookupPrompt = `You look up typical nutrition values of a food for a calorie diary. Use web search.
 Return ONLY one JSON object:
-{"kcalPer100g": number, "proteinPer100g": number|null, "fatPer100g": number|null, "carbsPer100g": number|null}
-Values are per 100 g (or 100 ml). Never return kJ.`;
+{"kcalPer100g": number, "proteinPer100g": number|null, "fatPer100g": number|null, "carbsPer100g": number|null, "saturatedFatPer100g": number|null, "saltPer100g": number|null, "fiberPer100g": number|null}
+Values are per 100 g (or 100 ml). Never return kJ.
+Salt is in grams; if a source gives only sodium, return sodium × 2.5. Use null for a value you cannot find.`;
 
 type ChatMessage = { role: 'system' | 'user'; content: unknown };
 
@@ -67,7 +74,7 @@ async function chat(
     body: JSON.stringify({
       model: config.model,
       temperature: 0,
-      max_tokens: 400,
+      max_tokens: 500,
       response_format: { type: 'json_object' },
       ...(request.webSearch ? { plugins: [{ id: 'web', max_results: 3 }] } : {}),
       messages: request.messages,
@@ -150,6 +157,9 @@ function parseNutrition(data: Record<string, unknown>): Nutrition | null {
     proteinPer100g: amount(data.proteinPer100g),
     fatPer100g: amount(data.fatPer100g),
     carbsPer100g: amount(data.carbsPer100g),
+    saturatedFatPer100g: amount(data.saturatedFatPer100g),
+    saltPer100g: amount(data.saltPer100g),
+    fiberPer100g: amount(data.fiberPer100g),
   };
 }
 

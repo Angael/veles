@@ -18,9 +18,11 @@ import css from '../CalorieFlows.module.css';
 import { useProportionalNutrition } from './useProportionalNutrition';
 import { caloriesReturnState } from '../caloriesReturnScroll';
 import { useI18n } from '@/lib/i18n/I18nProvider';
+import { useShowExtraNutrients } from '@/lib/extraNutrientsVisibility';
 
 export function EditFoodLogPage({ log }: { log: CalorieLog }) {
   const { t } = useI18n();
+  const showExtraNutrients = useShowExtraNutrients();
   const router = useRouter();
   const updateMutation = useUpdateFoodLogMutation();
   const isProduct = log.productId !== null;
@@ -30,6 +32,9 @@ export function EditFoodLogPage({ log }: { log: CalorieLog }) {
     protein: log.protein,
     fat: log.fat,
     carbs: log.carbs,
+    saturatedFat: log.saturatedFat,
+    salt: log.salt,
+    fiber: log.fiber,
   });
   const [photo, setPhoto] = useState<PhotoPickerValue>({ imageAction: 'keep' });
 
@@ -45,6 +50,11 @@ export function EditFoodLogPage({ log }: { log: CalorieLog }) {
       protein: isProduct ? (log.protein ?? undefined) : formData.optionalNumber('protein'),
       fat: isProduct ? (log.fat ?? undefined) : formData.optionalNumber('fat'),
       carbs: isProduct ? (log.carbs ?? undefined) : formData.optionalNumber('carbs'),
+      saturatedFat: isProduct
+        ? (log.saturatedFat ?? undefined)
+        : formData.optionalNumber('saturatedFat'),
+      salt: isProduct ? (log.salt ?? undefined) : formData.optionalNumber('salt'),
+      fiber: isProduct ? (log.fiber ?? undefined) : formData.optionalNumber('fiber'),
       ...(isProduct ? {} : { imageAction: photo.imageAction, photo: photo.photo }),
     });
     await router.invalidate();
@@ -61,6 +71,7 @@ export function EditFoodLogPage({ log }: { log: CalorieLog }) {
       {isProduct && log.productId ? (
         <SelectedFoodCard
           carbs={nutrition.carbs ?? 0}
+          extras={nutrition}
           fat={nutrition.fat ?? 0}
           category={log.category}
           imageUrl={log.imageUrl}
@@ -84,7 +95,11 @@ export function EditFoodLogPage({ log }: { log: CalorieLog }) {
           </Label>
 
           {!isProduct ? (
-            <KcalMacrosForm onValueChange={changeNutrition} values={nutrition} />
+            <KcalMacrosForm
+              extraNutrients={showExtraNutrients ? 'shown' : 'hidden'}
+              onValueChange={changeNutrition}
+              values={nutrition}
+            />
           ) : null}
 
           {!isProduct ? (

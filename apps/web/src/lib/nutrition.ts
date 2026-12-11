@@ -35,6 +35,9 @@ export function toCalorieGoal(goal: typeof calorieGoals.$inferSelect) {
     protein: fromHundredths(goal.proteinLimitHundredths),
     fat: fromHundredths(goal.fatLimitHundredths),
     carbs: fromHundredths(goal.carbsLimitHundredths),
+    saturatedFat: fromHundredths(goal.saturatedFatLimitHundredths),
+    salt: fromHundredths(goal.saltLimitHundredths),
+    fiber: fromHundredths(goal.fiberLimitHundredths),
   };
 }
 
@@ -43,13 +46,52 @@ export function wholeOrNull(value: number | null | undefined): number | null {
   return value === null || value === undefined ? null : Math.round(value);
 }
 
-/** kcal and macros in kcal and grams; a null macro is not tracked. */
-export type Nutrition = {
+/**
+ * Secondary nutrients tracked beside the macros, in display order. They are shown smaller than
+ * the macros, and users can hide them in settings.
+ */
+export const EXTRA_NUTRIENTS = ['saturatedFat', 'salt', 'fiber'] as const;
+export type ExtraNutrient = (typeof EXTRA_NUTRIENTS)[number];
+/** Saturated fat, salt, and fiber in grams; null is not tracked. */
+export type ExtraNutrients = Record<ExtraNutrient, number | null>;
+
+export const NO_EXTRA_NUTRIENTS: ExtraNutrients = { saturatedFat: null, salt: null, fiber: null };
+
+/** kcal, macros, and extra nutrients in kcal and grams; a null nutrient is not tracked. */
+export type Nutrition = ExtraNutrients & {
   kcal: number;
   protein: number | null;
   fat: number | null;
   carbs: number | null;
 };
+
+/** Picks the extra nutrients out of any object that has them, e.g. a log or totals. */
+export function extraNutrientsOf(
+  values: Partial<ExtraNutrients> | null | undefined,
+): ExtraNutrients {
+  return {
+    saturatedFat: values?.saturatedFat ?? null,
+    salt: values?.salt ?? null,
+    fiber: values?.fiber ?? null,
+  };
+}
+
+/** Extra nutrients of `grams` of a food from its per-100 g fields (e.g. a `CalorieFood`). */
+export function extraNutrientsPer100gAt(
+  food: {
+    saturatedFatPer100g: number | null;
+    saltPer100g: number | null;
+    fiberPer100g: number | null;
+  },
+  grams: number,
+): ExtraNutrients {
+  const at = (value: number | null) => (value === null ? null : (value * grams) / 100);
+  return {
+    saturatedFat: at(food.saturatedFatPer100g),
+    salt: at(food.saltPer100g),
+    fiber: at(food.fiberPer100g),
+  };
+}
 
 /**
  * Nutrition of `grams` of a food from its values per 100 g. The one scaling rule for previews
@@ -63,6 +105,9 @@ export function nutritionForGrams(per100g: Nutrition, grams: number): Nutrition 
     protein: at(per100g.protein),
     fat: at(per100g.fat),
     carbs: at(per100g.carbs),
+    saturatedFat: at(per100g.saturatedFat),
+    salt: at(per100g.salt),
+    fiber: at(per100g.fiber),
   };
 }
 
@@ -73,5 +118,8 @@ export function productPer100g(product: typeof foodProducts.$inferSelect): Nutri
     protein: fromHundredths(product.proteinPer100gHundredths),
     fat: fromHundredths(product.fatPer100gHundredths),
     carbs: fromHundredths(product.carbsPer100gHundredths),
+    saturatedFat: fromHundredths(product.saturatedFatPer100gHundredths),
+    salt: fromHundredths(product.saltPer100gHundredths),
+    fiber: fromHundredths(product.fiberPer100gHundredths),
   };
 }

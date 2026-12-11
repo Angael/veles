@@ -18,7 +18,8 @@ import { setDailyCalorieGoalRecord } from '@/pages/calories/goals/goals.server';
 import { setDailyCalorieGoalInputType } from '@/pages/calories/goals/goals.validation';
 import { agentInput, agentWriter, writeAnnotations } from './mcp-tools.server';
 
-const macros = 'protein, fat, carbs in grams';
+const macros =
+  'protein, fat, carbs, saturatedFat, salt (not sodium; salt = sodium × 2.5), fiber in grams';
 
 /** Food diary writes on the owner's food logs; photos are managed in the app. */
 export function registerFoodDiaryTools(server: McpServer, userId: string) {
@@ -27,7 +28,7 @@ export function registerFoodDiaryTools(server: McpServer, userId: string) {
   server.registerTool(
     'log_food',
     {
-      description: `Log foods eaten on a date (YYYY-MM-DD). Each entry is { productId, grams } for a food_products item (nutrition is copied and scaled), or a custom food { name, kcal, grams?, protein?, fat?, carbs? } with ${macros} for the eaten amount. Returns the entries.`,
+      description: `Log foods eaten on a date (YYYY-MM-DD). Each entry is { productId, grams } for a food_products item (nutrition is copied and scaled), or a custom food { name, kcal, grams?, protein?, fat?, carbs?, saturatedFat?, salt?, fiber? } with ${macros} for the eaten amount. Returns the entries.`,
       inputSchema: agentInput(logFoodEntriesInputType),
       annotations: writeAnnotations({ destructive: false, idempotent: false }),
     },
@@ -46,7 +47,7 @@ export function registerFoodDiaryTools(server: McpServer, userId: string) {
     'change_food_logs',
     {
       description:
-        'Bulk action on food_days entries by id: delete, move (to date), copy (to date, e.g. to repeat a meal), or multiply grams, kcal and macros by factor (e.g. 2 for a double portion).',
+        'Bulk action on food_days entries by id: delete, move (to date), copy (to date, e.g. to repeat a meal), or multiply grams, kcal, macros and extras by factor (e.g. 2 for a double portion).',
       inputSchema: agentInput(changeFoodLogsInputType),
       annotations: writeAnnotations({ destructive: true, idempotent: false }),
     },
@@ -70,7 +71,7 @@ export function registerCalorieGoalTools(server: McpServer, userId: string) {
   server.registerTool(
     'set_calorie_goal',
     {
-      description: `Set the daily nutrition goal that applies from date until the next goal: kcal and optional ${macros}. Replaces a goal with the same date. Returns the goal.`,
+      description: `Set the daily nutrition goal that applies from date until the next goal: kcal and optional ${macros}. saturatedFat and salt are maximums; fiber is a minimum to reach. Replaces a goal with the same date. Returns the goal.`,
       inputSchema: agentInput(setDailyCalorieGoalInputType),
       annotations: writeAnnotations({ destructive: true, idempotent: true }),
     },
@@ -81,7 +82,7 @@ export function registerCalorieGoalTools(server: McpServer, userId: string) {
 /** Shared catalog writes: changes are visible to every Veles account. */
 export function registerFoodCatalogTools(server: McpServer, userId: string) {
   const write = agentWriter(userId, 'food_products');
-  const per100g = `kcalPer100g and optional proteinPer100g, fatPer100g, carbsPer100g (grams per 100 g); productSizeGrams is the weight of one unit (package, piece, slice or serving; null unit means package, or the seed default for seeded foods)`;
+  const per100g = `kcalPer100g and optional proteinPer100g, fatPer100g, carbsPer100g, saturatedFatPer100g, saltPer100g (salt, not sodium), fiberPer100g (grams per 100 g); omit a value the label does not show; productSizeGrams is the weight of one unit (package, piece, slice or serving; null unit means package, or the seed default for seeded foods)`;
 
   server.registerTool(
     'lookup_food_barcode',

@@ -10,6 +10,7 @@ import { useSignOutMutation } from './account.query';
 import { AgentAccessCard } from './AgentAccessCard';
 import { FriendsCard } from './FriendsCard';
 import { LanguageCard } from './LanguageCard';
+import { NutritionSettingsCard } from './NutritionSettingsCard';
 import css from './AccountPage.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
@@ -56,6 +57,8 @@ export function AccountPage({ user }: AccountPageProps) {
       </Card>
 
       <LanguageCard />
+
+      <NutritionSettingsCard />
 
       <FriendsCard />
 

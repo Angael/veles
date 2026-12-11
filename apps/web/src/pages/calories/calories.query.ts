@@ -44,6 +44,9 @@ type CalorieValues = {
   protein?: number;
   fat?: number;
   carbs?: number;
+  saturatedFat?: number;
+  salt?: number;
+  fiber?: number;
 };
 
 type RecordCustomCaloriesVariables = CalorieValues &
@@ -80,6 +83,9 @@ type FoodProductVariables = ImageFields & {
   proteinPer100g?: number;
   fatPer100g?: number;
   carbsPer100g?: number;
+  saturatedFatPer100g?: number;
+  saltPer100g?: number;
+  fiberPer100g?: number;
 };
 
 type UpdateFoodProductVariables = FoodProductVariables & {

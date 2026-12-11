@@ -105,6 +105,9 @@ export function createFoodPhotoScanner(db: Database, s3: S3Client, ai: AiConfig)
           proteinPer100gHundredths: optionalHundredths(result.proteinPer100g),
           fatPer100gHundredths: optionalHundredths(result.fatPer100g),
           carbsPer100gHundredths: optionalHundredths(result.carbsPer100g),
+          saturatedFatPer100gHundredths: optionalHundredths(result.saturatedFatPer100g),
+          saltPer100gHundredths: optionalHundredths(result.saltPer100g),
+          fiberPer100gHundredths: optionalHundredths(result.fiberPer100g),
         })
         .returning({ id: foodProducts.id });
       if (!product) throw new Error('Food product could not be created');
@@ -127,6 +130,9 @@ export function createFoodPhotoScanner(db: Database, s3: S3Client, ai: AiConfig)
             proteinHundredths: scaled(result.proteinPer100g),
             fatHundredths: scaled(result.fatPer100g),
             carbsHundredths: scaled(result.carbsPer100g),
+            saturatedFatHundredths: scaled(result.saturatedFatPer100g),
+            saltHundredths: scaled(result.saltPer100g),
+            fiberHundredths: scaled(result.fiberPer100g),
           })
           .returning({ id: foodLogs.id });
         if (!log) throw new Error('Food log could not be created');

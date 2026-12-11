@@ -1,3 +1,4 @@
+import { ExtraNutrientsInline } from '@/components/ui/extra-nutrients/ExtraNutrientsInline';
 import type { HomeDashboardData } from './home.api';
 import css from './HomeDashboard.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
@@ -41,6 +42,7 @@ export function DashboardFood({ nutrition }: { nutrition: HomeDashboardData['nut
           goal={nutrition.goal?.carbs ?? null}
         />
       </div>
+      <ExtraNutrientsInline className={css.extras} values={nutrition.extras} />
     </div>
   );
 }

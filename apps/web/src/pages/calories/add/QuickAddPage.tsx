@@ -14,8 +14,10 @@ import { TypedForm } from '@/components/ui/typed-form/TypedForm';
 import { TypedFormData } from '@/components/ui/typed-form/TypedFormData';
 import css from '../CalorieFlows.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
+import { useShowExtraNutrients } from '@/lib/extraNutrientsVisibility';
+import type { ExtraNutrient } from '@/lib/nutrition';
 
-type QuickAddDefaultValues = {
+type QuickAddDefaultValues = Partial<Record<ExtraNutrient, number>> & {
   carbs?: number;
   fat?: number;
   kcal?: number;
@@ -31,6 +33,7 @@ export function QuickAddPage({
   defaultValues?: QuickAddDefaultValues;
 }) {
   const { t } = useI18n();
+  const showExtraNutrients = useShowExtraNutrients();
   const recordMutation = useRecordCustomCaloriesMutation();
   const quickAddName = t({ en: 'Quick add', pl: 'Szybkie dodanie' });
   const [photo, setPhoto] = useState<PhotoPickerValue>({ imageAction: 'keep' });
@@ -44,6 +47,9 @@ export function QuickAddPage({
       protein: formData.optionalNumber('protein'),
       fat: formData.optionalNumber('fat'),
       carbs: formData.optionalNumber('carbs'),
+      saturatedFat: formData.optionalNumber('saturatedFat'),
+      salt: formData.optionalNumber('salt'),
+      fiber: formData.optionalNumber('fiber'),
       imageAction: photo.imageAction,
       ...(photo.photo ? { photo: photo.photo } : {}),
     });
@@ -70,7 +76,11 @@ export function QuickAddPage({
               fat: defaultValues?.fat,
               kcal: defaultValues?.kcal,
               protein: defaultValues?.protein,
+              saturatedFat: defaultValues?.saturatedFat,
+              salt: defaultValues?.salt,
+              fiber: defaultValues?.fiber,
             }}
+            extraNutrients={showExtraNutrients ? 'shown' : 'hidden'}
           />
           <PhotoPicker disabled={recordMutation.isPending} onChange={setPhoto} value={photo} />
 

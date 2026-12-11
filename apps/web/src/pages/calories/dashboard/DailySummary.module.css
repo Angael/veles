@@ -135,74 +135,6 @@
   grid-column: 1 / -1;
 }
 
-/* Shared kcal/macro meter; fills use the surrounding currentColor. */
-.meter {
-  position: relative;
-  height: 0.375rem;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: rgba(148, 163, 184, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.08);
-
-  &[data-size='lg'] {
-    height: 0.75rem;
-  }
-
-  &:not([data-over]) .meterMarker {
-    opacity: 0;
-  }
-
-  &[data-over] .meterFill {
-    border-radius: 0;
-    background: color-mix(in srgb, currentColor 55%, var(--c-muted-strong));
-  }
-}
-
-.meterFill,
-.meterOver,
-.meterMarker {
-  position: absolute;
-  inset-block: 0;
-  transition:
-    left 500ms var(--ease-out),
-    width 500ms var(--ease-out),
-    opacity var(--duration-fast) var(--ease-out);
-
-  @starting-style {
-    left: 0;
-    width: 0;
-  }
-}
-
-.meterFill {
-  left: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, currentColor 55%, transparent),
-    currentColor
-  );
-}
-
-.meterOver {
-  background: repeating-linear-gradient(
-    -45deg,
-    #f87171 0 0.3rem,
-    color-mix(in srgb, #f87171 70%, #7f1d1d) 0.3rem 0.6rem
-  );
-}
-
-.meterMarker {
-  z-index: 1;
-  width: 3px;
-  translate: -50% 0;
-  background: var(--c-surface-solid);
-
-  @starting-style {
-    width: 3px;
-  }
-}
-
 @media (--phone) {
   .summary {
     grid-template-columns: minmax(0, 1fr);
@@ -222,13 +154,5 @@
 
   .macroMeter {
     margin-top: 0.15rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .meterFill,
-  .meterOver,
-  .meterMarker {
-    transition: opacity var(--duration-fast) var(--ease-out);
   }
 }

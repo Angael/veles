@@ -28,6 +28,7 @@ describe('theme tokens', () => {
       '--scrub-',
       '--badge-',
       '--agenda-',
+      '--nutrient-',
     ];
     const errors: string[] = [];
 

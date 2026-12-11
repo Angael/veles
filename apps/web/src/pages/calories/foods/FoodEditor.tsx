@@ -19,6 +19,7 @@ import { FoodBarcodeScanDialog } from './FoodBarcodeScanDialog';
 import css from '../CalorieFlows.module.css';
 import { getFoodBarcode } from '@/lib/foodBarcode';
 import { useI18n } from '@/lib/i18n/I18nProvider';
+import { useShowExtraNutrients } from '@/lib/extraNutrientsVisibility';
 
 export type FoodEditorValue = {
   barcode?: string;
@@ -29,6 +30,9 @@ export type FoodEditorValue = {
   proteinPer100g?: number;
   fatPer100g?: number;
   carbsPer100g?: number;
+  saturatedFatPer100g?: number;
+  saltPer100g?: number;
+  fiberPer100g?: number;
 } & ImageFields;
 
 type Props = {
@@ -54,6 +58,7 @@ export function FoodEditor({
   submitLabel,
 }: Props) {
   const { t } = useI18n();
+  const showExtraNutrients = useShowExtraNutrients();
   const [photo, setPhoto] = useState<PhotoPickerValue>({ imageAction: 'keep' });
   const [unit, setUnit] = useState<FoodProductUnit>(food?.unit ?? 'package');
   const [barcode, setBarcode] = useState(food?.barcode ?? initialBarcode ?? '');
@@ -76,6 +81,9 @@ export function FoodEditor({
       proteinPer100g: formData.optionalNumber('protein'),
       fatPer100g: formData.optionalNumber('fat'),
       carbsPer100g: formData.optionalNumber('carbs'),
+      saturatedFatPer100g: formData.optionalNumber('saturatedFat'),
+      saltPer100g: formData.optionalNumber('salt'),
+      fiberPer100g: formData.optionalNumber('fiber'),
       imageAction: photo.imageAction,
       ...(photo.photo ? { photo: photo.photo } : {}),
     });
@@ -135,7 +143,11 @@ export function FoodEditor({
             protein: food?.proteinPer100g,
             fat: food?.fatPer100g,
             carbs: food?.carbsPer100g,
+            saturatedFat: food?.saturatedFatPer100g,
+            salt: food?.saltPer100g,
+            fiber: food?.fiberPer100g,
           }}
+          extraNutrients={showExtraNutrients ? 'shown' : 'hidden'}
           isPer100
         />
         <PhotoPicker

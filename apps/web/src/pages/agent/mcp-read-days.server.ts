@@ -106,6 +106,9 @@ export async function readDays(userId: string, from: string, to: string) {
             protein: goalRow.proteinLimitHundredths,
             fat: goalRow.fatLimitHundredths,
             carbs: goalRow.carbsLimitHundredths,
+            saturatedFat: goalRow.saturatedFatLimitHundredths,
+            salt: goalRow.saltLimitHundredths,
+            fiber: goalRow.fiberLimitHundredths,
           }),
         }
       : null;
@@ -133,6 +136,11 @@ export async function readDays(userId: string, from: string, to: string) {
                     protein: minus(goal.macros.protein, logged.total.macros.protein),
                     fat: minus(goal.macros.fat, logged.total.macros.fat),
                     carbs: minus(goal.macros.carbs, logged.total.macros.carbs),
+                  },
+                  extras: {
+                    saturatedFat: minus(goal.extras.saturatedFat, logged.total.extras.saturatedFat),
+                    salt: minus(goal.extras.salt, logged.total.extras.salt),
+                    fiber: minus(goal.extras.fiber, logged.total.extras.fiber),
                   },
                 }
               : null,
@@ -184,6 +192,11 @@ function summarize(
               protein: average((total) => total.macros.protein),
               fat: average((total) => total.macros.fat),
               carbs: average((total) => total.macros.carbs),
+            },
+            extras: {
+              saturatedFat: average((total) => total.extras.saturatedFat),
+              salt: average((total) => total.extras.salt),
+              fiber: average((total) => total.extras.fiber),
             },
           }
         : null,

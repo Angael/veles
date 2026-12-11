@@ -3,13 +3,20 @@ import { Label } from '@/components/ui/label/Label';
 import { NumberInput } from '@/components/ui/number-input/NumberInput';
 import css from './KcalMacrosForm.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
+import { EXTRA_NUTRIENTS, type ExtraNutrient } from '@/lib/nutrition';
+import { EXTRA_NUTRIENT_LABELS } from '@/lib/nutritionLabels';
 
-type NutritionField = 'kcal' | 'protein' | 'fat' | 'carbs';
+type NutritionField = 'kcal' | 'protein' | 'fat' | 'carbs' | ExtraNutrient;
 type NutritionValues = Partial<Record<NutritionField, number | null>>;
 type KcalInputProps = Pick<ComponentProps<typeof NumberInput>, 'min'>;
 
 type KcalMacrosFormProps = {
   defaultValues?: NutritionValues;
+  /**
+   * Adds saturated fat, salt, and fiber inputs. `hidden` keeps them in the form without showing
+   * them, so saving does not erase values the user chose not to see.
+   */
+  extraNutrients?: 'shown' | 'hidden';
   fatName?: 'fat' | 'fats';
   isPer100?: boolean;
   kcalRequired?: boolean;
@@ -19,9 +26,10 @@ type KcalMacrosFormProps = {
   values?: NutritionValues;
 };
 
-/** Renders the app's canonical kcal, protein, fat, and carbs input group. */
+/** Renders the app's canonical kcal, protein, fat, and carbs input group, plus optional extras. */
 export function KcalMacrosForm({
   defaultValues,
+  extraNutrients,
   fatName = 'fat',
   isPer100 = false,
   kcalRequired = true,
@@ -43,7 +51,7 @@ export function KcalMacrosForm({
     ...(field === 'kcal' ? kcalInput : {}),
   });
 
-  return (
+  const macroFields = (
     <div className={css.fields}>
       <Label text={isPer100 ? 'kcal / 100 g' : 'kcal'}>
         <NumberInput {...inputProps('kcal')} />
@@ -75,6 +83,33 @@ export function KcalMacrosForm({
       >
         <NumberInput {...inputProps('carbs')} />
       </Label>
+    </div>
+  );
+
+  if (!extraNutrients) return macroFields;
+
+  return (
+    <div className={css.stack}>
+      {macroFields}
+      <fieldset className={css.extras} hidden={extraNutrients === 'hidden'}>
+        <legend>
+          {t(
+            isPer100
+              ? { en: 'More nutrients (g / 100 g)', pl: 'Inne składniki (g / 100 g)' }
+              : { en: 'More nutrients (g)', pl: 'Inne składniki (g)' },
+          )}
+        </legend>
+        {EXTRA_NUTRIENTS.map((field) => (
+          <Label
+            className={css.extraField}
+            data-nutrient={field}
+            key={field}
+            text={t(EXTRA_NUTRIENT_LABELS[field])}
+          >
+            <NumberInput {...inputProps(field)} size='sm' steppers={false} />
+          </Label>
+        ))}
+      </fieldset>
     </div>
   );
 }

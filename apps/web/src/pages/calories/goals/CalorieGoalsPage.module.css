@@ -100,3 +100,21 @@
     grid-column: auto;
   }
 }
+
+.extrasHint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-top: calc(var(--space-xs) * -1);
+
+  & p {
+    color: var(--c-muted-strong);
+    font-size: var(--text-xs);
+    text-wrap: pretty;
+  }
+
+  & > :last-child {
+    flex: none;
+  }
+}

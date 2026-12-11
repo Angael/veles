@@ -49,6 +49,9 @@ export function sumIngredientNutrition(
           protein: sumNullable(total.protein, nutrition.protein),
           fat: sumNullable(total.fat, nutrition.fat),
           carbs: sumNullable(total.carbs, nutrition.carbs),
+          saturatedFat: sumNullable(total.saturatedFat, nutrition.saturatedFat),
+          salt: sumNullable(total.salt, nutrition.salt),
+          fiber: sumNullable(total.fiber, nutrition.fiber),
         }
       : nutrition;
   }

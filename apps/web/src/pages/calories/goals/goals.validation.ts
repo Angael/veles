@@ -8,5 +8,8 @@ export const setDailyCalorieGoalInputType = type({
   'protein?': optionalPositiveAmountType,
   'fat?': optionalPositiveAmountType,
   'carbs?': optionalPositiveAmountType,
+  'saturatedFat?': optionalPositiveAmountType,
+  'salt?': optionalPositiveAmountType,
+  'fiber?': optionalPositiveAmountType,
   date: dateOnlyType,
 });

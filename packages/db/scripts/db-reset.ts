@@ -30,6 +30,9 @@ const devCalorieGoal = {
   protein: 160,
   fat: 60,
   carbs: 180,
+  saturatedFat: 21,
+  salt: 5,
+  fiber: 27,
 };
 const foodProducts = [
   {
@@ -39,6 +42,9 @@ const foodProducts = [
     proteinPer100gHundredths: 110,
     fatPer100gHundredths: 30,
     carbsPer100gHundredths: 2_280,
+    saturatedFatPer100gHundredths: 11,
+    saltPer100gHundredths: 0,
+    fiberPer100gHundredths: 260,
   },
   {
     id: '01900000-0000-7000-8000-000000000202',
@@ -47,6 +53,9 @@ const foodProducts = [
     proteinPer100gHundredths: 30,
     fatPer100gHundredths: 20,
     carbsPer100gHundredths: 1_380,
+    saturatedFatPer100gHundredths: 3,
+    saltPer100gHundredths: 0,
+    fiberPer100gHundredths: 240,
   },
   {
     id: '01900000-0000-7000-8000-000000000203',
@@ -55,6 +64,9 @@ const foodProducts = [
     proteinPer100gHundredths: 90,
     fatPer100gHundredths: 10,
     carbsPer100gHundredths: 1_180,
+    saturatedFatPer100gHundredths: 2,
+    saltPer100gHundredths: 0,
+    fiberPer100gHundredths: 240,
   },
   {
     id: '01900000-0000-7000-8000-000000000204',
@@ -63,6 +75,9 @@ const foodProducts = [
     proteinPer100gHundredths: 890,
     fatPer100gHundredths: 320,
     carbsPer100gHundredths: 4_940,
+    saturatedFatPer100gHundredths: 70,
+    saltPer100gHundredths: 120,
+    fiberPer100gHundredths: 270,
   },
   {
     id: '01900000-0000-7000-8000-000000000205',
@@ -71,6 +86,9 @@ const foodProducts = [
     proteinPer100gHundredths: 1_300,
     fatPer100gHundredths: 420,
     carbsPer100gHundredths: 4_140,
+    saturatedFatPer100gHundredths: 80,
+    saltPer100gHundredths: 110,
+    fiberPer100gHundredths: 700,
   },
   {
     id: '01900000-0000-7000-8000-000000000206',
@@ -79,6 +97,9 @@ const foodProducts = [
     proteinPer100gHundredths: 450,
     fatPer100gHundredths: 380,
     carbsPer100gHundredths: 2_050,
+    saturatedFatPer100gHundredths: 100,
+    saltPer100gHundredths: 10,
+    fiberPer100gHundredths: 280,
   },
   {
     id: '01900000-0000-7000-8000-000000000207',
@@ -87,6 +108,9 @@ const foodProducts = [
     proteinPer100gHundredths: 1_350,
     fatPer100gHundredths: 420,
     carbsPer100gHundredths: 1_850,
+    saturatedFatPer100gHundredths: 110,
+    saltPer100gHundredths: 70,
+    fiberPer100gHundredths: 120,
   },
   {
     id: '01900000-0000-7000-8000-000000000208',
@@ -95,6 +119,9 @@ const foodProducts = [
     proteinPer100gHundredths: 1_120,
     fatPer100gHundredths: 720,
     carbsPer100gHundredths: 1_420,
+    saturatedFatPer100gHundredths: 140,
+    saltPer100gHundredths: 50,
+    fiberPer100gHundredths: 150,
   },
   {
     id: '01900000-0000-7000-8000-000000000209',
@@ -103,6 +130,9 @@ const foodProducts = [
     proteinPer100gHundredths: 850,
     fatPer100gHundredths: 480,
     carbsPer100gHundredths: 1_620,
+    saturatedFatPer100gHundredths: 260,
+    saltPer100gHundredths: 15,
+    fiberPer100gHundredths: 180,
   },
   {
     id: '01900000-0000-7000-8000-000000000210',
@@ -111,6 +141,9 @@ const foodProducts = [
     proteinPer100gHundredths: 820,
     fatPer100gHundredths: 510,
     carbsPer100gHundredths: 2_180,
+    saturatedFatPer100gHundredths: 200,
+    saltPer100gHundredths: 80,
+    fiberPer100gHundredths: 160,
   },
 ];
 
@@ -262,9 +295,12 @@ async function seedCalorieGoal(client: Client, userId: string) {
       kcal_limit_hundredths,
       protein_limit_hundredths,
       fat_limit_hundredths,
-      carbs_limit_hundredths
+      carbs_limit_hundredths,
+      saturated_fat_limit_hundredths,
+      salt_limit_hundredths,
+      fiber_limit_hundredths
     )
-    VALUES ($1, $2, $3, $4, $5, $6)`,
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
     [
       userId,
       effectiveDate.toISOString().slice(0, 10),
@@ -272,6 +308,9 @@ async function seedCalorieGoal(client: Client, userId: string) {
       devCalorieGoal.protein * 100,
       devCalorieGoal.fat * 100,
       devCalorieGoal.carbs * 100,
+      devCalorieGoal.saturatedFat * 100,
+      devCalorieGoal.salt * 100,
+      devCalorieGoal.fiber * 100,
     ],
   );
 }
@@ -281,8 +320,9 @@ async function seedFoodProducts(client: Client) {
   for (const product of foodProducts) {
     await client.query(
       `INSERT INTO food_product
-        (id, name, kcal_per_100g_hundredths, protein_per_100g_hundredths, fat_per_100g_hundredths, carbs_per_100g_hundredths)
-       VALUES ($1, $2, $3, $4, $5, $6)
+        (id, name, kcal_per_100g_hundredths, protein_per_100g_hundredths, fat_per_100g_hundredths, carbs_per_100g_hundredths,
+         saturated_fat_per_100g_hundredths, salt_per_100g_hundredths, fiber_per_100g_hundredths)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        ON CONFLICT (id) DO UPDATE SET
          barcode = NULL,
          name = EXCLUDED.name,
@@ -291,6 +331,9 @@ async function seedFoodProducts(client: Client) {
          protein_per_100g_hundredths = EXCLUDED.protein_per_100g_hundredths,
          fat_per_100g_hundredths = EXCLUDED.fat_per_100g_hundredths,
          carbs_per_100g_hundredths = EXCLUDED.carbs_per_100g_hundredths,
+         saturated_fat_per_100g_hundredths = EXCLUDED.saturated_fat_per_100g_hundredths,
+         salt_per_100g_hundredths = EXCLUDED.salt_per_100g_hundredths,
+         fiber_per_100g_hundredths = EXCLUDED.fiber_per_100g_hundredths,
          updated_at = now()`,
       [
         product.id,
@@ -299,6 +342,9 @@ async function seedFoodProducts(client: Client) {
         product.proteinPer100gHundredths,
         product.fatPer100gHundredths,
         product.carbsPer100gHundredths,
+        product.saturatedFatPer100gHundredths,
+        product.saltPer100gHundredths,
+        product.fiberPer100gHundredths,
       ],
     );
   }
@@ -372,8 +418,9 @@ async function seedFoodLogs(client: Client, userId: string) {
       await client.query(
         `INSERT INTO food_log
           (user_id, product_id, name, grams_hundredths, log_date, kcal_hundredths,
-           protein_hundredths, fat_hundredths, carbs_hundredths, consumed_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+           protein_hundredths, fat_hundredths, carbs_hundredths,
+           saturated_fat_hundredths, salt_hundredths, fiber_hundredths, consumed_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
         [
           userId,
           product.id,
@@ -384,6 +431,9 @@ async function seedFoodLogs(client: Client, userId: string) {
           scaleMacro(product.proteinPer100gHundredths),
           scaleMacro(product.fatPer100gHundredths),
           scaleMacro(product.carbsPer100gHundredths),
+          scaleMacro(product.saturatedFatPer100gHundredths),
+          scaleMacro(product.saltPer100gHundredths),
+          scaleMacro(product.fiberPer100gHundredths),
           consumedAt,
         ],
       );

@@ -26,7 +26,8 @@ export interface AgentResource {
   read: (userId: string, query: ReadQuery) => Promise<ReadPage>;
 }
 
-const kcalAndMacros = 'kcal is energy; macros are protein, fat, carbs in grams';
+const kcalAndMacros =
+  'kcal is energy; macros are protein, fat, carbs in grams; extras are saturatedFat, salt, fiber in grams (null = not tracked)';
 const setFields =
   'Sets: id, type (normal, warmup, drop, failure), done, weightKg, reps, durationSeconds, distanceKm; measure says which apply.';
 
@@ -67,7 +68,7 @@ export const resources = {
   calorie_goals: {
     feature: 'calorie_goals',
     dated: true,
-    description: `Nutrition goal history by effectiveDate, newest first; each goal applies until the next one. ${kcalAndMacros} (limits).`,
+    description: `Nutrition goal history by effectiveDate, newest first; each goal applies until the next one. ${kcalAndMacros} (limits; fiber is a minimum to reach).`,
     read: readCalorieGoals,
   },
   food_products: {

@@ -13,7 +13,7 @@ import { requireSession } from '@/server/getSession.server';
 import { ClientSafeError } from '@/lib/errors/ClientSafeError';
 import { db } from '@/server/db.server';
 import { logMiddleware } from '@/server/middleware/logMiddleware';
-import { fromHundredths, HUNDREDTHS, toCalorieGoal } from '@/lib/nutrition';
+import { type ExtraNutrients, fromHundredths, HUNDREDTHS, toCalorieGoal } from '@/lib/nutrition';
 import { calorieWeekDates, isWithinKcalGoal } from './calorieHelpers';
 import {
   barcodeInputType,
@@ -92,8 +92,11 @@ function calorieTotalsForLogs(logs: (typeof foodLogs.$inferSelect)[]): CalorieTo
       protein: result.protein + (logEntry.proteinHundredths ?? 0),
       fat: result.fat + (logEntry.fatHundredths ?? 0),
       carbs: result.carbs + (logEntry.carbsHundredths ?? 0),
+      saturatedFat: result.saturatedFat + (logEntry.saturatedFatHundredths ?? 0),
+      salt: result.salt + (logEntry.saltHundredths ?? 0),
+      fiber: result.fiber + (logEntry.fiberHundredths ?? 0),
     }),
-    { kcal: 0, protein: 0, fat: 0, carbs: 0 },
+    { kcal: 0, protein: 0, fat: 0, carbs: 0, saturatedFat: 0, salt: 0, fiber: 0 },
   );
 
   return {
@@ -101,6 +104,9 @@ function calorieTotalsForLogs(logs: (typeof foodLogs.$inferSelect)[]): CalorieTo
     protein: fromHundredths(totals.protein),
     fat: fromHundredths(totals.fat),
     carbs: fromHundredths(totals.carbs),
+    saturatedFat: fromHundredths(totals.saturatedFat),
+    salt: fromHundredths(totals.salt),
+    fiber: fromHundredths(totals.fiber),
   };
 }
 
@@ -231,11 +237,14 @@ export type CalorieFood = {
   proteinPer100g: number | null;
   fatPer100g: number | null;
   carbsPer100g: number | null;
+  saturatedFatPer100g: number | null;
+  saltPer100g: number | null;
+  fiberPer100g: number | null;
   /** ISO time of the current user's latest log of this food; only set by the foods list. */
   lastLoggedAt?: string | null;
 };
 
-export type CalorieGoal = {
+export type CalorieGoal = ExtraNutrients & {
   id: string;
   date: string;
   kcal: number;
@@ -244,7 +253,7 @@ export type CalorieGoal = {
   carbs: number | null;
 };
 
-export type CalorieLog = {
+export type CalorieLog = ExtraNutrients & {
   id: string;
   name: string;
   productId: string | null;
@@ -259,7 +268,7 @@ export type CalorieLog = {
   category: FoodProductCategory | null;
 };
 
-export type CalorieTotals = {
+export type CalorieTotals = ExtraNutrients & {
   kcal: number;
   protein: number | null;
   fat: number | null;

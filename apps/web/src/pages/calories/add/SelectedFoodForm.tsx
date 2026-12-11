@@ -14,6 +14,7 @@ import { NumberInput } from '@/components/ui/number-input/NumberInput';
 import { TypedForm } from '@/components/ui/typed-form/TypedForm';
 import css from './SelectedFoodForm.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
+import { extraNutrientsPer100gAt } from '@/lib/nutrition';
 
 type Props = {
   food: CalorieFood;
@@ -43,6 +44,7 @@ export function SelectedFoodForm({ amountInputRef, food, initialDate, onSaved }:
   const protein = nutritionAtGrams(food.proteinPer100g, selectedGrams);
   const fat = nutritionAtGrams(food.fatPer100g, selectedGrams);
   const carbs = nutritionAtGrams(food.carbsPer100g, selectedGrams);
+  const extras = extraNutrientsPer100gAt(food, selectedGrams);
   const goalKcal = day?.goal?.kcal ?? null;
   const consumedKcal = Math.max(0, day?.totals.kcal ?? 0);
 
@@ -60,6 +62,7 @@ export function SelectedFoodForm({ amountInputRef, food, initialDate, onSaved }:
       <SelectedFoodCard
         addFoodDate={date}
         carbs={carbs}
+        extras={extras}
         fat={fat}
         category={food.category}
         imageUrl={food.imageUrl}

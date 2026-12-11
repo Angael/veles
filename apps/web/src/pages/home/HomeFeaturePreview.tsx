@@ -1,3 +1,4 @@
+import { ExtraNutrientsInline } from '@/components/ui/extra-nutrients/ExtraNutrientsInline';
 import type { HomeFeatureId } from './homeFeatures';
 import css from './HomePage.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
@@ -28,6 +29,10 @@ export function HomeFeaturePreview({ feature }: { feature: HomeFeatureId }) {
               <dd>224g</dd>
             </div>
           </dl>
+          <ExtraNutrientsInline
+            className={css.foodPreviewExtras}
+            values={{ saturatedFat: 19, salt: 4.6, fiber: 31 }}
+          />
         </div>
       );
     case 'weight':
