@@ -1,8 +1,10 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { saveRecipeRecord } from '@/pages/recipes/recipes.server';
 import { saveRecipeInputType } from '@/pages/recipes/recipes.validation';
-import { saveWeightRecord } from '@/pages/weight/weight.server';
-import { saveWeightInputType } from '@/pages/weight/weight.validation';
+import { saveBodyMeasurementsRecord } from '@/pages/body/measurements/measurements.server';
+import { saveBodyMeasurementsInputType } from '@/pages/body/measurements/measurements.validation';
+import { saveWeightRecord } from '@/pages/body/weight.server';
+import { saveWeightInputType } from '@/pages/body/weight.validation';
 import { agentInput, agentWriter, writeAnnotations } from './mcp-tools.server';
 
 /** Weight writes; photos are added in the app and stay linked when the weight changes. */
@@ -18,6 +20,22 @@ export function registerWeightTools(server: McpServer, userId: string) {
       annotations: writeAnnotations({ destructive: true, idempotent: true }),
     },
     write(saveWeightRecord),
+  );
+}
+
+/** Tape measurement writes; one call saves or clears several sites of one date. */
+export function registerBodyMeasurementTools(server: McpServer, userId: string) {
+  const write = agentWriter(userId, 'body_measurements');
+
+  server.registerTool(
+    'save_body_measurements',
+    {
+      description:
+        'Save tape measurements in cm for one date: waist, belly, hips, chest, arm, thigh, calf, neck. A number replaces that site for the date, null deletes it, omitted sites stay.',
+      inputSchema: agentInput(saveBodyMeasurementsInputType),
+      annotations: writeAnnotations({ destructive: true, idempotent: true }),
+    },
+    write(saveBodyMeasurementsRecord),
   );
 }
 

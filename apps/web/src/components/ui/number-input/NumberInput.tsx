@@ -24,6 +24,10 @@ type NumberInputProps = Omit<NumberFieldRootProps, 'className' | 'step'> & {
   stepperStep?: number;
   /** Unit shown right after the value, e.g. `kg`; the value then centers in the field. */
   suffix?: string;
+  /** Hides the −/+ buttons for compact fields where values are typed, e.g. a list of rows. */
+  steppers?: boolean;
+  /** Selects the whole value on focus, so typing replaces a prefilled number. */
+  selectOnFocus?: boolean;
 };
 
 export function NumberInput({
@@ -32,8 +36,10 @@ export function NumberInput({
   inputRef,
   enterKeyHint,
   placeholder,
+  selectOnFocus = false,
   size = 'md',
   stepperStep,
+  steppers = true,
   suffix,
   onValueChange,
   value,
@@ -78,13 +84,17 @@ export function NumberInput({
       value={snapToStep(value, stepperStep)}
       {...props}
     >
-      <NumberField.Group className={clsx(css.group, suffix && css.withSuffix)}>
-        <NumberField.Decrement
-          aria-label={t({ en: 'Decrease value', pl: 'Zmniejsz wartość' })}
-          className={clsx(css.stepper, css.decrement)}
-        >
-          <MinusIcon aria-hidden='true' size={16} strokeWidth={1.8} />
-        </NumberField.Decrement>
+      <NumberField.Group
+        className={clsx(css.group, suffix && css.withSuffix, !steppers && css.noSteppers)}
+      >
+        {steppers ? (
+          <NumberField.Decrement
+            aria-label={t({ en: 'Decrease value', pl: 'Zmniejsz wartość' })}
+            className={clsx(css.stepper, css.decrement)}
+          >
+            <MinusIcon aria-hidden='true' size={16} strokeWidth={1.8} />
+          </NumberField.Decrement>
+        ) : null}
 
         <NumberField.Input
           autoComplete='off'
@@ -92,6 +102,11 @@ export function NumberInput({
           enterKeyHint={enterKeyHint}
           {...(expression !== null && { value: expression })}
           onBlurCapture={(event) => commitExpression(event.currentTarget)}
+          onFocus={(event) => {
+            const input = event.currentTarget;
+            // Base UI and mobile taps place the caret after focus, so select on the next task.
+            if (selectOnFocus) setTimeout(() => input.select());
+          }}
           onChange={(event) => {
             const input = event.currentTarget;
             input.value = normalizeDecimalSeparator(input.value, decimalSeparator);
@@ -145,12 +160,14 @@ export function NumberInput({
           </span>
         ) : null}
 
-        <NumberField.Increment
-          aria-label={t({ en: 'Increase value', pl: 'Zwiększ wartość' })}
-          className={clsx(css.stepper, css.increment)}
-        >
-          <PlusIcon aria-hidden='true' size={16} strokeWidth={1.8} />
-        </NumberField.Increment>
+        {steppers ? (
+          <NumberField.Increment
+            aria-label={t({ en: 'Increase value', pl: 'Zwiększ wartość' })}
+            className={clsx(css.stepper, css.increment)}
+          >
+            <PlusIcon aria-hidden='true' size={16} strokeWidth={1.8} />
+          </NumberField.Increment>
+        ) : null}
       </NumberField.Group>
     </NumberField.Root>
   );

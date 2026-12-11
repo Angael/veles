@@ -1,7 +1,12 @@
 import { type } from 'arktype';
 import type { AgentFeature } from '@/lib/agentAccess';
 import { readFoodDays, readCalorieGoals, readFoodProducts } from './mcp-read-nutrition.server';
-import { readNotes, readRecipes, readWeights } from './mcp-read-personal.server';
+import {
+  readBodyMeasurements,
+  readNotes,
+  readRecipes,
+  readWeights,
+} from './mcp-read-personal.server';
 import { isoDate, type ReadPage, type ReadQuery } from './mcp-read-helpers.server';
 import {
   readWorkoutExercises,
@@ -37,8 +42,15 @@ export const resources = {
     feature: 'weight',
     dated: true,
     description:
-      'Weight history in kg, newest date first, with photoUrls (progress photos). Cursor and from/to are dates.',
+      'Weight history in kg, newest date first, with photoUrls (progress photos). weightKg is null on days with photos but no weigh-in. Cursor and from/to are dates.',
     read: readWeights,
+  },
+  body_measurements: {
+    feature: 'body_measurements',
+    dated: true,
+    description:
+      'Tape measurements, one item per date, newest first; id, cursor, and from/to are dates. cm maps each measured site (waist at the narrowest point, belly at the navel, hips and thigh and calf at the widest point, chest across the nipples, arm relaxed, neck below the larynx) to its circumference in cm; unmeasured sites are absent.',
+    read: readBodyMeasurements,
   },
   recipes: {
     feature: 'recipes',
@@ -110,6 +122,6 @@ export const listInput = type({
 export const getInput = type({
   resource: resourceName,
   id: type('string > 0').describe(
-    'record UUID; a YYYY-MM-DD date for food_days; "all" or a year for workout_stats',
+    'record UUID; a YYYY-MM-DD date for food_days and body_measurements; "all" or a year for workout_stats',
   ),
 });

@@ -1,0 +1,84 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label label'
+    'value change';
+  align-items: baseline;
+  gap: 0.15rem var(--space-xs);
+  min-height: 4rem;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid var(--c-border);
+  border-radius: var(--radius-xs);
+  font-variant-numeric: tabular-nums;
+  background: var(--c-surface-inset);
+}
+
+.label {
+  grid-area: label;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--c-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+.value {
+  grid-area: value;
+  color: var(--c-text-strong);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.unit {
+  color: var(--c-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-regular);
+}
+
+.change {
+  grid-area: change;
+  color: var(--c-text);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+
+  &[data-flat] {
+    color: var(--c-muted);
+  }
+}
+
+.note {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--c-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (--phone) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -26,8 +26,8 @@ export function HomePage() {
           </h1>
           <p>
             {t({
-              en: 'Veles keeps food, body weight, workouts, recipes, notes, and a private diary together in one hub you can share with family and friends.',
-              pl: 'Veles trzyma jedzenie, wagę ciała, treningi, przepisy, notatki i prywatny dziennik w jednym miejscu, które możesz udostępnić rodzinie i znajomym.',
+              en: 'Veles keeps food, body weight and measurements, workouts, recipes, notes, and a private diary together in one hub you can share with family and friends.',
+              pl: 'Veles trzyma jedzenie, wagę i obwody ciała, treningi, przepisy, notatki i prywatny dziennik w jednym miejscu, które możesz udostępnić rodzinie i znajomym.',
             })}
           </p>
           <div className={css.buttonRow}>

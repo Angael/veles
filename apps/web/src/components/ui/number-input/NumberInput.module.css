@@ -78,6 +78,18 @@ label:has(.root[data-required]) > span:first-child::after {
   }
 }
 
+.noSteppers {
+  grid-template-columns: minmax(0, 1fr);
+
+  &.withSuffix {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .suffix {
+    padding-right: 0.85rem;
+  }
+}
+
 .suffix {
   display: flex;
   align-items: center;

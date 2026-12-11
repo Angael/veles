@@ -6,10 +6,10 @@ export type NavbarTarget =
   | { search?: { date?: string }; to: '/calories' }
   | { to: '/diary' }
   | { to: '/recipes' }
-  | { to: '/weight' }
+  | { to: '/body' }
   | { to: '/workouts' }
   | { params: { id: string }; to: '/recipes/view/$id' }
-  | { params: { date: string }; to: '/weight/$date' };
+  | { params: { date: string }; to: '/body/$date' };
 
 export type NavbarTargetMatch = {
   params: Record<string, string | undefined>;

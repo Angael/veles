@@ -1,6 +1,6 @@
 import { arkTypeValidator } from '@tanstack/arktype-adapter';
 import { createServerFn } from '@tanstack/react-start';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, isNotNull } from 'drizzle-orm';
 import { weightEntries } from '@veles/db/schema';
 import { requireSession } from '@/server/getSession.server';
 import { db } from '@/server/db.server';
@@ -15,11 +15,11 @@ export const getLatestWeightKg = createServerFn({ method: 'GET' })
     const [latestWeight] = await db
       .select({ weightGrams: weightEntries.weightGrams })
       .from(weightEntries)
-      .where(eq(weightEntries.userId, session.user.id))
+      .where(and(eq(weightEntries.userId, session.user.id), isNotNull(weightEntries.weightGrams)))
       .orderBy(desc(weightEntries.date))
       .limit(1);
 
-    return latestWeight ? latestWeight.weightGrams / 1_000 : null;
+    return latestWeight?.weightGrams ? latestWeight.weightGrams / 1_000 : null;
   });
 
 export const setDailyCalorieGoal = createServerFn({ method: 'POST' })

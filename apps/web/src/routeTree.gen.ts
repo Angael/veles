@@ -13,9 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
+import { Route as AuthenticatedBodyRouteImport } from './routes/_authenticated/body'
 import { Route as AuthenticatedCaloriesRouteImport } from './routes/_authenticated/calories'
 import { Route as AuthenticatedTodosRouteImport } from './routes/_authenticated/todos'
-import { Route as AuthenticatedWeightRouteImport } from './routes/_authenticated/weight'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiVersionRouteImport } from './routes/api/version'
@@ -24,6 +24,11 @@ import { Route as AuthGoogleRouteImport } from './routes/auth.google'
 import { Route as DemoComponentsRouteImport } from './routes/demo.components'
 import { Route as DemoWorkoutsRouteImport } from './routes/demo.workouts'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
+import { Route as WeightIndexRouteImport } from './routes/weight.index'
+import { Route as WeightSplatRouteImport } from './routes/weight.$'
+import { Route as AuthenticatedBodyDateRouteImport } from './routes/_authenticated/body_/$date'
+import { Route as AuthenticatedBodyImportRouteImport } from './routes/_authenticated/body_/import'
+import { Route as AuthenticatedBodyPhotosRouteImport } from './routes/_authenticated/body_/photos'
 import { Route as AuthenticatedCaloriesAddRouteImport } from './routes/_authenticated/calories_/add'
 import { Route as AuthenticatedCaloriesGoalsRouteImport } from './routes/_authenticated/calories_/goals'
 import { Route as AuthenticatedCaloriesQuickAddRouteImport } from './routes/_authenticated/calories_/quick-add'
@@ -32,9 +37,6 @@ import { Route as AuthenticatedDiaryIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedDiaryIdRouteImport } from './routes/_authenticated/diary/$id'
 import { Route as AuthenticatedRecipesIndexRouteImport } from './routes/_authenticated/recipes/index'
 import { Route as AuthenticatedRecipesAddRouteImport } from './routes/_authenticated/recipes/add'
-import { Route as AuthenticatedWeightDateRouteImport } from './routes/_authenticated/weight_/$date'
-import { Route as AuthenticatedWeightAddRouteImport } from './routes/_authenticated/weight_/add'
-import { Route as AuthenticatedWeightImportRouteImport } from './routes/_authenticated/weight_/import'
 import { Route as AuthenticatedWorkoutsIndexRouteImport } from './routes/_authenticated/workouts/index'
 import { Route as AuthenticatedWorkoutsIdRouteImport } from './routes/_authenticated/workouts/$id'
 import { Route as AuthenticatedWorkoutsExercisesRouteImport } from './routes/_authenticated/workouts/exercises'
@@ -43,10 +45,10 @@ import { Route as AuthenticatedWorkoutsStatsRouteImport } from './routes/_authen
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiDemoPingRouteImport } from './routes/api/demo/ping'
 import { Route as RecipesViewIdRouteImport } from './routes/recipes.view.$id'
+import { Route as AuthenticatedBodyDateEditRouteImport } from './routes/_authenticated/body_/$date_.edit'
 import { Route as AuthenticatedCaloriesFoodsFoodIdRouteImport } from './routes/_authenticated/calories_/foods_/$foodId'
 import { Route as AuthenticatedCaloriesFoodsNewRouteImport } from './routes/_authenticated/calories_/foods_/new'
 import { Route as AuthenticatedCaloriesLogsLogIdRouteImport } from './routes/_authenticated/calories_/logs_/$logId'
-import { Route as AuthenticatedWeightDateEditRouteImport } from './routes/_authenticated/weight_/$date_.edit'
 import { Route as AuthenticatedWorkoutsRoutinesIdRouteImport } from './routes/_authenticated/workouts/routines.$id'
 import { Route as AuthenticatedRecipesViewIdEditRouteImport } from './routes/_authenticated/recipes/view.$id_.edit'
 
@@ -69,6 +71,11 @@ const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedBodyRoute = AuthenticatedBodyRouteImport.update({
+  id: '/body',
+  path: '/body',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedCaloriesRoute = AuthenticatedCaloriesRouteImport.update({
   id: '/calories',
   path: '/calories',
@@ -77,11 +84,6 @@ const AuthenticatedCaloriesRoute = AuthenticatedCaloriesRouteImport.update({
 const AuthenticatedTodosRoute = AuthenticatedTodosRouteImport.update({
   id: '/todos',
   path: '/todos',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedWeightRoute = AuthenticatedWeightRouteImport.update({
-  id: '/weight',
-  path: '/weight',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -123,6 +125,31 @@ const InviteTokenRoute = InviteTokenRouteImport.update({
   id: '/invite/$token',
   path: '/invite/$token',
   getParentRoute: () => rootRouteImport,
+} as any)
+const WeightIndexRoute = WeightIndexRouteImport.update({
+  id: '/weight/',
+  path: '/weight/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WeightSplatRoute = WeightSplatRouteImport.update({
+  id: '/weight/$',
+  path: '/weight/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedBodyDateRoute = AuthenticatedBodyDateRouteImport.update({
+  id: '/body_/$date',
+  path: '/body/$date',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedBodyImportRoute = AuthenticatedBodyImportRouteImport.update({
+  id: '/body_/import',
+  path: '/body/import',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedBodyPhotosRoute = AuthenticatedBodyPhotosRouteImport.update({
+  id: '/body_/photos',
+  path: '/body/photos',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedCaloriesAddRoute =
   AuthenticatedCaloriesAddRouteImport.update({
@@ -169,22 +196,6 @@ const AuthenticatedRecipesAddRoute = AuthenticatedRecipesAddRouteImport.update({
   path: '/recipes/add',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedWeightDateRoute = AuthenticatedWeightDateRouteImport.update({
-  id: '/weight_/$date',
-  path: '/weight/$date',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedWeightAddRoute = AuthenticatedWeightAddRouteImport.update({
-  id: '/weight_/add',
-  path: '/weight/add',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedWeightImportRoute =
-  AuthenticatedWeightImportRouteImport.update({
-    id: '/weight_/import',
-    path: '/weight/import',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
 const AuthenticatedWorkoutsIndexRoute =
   AuthenticatedWorkoutsIndexRouteImport.update({
     id: '/workouts/',
@@ -229,6 +240,12 @@ const RecipesViewIdRoute = RecipesViewIdRouteImport.update({
   path: '/recipes/view/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBodyDateEditRoute =
+  AuthenticatedBodyDateEditRouteImport.update({
+    id: '/body_/$date_/edit',
+    path: '/body/$date/edit',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedCaloriesFoodsFoodIdRoute =
   AuthenticatedCaloriesFoodsFoodIdRouteImport.update({
     id: '/calories_/foods_/$foodId',
@@ -245,12 +262,6 @@ const AuthenticatedCaloriesLogsLogIdRoute =
   AuthenticatedCaloriesLogsLogIdRouteImport.update({
     id: '/calories_/logs_/$logId',
     path: '/calories/logs/$logId',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedWeightDateEditRoute =
-  AuthenticatedWeightDateEditRouteImport.update({
-    id: '/weight_/$date_/edit',
-    path: '/weight/$date/edit',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedWorkoutsRoutinesIdRoute =
@@ -270,9 +281,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/body': typeof AuthenticatedBodyRoute
   '/calories': typeof AuthenticatedCaloriesRoute
   '/todos': typeof AuthenticatedTodosRoute
-  '/weight': typeof AuthenticatedWeightRoute
   '/api/health': typeof ApiHealthRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/version': typeof ApiVersionRoute
@@ -281,15 +292,17 @@ export interface FileRoutesByFullPath {
   '/demo/components': typeof DemoComponentsRoute
   '/demo/workouts': typeof DemoWorkoutsRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/weight/$': typeof WeightSplatRoute
+  '/weight/': typeof WeightIndexRoute
+  '/body/$date': typeof AuthenticatedBodyDateRoute
+  '/body/import': typeof AuthenticatedBodyImportRoute
+  '/body/photos': typeof AuthenticatedBodyPhotosRoute
   '/calories/add': typeof AuthenticatedCaloriesAddRoute
   '/calories/goals': typeof AuthenticatedCaloriesGoalsRoute
   '/calories/quick-add': typeof AuthenticatedCaloriesQuickAddRoute
   '/calories/scan': typeof AuthenticatedCaloriesScanRoute
   '/diary/$id': typeof AuthenticatedDiaryIdRoute
   '/recipes/add': typeof AuthenticatedRecipesAddRoute
-  '/weight/$date': typeof AuthenticatedWeightDateRoute
-  '/weight/add': typeof AuthenticatedWeightAddRoute
-  '/weight/import': typeof AuthenticatedWeightImportRoute
   '/workouts/$id': typeof AuthenticatedWorkoutsIdRoute
   '/workouts/exercises': typeof AuthenticatedWorkoutsExercisesRoute
   '/workouts/history': typeof AuthenticatedWorkoutsHistoryRoute
@@ -300,10 +313,10 @@ export interface FileRoutesByFullPath {
   '/diary/': typeof AuthenticatedDiaryIndexRoute
   '/recipes/': typeof AuthenticatedRecipesIndexRoute
   '/workouts/': typeof AuthenticatedWorkoutsIndexRoute
+  '/body/$date/edit': typeof AuthenticatedBodyDateEditRoute
   '/calories/foods/$foodId': typeof AuthenticatedCaloriesFoodsFoodIdRoute
   '/calories/foods/new': typeof AuthenticatedCaloriesFoodsNewRoute
   '/calories/logs/$logId': typeof AuthenticatedCaloriesLogsLogIdRoute
-  '/weight/$date/edit': typeof AuthenticatedWeightDateEditRoute
   '/workouts/routines/$id': typeof AuthenticatedWorkoutsRoutinesIdRoute
   '/recipes/view/$id/edit': typeof AuthenticatedRecipesViewIdEditRoute
 }
@@ -311,9 +324,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/body': typeof AuthenticatedBodyRoute
   '/calories': typeof AuthenticatedCaloriesRoute
   '/todos': typeof AuthenticatedTodosRoute
-  '/weight': typeof AuthenticatedWeightRoute
   '/api/health': typeof ApiHealthRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/version': typeof ApiVersionRoute
@@ -322,15 +335,17 @@ export interface FileRoutesByTo {
   '/demo/components': typeof DemoComponentsRoute
   '/demo/workouts': typeof DemoWorkoutsRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/weight/$': typeof WeightSplatRoute
+  '/weight': typeof WeightIndexRoute
+  '/body/$date': typeof AuthenticatedBodyDateRoute
+  '/body/import': typeof AuthenticatedBodyImportRoute
+  '/body/photos': typeof AuthenticatedBodyPhotosRoute
   '/calories/add': typeof AuthenticatedCaloriesAddRoute
   '/calories/goals': typeof AuthenticatedCaloriesGoalsRoute
   '/calories/quick-add': typeof AuthenticatedCaloriesQuickAddRoute
   '/calories/scan': typeof AuthenticatedCaloriesScanRoute
   '/diary/$id': typeof AuthenticatedDiaryIdRoute
   '/recipes/add': typeof AuthenticatedRecipesAddRoute
-  '/weight/$date': typeof AuthenticatedWeightDateRoute
-  '/weight/add': typeof AuthenticatedWeightAddRoute
-  '/weight/import': typeof AuthenticatedWeightImportRoute
   '/workouts/$id': typeof AuthenticatedWorkoutsIdRoute
   '/workouts/exercises': typeof AuthenticatedWorkoutsExercisesRoute
   '/workouts/history': typeof AuthenticatedWorkoutsHistoryRoute
@@ -341,10 +356,10 @@ export interface FileRoutesByTo {
   '/diary': typeof AuthenticatedDiaryIndexRoute
   '/recipes': typeof AuthenticatedRecipesIndexRoute
   '/workouts': typeof AuthenticatedWorkoutsIndexRoute
+  '/body/$date/edit': typeof AuthenticatedBodyDateEditRoute
   '/calories/foods/$foodId': typeof AuthenticatedCaloriesFoodsFoodIdRoute
   '/calories/foods/new': typeof AuthenticatedCaloriesFoodsNewRoute
   '/calories/logs/$logId': typeof AuthenticatedCaloriesLogsLogIdRoute
-  '/weight/$date/edit': typeof AuthenticatedWeightDateEditRoute
   '/workouts/routines/$id': typeof AuthenticatedWorkoutsRoutinesIdRoute
   '/recipes/view/$id/edit': typeof AuthenticatedRecipesViewIdEditRoute
 }
@@ -354,9 +369,9 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
+  '/_authenticated/body': typeof AuthenticatedBodyRoute
   '/_authenticated/calories': typeof AuthenticatedCaloriesRoute
   '/_authenticated/todos': typeof AuthenticatedTodosRoute
-  '/_authenticated/weight': typeof AuthenticatedWeightRoute
   '/api/health': typeof ApiHealthRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/version': typeof ApiVersionRoute
@@ -365,15 +380,17 @@ export interface FileRoutesById {
   '/demo/components': typeof DemoComponentsRoute
   '/demo/workouts': typeof DemoWorkoutsRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/weight/$': typeof WeightSplatRoute
+  '/weight/': typeof WeightIndexRoute
+  '/_authenticated/body_/$date': typeof AuthenticatedBodyDateRoute
+  '/_authenticated/body_/import': typeof AuthenticatedBodyImportRoute
+  '/_authenticated/body_/photos': typeof AuthenticatedBodyPhotosRoute
   '/_authenticated/calories_/add': typeof AuthenticatedCaloriesAddRoute
   '/_authenticated/calories_/goals': typeof AuthenticatedCaloriesGoalsRoute
   '/_authenticated/calories_/quick-add': typeof AuthenticatedCaloriesQuickAddRoute
   '/_authenticated/calories_/scan': typeof AuthenticatedCaloriesScanRoute
   '/_authenticated/diary/$id': typeof AuthenticatedDiaryIdRoute
   '/_authenticated/recipes/add': typeof AuthenticatedRecipesAddRoute
-  '/_authenticated/weight_/$date': typeof AuthenticatedWeightDateRoute
-  '/_authenticated/weight_/add': typeof AuthenticatedWeightAddRoute
-  '/_authenticated/weight_/import': typeof AuthenticatedWeightImportRoute
   '/_authenticated/workouts/$id': typeof AuthenticatedWorkoutsIdRoute
   '/_authenticated/workouts/exercises': typeof AuthenticatedWorkoutsExercisesRoute
   '/_authenticated/workouts/history': typeof AuthenticatedWorkoutsHistoryRoute
@@ -384,10 +401,10 @@ export interface FileRoutesById {
   '/_authenticated/diary/': typeof AuthenticatedDiaryIndexRoute
   '/_authenticated/recipes/': typeof AuthenticatedRecipesIndexRoute
   '/_authenticated/workouts/': typeof AuthenticatedWorkoutsIndexRoute
+  '/_authenticated/body_/$date_/edit': typeof AuthenticatedBodyDateEditRoute
   '/_authenticated/calories_/foods_/$foodId': typeof AuthenticatedCaloriesFoodsFoodIdRoute
   '/_authenticated/calories_/foods_/new': typeof AuthenticatedCaloriesFoodsNewRoute
   '/_authenticated/calories_/logs_/$logId': typeof AuthenticatedCaloriesLogsLogIdRoute
-  '/_authenticated/weight_/$date_/edit': typeof AuthenticatedWeightDateEditRoute
   '/_authenticated/workouts/routines/$id': typeof AuthenticatedWorkoutsRoutinesIdRoute
   '/_authenticated/recipes/view/$id_/edit': typeof AuthenticatedRecipesViewIdEditRoute
 }
@@ -397,9 +414,9 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/account'
+    | '/body'
     | '/calories'
     | '/todos'
-    | '/weight'
     | '/api/health'
     | '/api/mcp'
     | '/api/version'
@@ -408,15 +425,17 @@ export interface FileRouteTypes {
     | '/demo/components'
     | '/demo/workouts'
     | '/invite/$token'
+    | '/weight/$'
+    | '/weight/'
+    | '/body/$date'
+    | '/body/import'
+    | '/body/photos'
     | '/calories/add'
     | '/calories/goals'
     | '/calories/quick-add'
     | '/calories/scan'
     | '/diary/$id'
     | '/recipes/add'
-    | '/weight/$date'
-    | '/weight/add'
-    | '/weight/import'
     | '/workouts/$id'
     | '/workouts/exercises'
     | '/workouts/history'
@@ -427,10 +446,10 @@ export interface FileRouteTypes {
     | '/diary/'
     | '/recipes/'
     | '/workouts/'
+    | '/body/$date/edit'
     | '/calories/foods/$foodId'
     | '/calories/foods/new'
     | '/calories/logs/$logId'
-    | '/weight/$date/edit'
     | '/workouts/routines/$id'
     | '/recipes/view/$id/edit'
   fileRoutesByTo: FileRoutesByTo
@@ -438,9 +457,9 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/account'
+    | '/body'
     | '/calories'
     | '/todos'
-    | '/weight'
     | '/api/health'
     | '/api/mcp'
     | '/api/version'
@@ -449,15 +468,17 @@ export interface FileRouteTypes {
     | '/demo/components'
     | '/demo/workouts'
     | '/invite/$token'
+    | '/weight/$'
+    | '/weight'
+    | '/body/$date'
+    | '/body/import'
+    | '/body/photos'
     | '/calories/add'
     | '/calories/goals'
     | '/calories/quick-add'
     | '/calories/scan'
     | '/diary/$id'
     | '/recipes/add'
-    | '/weight/$date'
-    | '/weight/add'
-    | '/weight/import'
     | '/workouts/$id'
     | '/workouts/exercises'
     | '/workouts/history'
@@ -468,10 +489,10 @@ export interface FileRouteTypes {
     | '/diary'
     | '/recipes'
     | '/workouts'
+    | '/body/$date/edit'
     | '/calories/foods/$foodId'
     | '/calories/foods/new'
     | '/calories/logs/$logId'
-    | '/weight/$date/edit'
     | '/workouts/routines/$id'
     | '/recipes/view/$id/edit'
   id:
@@ -480,9 +501,9 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/login'
     | '/_authenticated/account'
+    | '/_authenticated/body'
     | '/_authenticated/calories'
     | '/_authenticated/todos'
-    | '/_authenticated/weight'
     | '/api/health'
     | '/api/mcp'
     | '/api/version'
@@ -491,15 +512,17 @@ export interface FileRouteTypes {
     | '/demo/components'
     | '/demo/workouts'
     | '/invite/$token'
+    | '/weight/$'
+    | '/weight/'
+    | '/_authenticated/body_/$date'
+    | '/_authenticated/body_/import'
+    | '/_authenticated/body_/photos'
     | '/_authenticated/calories_/add'
     | '/_authenticated/calories_/goals'
     | '/_authenticated/calories_/quick-add'
     | '/_authenticated/calories_/scan'
     | '/_authenticated/diary/$id'
     | '/_authenticated/recipes/add'
-    | '/_authenticated/weight_/$date'
-    | '/_authenticated/weight_/add'
-    | '/_authenticated/weight_/import'
     | '/_authenticated/workouts/$id'
     | '/_authenticated/workouts/exercises'
     | '/_authenticated/workouts/history'
@@ -510,10 +533,10 @@ export interface FileRouteTypes {
     | '/_authenticated/diary/'
     | '/_authenticated/recipes/'
     | '/_authenticated/workouts/'
+    | '/_authenticated/body_/$date_/edit'
     | '/_authenticated/calories_/foods_/$foodId'
     | '/_authenticated/calories_/foods_/new'
     | '/_authenticated/calories_/logs_/$logId'
-    | '/_authenticated/weight_/$date_/edit'
     | '/_authenticated/workouts/routines/$id'
     | '/_authenticated/recipes/view/$id_/edit'
   fileRoutesById: FileRoutesById
@@ -530,6 +553,8 @@ export interface RootRouteChildren {
   DemoComponentsRoute: typeof DemoComponentsRoute
   DemoWorkoutsRoute: typeof DemoWorkoutsRoute
   InviteTokenRoute: typeof InviteTokenRoute
+  WeightSplatRoute: typeof WeightSplatRoute
+  WeightIndexRoute: typeof WeightIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiDemoPingRoute: typeof ApiDemoPingRoute
   RecipesViewIdRoute: typeof RecipesViewIdRoute
@@ -565,6 +590,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/body': {
+      id: '/_authenticated/body'
+      path: '/body'
+      fullPath: '/body'
+      preLoaderRoute: typeof AuthenticatedBodyRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/calories': {
       id: '/_authenticated/calories'
       path: '/calories'
@@ -577,13 +609,6 @@ declare module '@tanstack/react-router' {
       path: '/todos'
       fullPath: '/todos'
       preLoaderRoute: typeof AuthenticatedTodosRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/weight': {
-      id: '/_authenticated/weight'
-      path: '/weight'
-      fullPath: '/weight'
-      preLoaderRoute: typeof AuthenticatedWeightRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/api/health': {
@@ -642,6 +667,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InviteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/weight/': {
+      id: '/weight/'
+      path: '/weight'
+      fullPath: '/weight/'
+      preLoaderRoute: typeof WeightIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/weight/$': {
+      id: '/weight/$'
+      path: '/weight/$'
+      fullPath: '/weight/$'
+      preLoaderRoute: typeof WeightSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/body_/$date': {
+      id: '/_authenticated/body_/$date'
+      path: '/body/$date'
+      fullPath: '/body/$date'
+      preLoaderRoute: typeof AuthenticatedBodyDateRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/body_/import': {
+      id: '/_authenticated/body_/import'
+      path: '/body/import'
+      fullPath: '/body/import'
+      preLoaderRoute: typeof AuthenticatedBodyImportRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/body_/photos': {
+      id: '/_authenticated/body_/photos'
+      path: '/body/photos'
+      fullPath: '/body/photos'
+      preLoaderRoute: typeof AuthenticatedBodyPhotosRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/calories_/add': {
       id: '/_authenticated/calories_/add'
       path: '/calories/add'
@@ -696,27 +756,6 @@ declare module '@tanstack/react-router' {
       path: '/recipes/add'
       fullPath: '/recipes/add'
       preLoaderRoute: typeof AuthenticatedRecipesAddRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/weight_/$date': {
-      id: '/_authenticated/weight_/$date'
-      path: '/weight/$date'
-      fullPath: '/weight/$date'
-      preLoaderRoute: typeof AuthenticatedWeightDateRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/weight_/add': {
-      id: '/_authenticated/weight_/add'
-      path: '/weight/add'
-      fullPath: '/weight/add'
-      preLoaderRoute: typeof AuthenticatedWeightAddRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/weight_/import': {
-      id: '/_authenticated/weight_/import'
-      path: '/weight/import'
-      fullPath: '/weight/import'
-      preLoaderRoute: typeof AuthenticatedWeightImportRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/workouts/': {
@@ -775,6 +814,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecipesViewIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/body_/$date_/edit': {
+      id: '/_authenticated/body_/$date_/edit'
+      path: '/body/$date/edit'
+      fullPath: '/body/$date/edit'
+      preLoaderRoute: typeof AuthenticatedBodyDateEditRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/calories_/foods_/$foodId': {
       id: '/_authenticated/calories_/foods_/$foodId'
       path: '/calories/foods/$foodId'
@@ -796,13 +842,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCaloriesLogsLogIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/weight_/$date_/edit': {
-      id: '/_authenticated/weight_/$date_/edit'
-      path: '/weight/$date/edit'
-      fullPath: '/weight/$date/edit'
-      preLoaderRoute: typeof AuthenticatedWeightDateEditRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/workouts/routines/$id': {
       id: '/_authenticated/workouts/routines/$id'
       path: '/workouts/routines/$id'
@@ -822,18 +861,18 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+  AuthenticatedBodyRoute: typeof AuthenticatedBodyRoute
   AuthenticatedCaloriesRoute: typeof AuthenticatedCaloriesRoute
   AuthenticatedTodosRoute: typeof AuthenticatedTodosRoute
-  AuthenticatedWeightRoute: typeof AuthenticatedWeightRoute
+  AuthenticatedBodyDateRoute: typeof AuthenticatedBodyDateRoute
+  AuthenticatedBodyImportRoute: typeof AuthenticatedBodyImportRoute
+  AuthenticatedBodyPhotosRoute: typeof AuthenticatedBodyPhotosRoute
   AuthenticatedCaloriesAddRoute: typeof AuthenticatedCaloriesAddRoute
   AuthenticatedCaloriesGoalsRoute: typeof AuthenticatedCaloriesGoalsRoute
   AuthenticatedCaloriesQuickAddRoute: typeof AuthenticatedCaloriesQuickAddRoute
   AuthenticatedCaloriesScanRoute: typeof AuthenticatedCaloriesScanRoute
   AuthenticatedDiaryIdRoute: typeof AuthenticatedDiaryIdRoute
   AuthenticatedRecipesAddRoute: typeof AuthenticatedRecipesAddRoute
-  AuthenticatedWeightDateRoute: typeof AuthenticatedWeightDateRoute
-  AuthenticatedWeightAddRoute: typeof AuthenticatedWeightAddRoute
-  AuthenticatedWeightImportRoute: typeof AuthenticatedWeightImportRoute
   AuthenticatedWorkoutsIdRoute: typeof AuthenticatedWorkoutsIdRoute
   AuthenticatedWorkoutsExercisesRoute: typeof AuthenticatedWorkoutsExercisesRoute
   AuthenticatedWorkoutsHistoryRoute: typeof AuthenticatedWorkoutsHistoryRoute
@@ -841,28 +880,28 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDiaryIndexRoute: typeof AuthenticatedDiaryIndexRoute
   AuthenticatedRecipesIndexRoute: typeof AuthenticatedRecipesIndexRoute
   AuthenticatedWorkoutsIndexRoute: typeof AuthenticatedWorkoutsIndexRoute
+  AuthenticatedBodyDateEditRoute: typeof AuthenticatedBodyDateEditRoute
   AuthenticatedCaloriesFoodsFoodIdRoute: typeof AuthenticatedCaloriesFoodsFoodIdRoute
   AuthenticatedCaloriesFoodsNewRoute: typeof AuthenticatedCaloriesFoodsNewRoute
   AuthenticatedCaloriesLogsLogIdRoute: typeof AuthenticatedCaloriesLogsLogIdRoute
-  AuthenticatedWeightDateEditRoute: typeof AuthenticatedWeightDateEditRoute
   AuthenticatedWorkoutsRoutinesIdRoute: typeof AuthenticatedWorkoutsRoutinesIdRoute
   AuthenticatedRecipesViewIdEditRoute: typeof AuthenticatedRecipesViewIdEditRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+  AuthenticatedBodyRoute: AuthenticatedBodyRoute,
   AuthenticatedCaloriesRoute: AuthenticatedCaloriesRoute,
   AuthenticatedTodosRoute: AuthenticatedTodosRoute,
-  AuthenticatedWeightRoute: AuthenticatedWeightRoute,
+  AuthenticatedBodyDateRoute: AuthenticatedBodyDateRoute,
+  AuthenticatedBodyImportRoute: AuthenticatedBodyImportRoute,
+  AuthenticatedBodyPhotosRoute: AuthenticatedBodyPhotosRoute,
   AuthenticatedCaloriesAddRoute: AuthenticatedCaloriesAddRoute,
   AuthenticatedCaloriesGoalsRoute: AuthenticatedCaloriesGoalsRoute,
   AuthenticatedCaloriesQuickAddRoute: AuthenticatedCaloriesQuickAddRoute,
   AuthenticatedCaloriesScanRoute: AuthenticatedCaloriesScanRoute,
   AuthenticatedDiaryIdRoute: AuthenticatedDiaryIdRoute,
   AuthenticatedRecipesAddRoute: AuthenticatedRecipesAddRoute,
-  AuthenticatedWeightDateRoute: AuthenticatedWeightDateRoute,
-  AuthenticatedWeightAddRoute: AuthenticatedWeightAddRoute,
-  AuthenticatedWeightImportRoute: AuthenticatedWeightImportRoute,
   AuthenticatedWorkoutsIdRoute: AuthenticatedWorkoutsIdRoute,
   AuthenticatedWorkoutsExercisesRoute: AuthenticatedWorkoutsExercisesRoute,
   AuthenticatedWorkoutsHistoryRoute: AuthenticatedWorkoutsHistoryRoute,
@@ -870,10 +909,10 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDiaryIndexRoute: AuthenticatedDiaryIndexRoute,
   AuthenticatedRecipesIndexRoute: AuthenticatedRecipesIndexRoute,
   AuthenticatedWorkoutsIndexRoute: AuthenticatedWorkoutsIndexRoute,
+  AuthenticatedBodyDateEditRoute: AuthenticatedBodyDateEditRoute,
   AuthenticatedCaloriesFoodsFoodIdRoute: AuthenticatedCaloriesFoodsFoodIdRoute,
   AuthenticatedCaloriesFoodsNewRoute: AuthenticatedCaloriesFoodsNewRoute,
   AuthenticatedCaloriesLogsLogIdRoute: AuthenticatedCaloriesLogsLogIdRoute,
-  AuthenticatedWeightDateEditRoute: AuthenticatedWeightDateEditRoute,
   AuthenticatedWorkoutsRoutinesIdRoute: AuthenticatedWorkoutsRoutinesIdRoute,
   AuthenticatedRecipesViewIdEditRoute: AuthenticatedRecipesViewIdEditRoute,
 }
@@ -894,6 +933,8 @@ const rootRouteChildren: RootRouteChildren = {
   DemoComponentsRoute: DemoComponentsRoute,
   DemoWorkoutsRoute: DemoWorkoutsRoute,
   InviteTokenRoute: InviteTokenRoute,
+  WeightSplatRoute: WeightSplatRoute,
+  WeightIndexRoute: WeightIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiDemoPingRoute: ApiDemoPingRoute,
   RecipesViewIdRoute: RecipesViewIdRoute,
@@ -901,7 +942,6 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
 
 import type { getRouter } from './router.tsx'
 import type { startInstance } from './start.ts'

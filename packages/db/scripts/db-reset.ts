@@ -192,6 +192,7 @@ async function seedDatabase(connectionString: string) {
     await seedRecipes(client, devUser.id);
     await seedCalorieDayNotes(client, devUser.id);
     await seedWeights(client, devUser.id);
+    await seedBodyMeasurements(client, devUser.id);
     await seedNotes(client, devUser.id);
     await seedWorkouts(client, devUser.id);
     await client.query('COMMIT');
@@ -492,6 +493,30 @@ async function seedWeights(client: Client, userId: string) {
       `INSERT INTO weight_entry (user_id, weight_grams, date) VALUES ($1, $2, $3)`,
       [userId, trendGrams + noiseGrams, dateKey(daysAgo(day))],
     );
+  }
+}
+
+/** Seeds weekly tape measurements that follow the cut, so the site charts have data. */
+async function seedBodyMeasurements(client: Client, userId: string) {
+  // Site, starting length, and change per week, all in millimeters.
+  const sites = [
+    ['waist', 880, -8],
+    ['belly', 940, -10],
+    ['hips', 1_010, -5],
+    ['chest', 1_040, -3],
+    ['arm', 360, 1],
+    ['thigh', 600, -4],
+  ] as const;
+
+  for (let week = 0; week < 5; week++) {
+    const date = dateKey(daysAgo(34 - week * 7));
+
+    for (const [site, startMm, weeklyChangeMm] of sites) {
+      await client.query(
+        `INSERT INTO body_measurement (user_id, date, site, length_mm) VALUES ($1, $2, $3, $4)`,
+        [userId, date, site, startMm + weeklyChangeMm * week],
+      );
+    }
   }
 }
 

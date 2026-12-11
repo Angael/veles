@@ -38,11 +38,11 @@ export const NAVBAR_ITEMS = [
     icon: CookingPotIcon,
   },
   {
-    key: 'weight',
-    label: { en: 'Weight', pl: 'Waga' },
-    description: { en: 'Weigh-ins and trend', pl: 'Pomiary i trend wagi' },
-    link: '/weight',
-    matchPrefixes: ['/weight'],
+    key: 'body',
+    label: { en: 'Body', pl: 'Miary' },
+    description: { en: 'Weight, measurements, photos', pl: 'Waga, obwody, zdjęcia' },
+    link: '/body',
+    matchPrefixes: ['/body'],
     icon: ScaleIcon,
   },
   {

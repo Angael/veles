@@ -1,0 +1,21 @@
+.form {
+  display: grid;
+  gap: var(--space-md);
+}
+
+/* Last time's weight, not weighed yet today: readable but clearly not confirmed. */
+.untouched input {
+  color: var(--c-muted-strong);
+  font-weight: var(--font-weight-regular);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.save {
+  margin-left: auto;
+}

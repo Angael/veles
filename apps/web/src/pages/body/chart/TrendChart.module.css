@@ -1,0 +1,86 @@
+.chartFrame {
+  position: relative;
+  width: 100%;
+  min-height: clamp(11rem, 24vw, 16rem);
+
+  /* Recharts' generated SVG layers can receive click focus despite having no interaction. */
+  & svg:focus,
+  & svg *:focus {
+    outline: none;
+  }
+}
+
+.chartSkeleton {
+  position: absolute;
+  inset: 0;
+}
+
+.dateTick {
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltip {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.375rem 0.5rem;
+  color: var(--c-text-strong);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  background: var(--c-surface-solid);
+  border: 1px solid var(--c-border-strong);
+  border-radius: 0.5rem;
+}
+
+.tooltipDate,
+.tooltipTrend {
+  color: var(--c-muted);
+  font-size: var(--text-xs);
+}
+
+@media (--phone) {
+  .chartFrame {
+    min-height: 10rem;
+
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--c-muted);
+  font-size: var(--text-xs);
+
+  & strong {
+    color: var(--c-text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Estimated from neighbouring readings, not measured that day. */
+  &[data-estimated] {
+    opacity: 0.6;
+
+    & strong {
+      font-weight: var(--font-weight-regular);
+    }
+  }
+
+  &[data-active] {
+    color: var(--c-text);
+    font-size: var(--text-sm);
+
+    & strong {
+      color: var(--c-text-strong);
+    }
+  }
+}
+
+.dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}

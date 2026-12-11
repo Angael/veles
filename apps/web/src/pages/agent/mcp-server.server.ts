@@ -11,7 +11,11 @@ import {
   registerFoodCatalogTools,
   registerFoodDiaryTools,
 } from './mcp-write-nutrition.server';
-import { registerRecipeTools, registerWeightTools } from './mcp-write-personal.server';
+import {
+  registerBodyMeasurementTools,
+  registerRecipeTools,
+  registerWeightTools,
+} from './mcp-write-personal.server';
 import { registerWorkoutTools } from './mcp-write-workouts.server';
 
 /**
@@ -30,6 +34,7 @@ export function buildAgentServer(userId: string, ownerName: string, permissions:
   registerReadTools(server, userId, ownerName, permissions);
   if (permissions.notes.write) registerNoteTools(server, userId);
   if (permissions.weight.write) registerWeightTools(server, userId);
+  if (permissions.body_measurements.write) registerBodyMeasurementTools(server, userId);
   if (permissions.recipes.write) registerRecipeTools(server, userId);
   if (permissions.calories.write) registerFoodDiaryTools(server, userId);
   if (permissions.calorie_goals.write) registerCalorieGoalTools(server, userId);
