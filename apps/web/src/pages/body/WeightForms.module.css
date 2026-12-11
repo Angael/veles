@@ -56,3 +56,7 @@
 .deleteDay {
   justify-self: start;
 }
+
+.save {
+  justify-self: end;
+}

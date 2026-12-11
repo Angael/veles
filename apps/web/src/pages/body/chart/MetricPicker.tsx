@@ -1,7 +1,6 @@
 import clsx from 'clsx';
-import { MEASUREMENT_SITES } from '../measurements/measurementSites';
 import css from './BodyOverview.module.css';
-import type { BodyMetric } from './BodyOverview';
+import { type BodyMetric, metricColor, metricLabel } from './bodyMetrics';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
 type MetricPickerProps = {
@@ -10,7 +9,7 @@ type MetricPickerProps = {
   value: BodyMetric;
 };
 
-/** Chip row above the chart that switches between weight and each measured tape site. */
+/** Chart legend: one colored chip per drawn metric; picking one brings it to the front. */
 export function MetricPicker({ metrics, onChange, value }: MetricPickerProps) {
   const { t } = useI18n();
 
@@ -29,9 +28,8 @@ export function MetricPicker({ metrics, onChange, value }: MetricPickerProps) {
           role='radio'
           type='button'
         >
-          {metric === 'weight'
-            ? t({ en: 'Weight', pl: 'Waga' })
-            : t(MEASUREMENT_SITES[metric].label)}
+          <span className={css.metricDot} style={{ background: metricColor(metric) }} />
+          {t(metricLabel(metric))}
         </button>
       ))}
     </div>

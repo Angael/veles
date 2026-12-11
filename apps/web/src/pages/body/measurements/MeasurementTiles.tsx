@@ -1,6 +1,6 @@
 import type { BodyMeasurementSite } from '@veles/db/schema';
-import clsx from 'clsx';
 import css from './MeasurementTiles.module.css';
+import { metricColor } from '../chart/bodyMetrics';
 import { CM_DIGITS, MEASUREMENT_SITES } from './measurementSites';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
@@ -13,24 +13,19 @@ export type MeasurementTile = {
   note?: string;
 };
 
-type MeasurementTilesProps = {
-  tiles: MeasurementTile[];
-  /** Makes tiles buttons that pick a site, e.g. to chart it. */
-  onSelect?: (site: BodyMeasurementSite) => void;
-  selected?: BodyMeasurementSite | null;
-};
-
-/** Compact grid of tape readings with their change; tappable when a site can be charted. */
-export function MeasurementTiles({ onSelect, selected, tiles }: MeasurementTilesProps) {
+/** Compact grid of tape readings with their change; the dot matches the site's chart line. */
+export function MeasurementTiles({ tiles }: { tiles: MeasurementTile[] }) {
   const { formatNumber, t } = useI18n();
 
   return (
     <ul className={css.grid}>
       {tiles.map(({ change, cm, note, site }) => {
-        const label = t(MEASUREMENT_SITES[site].label);
-        const content = (
-          <>
-            <span className={css.label}>{label}</span>
+        return (
+          <li className={css.tile} key={site}>
+            <span className={css.label}>
+              <span className={css.dot} style={{ background: metricColor(site) }} />
+              {t(MEASUREMENT_SITES[site].label)}
+            </span>
             <span className={css.value}>
               {formatNumber(cm, CM_DIGITS)}
               <span className={css.unit}> cm</span>
@@ -41,23 +36,6 @@ export function MeasurementTiles({ onSelect, selected, tiles }: MeasurementTiles
                 : formatNumber(change, { ...CM_DIGITS, signDisplay: 'exceptZero' })}
             </span>
             {note ? <span className={css.note}>{note}</span> : null}
-          </>
-        );
-
-        return (
-          <li key={site}>
-            {onSelect ? (
-              <button
-                aria-pressed={selected === site}
-                className={clsx(css.tile, css.button)}
-                onClick={() => onSelect(site)}
-                type='button'
-              >
-                {content}
-              </button>
-            ) : (
-              <div className={css.tile}>{content}</div>
-            )}
           </li>
         );
       })}

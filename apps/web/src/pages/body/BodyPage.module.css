@@ -23,22 +23,17 @@
   padding: var(--space-md);
 }
 
-.captureForm {
-  display: grid;
-  grid-template-columns: minmax(0, 22rem) auto;
-  align-items: end;
-  gap: var(--space-sm);
-}
-
 .captureLabel {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-xs);
-  color: var(--c-muted-soft);
+  margin-bottom: var(--space-sm);
   font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
+
+  & h2 {
+    font-size: var(--text-lg);
+  }
 }
 
 .savedBadge {
@@ -59,14 +54,6 @@
   .emptyState {
     padding: var(--space-lg) var(--space-md);
   }
-
-  .captureForm {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-}
-
-.chart {
-  scroll-margin-top: 6rem;
 }
 
 .section {

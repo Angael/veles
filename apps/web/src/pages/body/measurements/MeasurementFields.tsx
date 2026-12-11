@@ -1,57 +1,64 @@
 import type { BodyMeasurementSite } from '@veles/db/schema';
-import { ChevronDownIcon } from 'lucide-react';
-import { type KeyboardEvent, useState } from 'react';
-import { Btn } from '@/components/ui/btn/Btn';
+import type { KeyboardEvent } from 'react';
 import { NumberInput } from '@/components/ui/number-input/NumberInput';
 import css from './MeasurementFields.module.css';
 import {
   CM_DIGITS,
   MAX_MEASUREMENT_CM,
-  MEASUREMENT_SITE_KEYS,
   MEASUREMENT_SITES,
   type MeasurementsCm,
   MIN_MEASUREMENT_CM,
 } from './measurementSites';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
-/** Sites a first-time user sees before opening the rest; the ones that change most with diet. */
-const STARTER_SITES: BodyMeasurementSite[] = ['waist', 'belly', 'hips', 'chest'];
-
 export type MeasurementValues = Partial<Record<BodyMeasurementSite, number | null>>;
 
 type MeasurementFieldsProps = {
-  onChange: (site: BodyMeasurementSite, cm: number | null) => void;
-  /** Latest saved readings, shown as placeholders so the user knows what to beat. */
-  previous: MeasurementsCm;
+  /** Rows to show: the sites the user tracks plus any added in this form. */
+  sites: BodyMeasurementSite[];
   values: MeasurementValues;
+  onChange: (site: BodyMeasurementSite, cm: number | null) => void;
+  /** Called when a row gets focus, so a prefilled value counts as measured. */
+  onTouch?: (site: BodyMeasurementSite) => void;
+  /** Saved readings shown as placeholders when a field is blank. */
+  placeholders?: MeasurementsCm;
+  /** Prefilled rows not confirmed yet; they look muted and are not saved. */
+  untouched?: ReadonlySet<BodyMeasurementSite>;
 };
 
 /**
- * One row per tape site with its placement hint. Shows the sites the user already tracks (or a
- * starter set), keeps the rest one tap away, and lets Enter jump to the next site.
+ * One row per tape site with its placement hint and −/+ steppers. Focus selects the value so a
+ * new reading replaces the old one, and Enter jumps to the next site like a paper form.
  */
-export function MeasurementFields({ onChange, previous, values }: MeasurementFieldsProps) {
+export function MeasurementFields({
+  onChange,
+  onTouch,
+  placeholders = {},
+  sites,
+  untouched,
+  values,
+}: MeasurementFieldsProps) {
   const { formatNumber, t } = useI18n();
-  const [tracked] = useState(() => {
-    const used = MEASUREMENT_SITE_KEYS.filter(
-      (site) => previous[site] !== undefined || typeof values[site] === 'number',
-    );
-    return used.length > 0 ? used : STARTER_SITES;
-  });
-  const [showAll, setShowAll] = useState(false);
-  const visible = showAll ? MEASUREMENT_SITE_KEYS : tracked;
-  const hiddenCount = MEASUREMENT_SITE_KEYS.length - tracked.length;
+
+  if (sites.length === 0) {
+    return null;
+  }
 
   return (
     <fieldset className={css.fieldset}>
       <legend>{t({ en: 'Measurements', pl: 'Obwody' })}</legend>
       <div className={css.rows} onKeyDown={focusNextOnEnter}>
-        {visible.map((site) => {
+        {sites.map((site) => {
           const info = MEASUREMENT_SITES[site];
-          const last = previous[site];
+          const placeholder = placeholders[site];
 
           return (
-            <label className={css.row} key={site}>
+            <label
+              className={css.row}
+              data-untouched={untouched?.has(site) ? '' : undefined}
+              key={site}
+              onFocus={() => onTouch?.(site)}
+            >
               <span className={css.name}>
                 <span>{t(info.label)}</span>
                 <span className={css.hint}>{t(info.hint)}</span>
@@ -61,9 +68,9 @@ export function MeasurementFields({ onChange, previous, values }: MeasurementFie
                 max={MAX_MEASUREMENT_CM}
                 min={MIN_MEASUREMENT_CM}
                 onValueChange={(cm) => onChange(site, cm)}
-                placeholder={last === undefined ? '' : formatNumber(last, CM_DIGITS)}
+                placeholder={placeholder === undefined ? '' : formatNumber(placeholder, CM_DIGITS)}
+                selectOnFocus
                 stepperStep={0.1}
-                steppers={false}
                 suffix='cm'
                 value={values[site] ?? null}
               />
@@ -71,17 +78,6 @@ export function MeasurementFields({ onChange, previous, values }: MeasurementFie
           );
         })}
       </div>
-      {hiddenCount > 0 && !showAll ? (
-        <Btn
-          className={css.more}
-          icon={<ChevronDownIcon aria-hidden='true' />}
-          onClick={() => setShowAll(true)}
-          size='sm'
-          variant='ghost'
-        >
-          {t({ en: `More sites (${hiddenCount})`, pl: `Więcej miejsc (${hiddenCount})` })}
-        </Btn>
-      ) : null}
     </fieldset>
   );
 }

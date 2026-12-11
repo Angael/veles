@@ -27,7 +27,6 @@ import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as WeightIndexRouteImport } from './routes/weight.index'
 import { Route as WeightSplatRouteImport } from './routes/weight.$'
 import { Route as AuthenticatedBodyDateRouteImport } from './routes/_authenticated/body_/$date'
-import { Route as AuthenticatedBodyAddRouteImport } from './routes/_authenticated/body_/add'
 import { Route as AuthenticatedBodyImportRouteImport } from './routes/_authenticated/body_/import'
 import { Route as AuthenticatedBodyPhotosRouteImport } from './routes/_authenticated/body_/photos'
 import { Route as AuthenticatedCaloriesAddRouteImport } from './routes/_authenticated/calories_/add'
@@ -140,11 +139,6 @@ const WeightSplatRoute = WeightSplatRouteImport.update({
 const AuthenticatedBodyDateRoute = AuthenticatedBodyDateRouteImport.update({
   id: '/body_/$date',
   path: '/body/$date',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedBodyAddRoute = AuthenticatedBodyAddRouteImport.update({
-  id: '/body_/add',
-  path: '/body/add',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedBodyImportRoute = AuthenticatedBodyImportRouteImport.update({
@@ -301,7 +295,6 @@ export interface FileRoutesByFullPath {
   '/weight/$': typeof WeightSplatRoute
   '/weight/': typeof WeightIndexRoute
   '/body/$date': typeof AuthenticatedBodyDateRoute
-  '/body/add': typeof AuthenticatedBodyAddRoute
   '/body/import': typeof AuthenticatedBodyImportRoute
   '/body/photos': typeof AuthenticatedBodyPhotosRoute
   '/calories/add': typeof AuthenticatedCaloriesAddRoute
@@ -345,7 +338,6 @@ export interface FileRoutesByTo {
   '/weight/$': typeof WeightSplatRoute
   '/weight': typeof WeightIndexRoute
   '/body/$date': typeof AuthenticatedBodyDateRoute
-  '/body/add': typeof AuthenticatedBodyAddRoute
   '/body/import': typeof AuthenticatedBodyImportRoute
   '/body/photos': typeof AuthenticatedBodyPhotosRoute
   '/calories/add': typeof AuthenticatedCaloriesAddRoute
@@ -391,7 +383,6 @@ export interface FileRoutesById {
   '/weight/$': typeof WeightSplatRoute
   '/weight/': typeof WeightIndexRoute
   '/_authenticated/body_/$date': typeof AuthenticatedBodyDateRoute
-  '/_authenticated/body_/add': typeof AuthenticatedBodyAddRoute
   '/_authenticated/body_/import': typeof AuthenticatedBodyImportRoute
   '/_authenticated/body_/photos': typeof AuthenticatedBodyPhotosRoute
   '/_authenticated/calories_/add': typeof AuthenticatedCaloriesAddRoute
@@ -437,7 +428,6 @@ export interface FileRouteTypes {
     | '/weight/$'
     | '/weight/'
     | '/body/$date'
-    | '/body/add'
     | '/body/import'
     | '/body/photos'
     | '/calories/add'
@@ -481,7 +471,6 @@ export interface FileRouteTypes {
     | '/weight/$'
     | '/weight'
     | '/body/$date'
-    | '/body/add'
     | '/body/import'
     | '/body/photos'
     | '/calories/add'
@@ -526,7 +515,6 @@ export interface FileRouteTypes {
     | '/weight/$'
     | '/weight/'
     | '/_authenticated/body_/$date'
-    | '/_authenticated/body_/add'
     | '/_authenticated/body_/import'
     | '/_authenticated/body_/photos'
     | '/_authenticated/calories_/add'
@@ -698,13 +686,6 @@ declare module '@tanstack/react-router' {
       path: '/body/$date'
       fullPath: '/body/$date'
       preLoaderRoute: typeof AuthenticatedBodyDateRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/body_/add': {
-      id: '/_authenticated/body_/add'
-      path: '/body/add'
-      fullPath: '/body/add'
-      preLoaderRoute: typeof AuthenticatedBodyAddRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/body_/import': {
@@ -884,7 +865,6 @@ interface AuthenticatedRouteChildren {
   AuthenticatedCaloriesRoute: typeof AuthenticatedCaloriesRoute
   AuthenticatedTodosRoute: typeof AuthenticatedTodosRoute
   AuthenticatedBodyDateRoute: typeof AuthenticatedBodyDateRoute
-  AuthenticatedBodyAddRoute: typeof AuthenticatedBodyAddRoute
   AuthenticatedBodyImportRoute: typeof AuthenticatedBodyImportRoute
   AuthenticatedBodyPhotosRoute: typeof AuthenticatedBodyPhotosRoute
   AuthenticatedCaloriesAddRoute: typeof AuthenticatedCaloriesAddRoute
@@ -914,7 +894,6 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCaloriesRoute: AuthenticatedCaloriesRoute,
   AuthenticatedTodosRoute: AuthenticatedTodosRoute,
   AuthenticatedBodyDateRoute: AuthenticatedBodyDateRoute,
-  AuthenticatedBodyAddRoute: AuthenticatedBodyAddRoute,
   AuthenticatedBodyImportRoute: AuthenticatedBodyImportRoute,
   AuthenticatedBodyPhotosRoute: AuthenticatedBodyPhotosRoute,
   AuthenticatedCaloriesAddRoute: AuthenticatedCaloriesAddRoute,

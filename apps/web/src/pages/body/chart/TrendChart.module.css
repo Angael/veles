@@ -46,3 +46,32 @@
     margin-inline: calc(50% - 50vw);
   }
 }
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--c-muted);
+  font-size: var(--text-xs);
+
+  & strong {
+    color: var(--c-text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &[data-active] {
+    color: var(--c-text);
+    font-size: var(--text-sm);
+
+    & strong {
+      color: var(--c-text-strong);
+    }
+  }
+}
+
+.dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}

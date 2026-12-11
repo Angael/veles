@@ -1,8 +1,8 @@
-import type { BodyMeasurementSite } from '@veles/db/schema';
 import { TrendingDownIcon, TrendingUpIcon } from 'lucide-react';
 import { useMemo } from 'react';
-import { CM_DIGITS, MEASUREMENT_SITES } from '../measurements/measurementSites';
+import { CM_DIGITS } from '../measurements/measurementSites';
 import css from './BodyOverview.module.css';
+import { type BodyMetric, metricLabel, metricUnit } from './bodyMetrics';
 import {
   BODY_CHART_RANGE_COOKIE,
   type BodyChartRange,
@@ -18,44 +18,46 @@ import { TrendChart } from './TrendChart';
 import { useCookieState } from './useCookieState';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
-export type BodyMetric = 'weight' | BodyMeasurementSite;
-
 const KG_DIGITS = { maximumFractionDigits: 1, minimumFractionDigits: 1 };
 
 type BodyOverviewProps = {
   initialRange: BodyChartRange;
   metric: BodyMetric;
-  /** Metrics that have readings, in picker order. */
-  metrics: BodyMetric[];
   onMetricChange: (metric: BodyMetric) => void;
-  series: SeriesPoint[];
+  /** Every metric that has readings, in legend order, oldest reading first. */
+  seriesByMetric: Map<BodyMetric, SeriesPoint[]>;
 };
 
 /**
- * Headline value, the change over the picked range, and the chart for one metric. Weight gets a
- * smoothed trend and weekly pace; tape sites are measured less often, so they show raw readings.
+ * Headline value and change for the active metric over the picked range, with every tracked
+ * metric overlaid on the chart. Weight gets a smoothed trend and weekly pace; tape sites are
+ * measured less often, so they show raw readings.
  */
 export function BodyOverview({
   initialRange,
   metric,
-  metrics,
   onMetricChange,
-  series,
+  seriesByMetric,
 }: BodyOverviewProps) {
   const { formatDate, formatNumber, t } = useI18n();
   const [range, setRange] = useCookieState(BODY_CHART_RANGE_COOKIE, initialRange);
   const isWeight = metric === 'weight';
-  const unit = isWeight ? 'kg' : 'cm';
+  const unit = metricUnit(metric);
   const digits = isWeight ? KG_DIGITS : CM_DIGITS;
+  const series = seriesByMetric.get(metric) ?? [];
   const trend = useMemo(() => (isWeight ? getTrend(series) : undefined), [isWeight, series]);
-  const visibleEntries = getChartRange(series, range);
-  const change = getRangeChange(visibleEntries);
+  const endDate = [...seriesByMetric.values()].reduce((newest, points) => {
+    const date = points.at(-1)?.date ?? '';
+    return date > newest ? date : newest;
+  }, '');
+  const visibleByMetric = new Map(
+    [...seriesByMetric].map(([key, points]) => [key, getChartRange(points, range, endDate)]),
+  );
+  const change = getRangeChange(visibleByMetric.get(metric) ?? []);
   const latest = series.at(-1);
   // oxlint-disable-next-line typescript/no-non-null-assertion -- every BodyChartRange has an option.
   const rangeLabel = t(RANGE_OPTIONS.find((option) => option.value === range)!.label);
-  const metricLabel = isWeight
-    ? t({ en: 'Weight', pl: 'Waga' })
-    : t(MEASUREMENT_SITES[metric].label);
+  const label = t(metricLabel(metric));
   const signed = (value: number) => formatNumber(value, { ...digits, signDisplay: 'exceptZero' });
   const TrendIcon = change && change.change > 0 ? TrendingUpIcon : TrendingDownIcon;
 
@@ -66,13 +68,17 @@ export function BodyOverview({
   return (
     <section
       aria-label={t({
-        en: `${metricLabel} over ${rangeLabel.toLowerCase()}`,
-        pl: `${metricLabel} – ${rangeLabel.toLowerCase()}`,
+        en: `${label} over ${rangeLabel.toLowerCase()}`,
+        pl: `${label} – ${rangeLabel.toLowerCase()}`,
       })}
       className={css.overview}
     >
-      {metrics.length > 1 ? (
-        <MetricPicker metrics={metrics} onChange={onMetricChange} value={metric} />
+      {seriesByMetric.size > 1 ? (
+        <MetricPicker
+          metrics={[...seriesByMetric.keys()]}
+          onChange={onMetricChange}
+          value={metric}
+        />
       ) : null}
 
       <div className={css.headline}>
@@ -110,7 +116,13 @@ export function BodyOverview({
         ) : null}
       </div>
 
-      <TrendChart range={range} trend={trend} unit={unit} visibleEntries={visibleEntries} />
+      <TrendChart
+        activeMetric={metric}
+        endDate={endDate}
+        range={range}
+        series={visibleByMetric}
+        trend={trend}
+      />
       <RangePicker onChange={setRange} value={range} />
     </section>
   );

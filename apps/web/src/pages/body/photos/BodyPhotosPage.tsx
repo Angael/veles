@@ -46,7 +46,7 @@ export function BodyPhotosPage({ data, initialDate }: BodyPhotosPageProps) {
             icon={<PlusIcon aria-hidden='true' />}
             isLink
             radius='pill'
-            render={<Link to='/body/add' />}
+            render={<Link search={{ log: 'new' }} to='/body' />}
           >
             {t({ en: 'Add photos', pl: 'Dodaj zdjęcia' })}
           </Btn>

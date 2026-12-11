@@ -129,7 +129,10 @@
 }
 
 .metricOption {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  gap: 0.4rem;
   min-height: 2.5rem;
   padding: 0 0.95rem;
   border: var(--border-width) solid var(--c-border);
@@ -154,5 +157,16 @@
     &:hover:not(.rangeOptionActive) {
       color: var(--c-text);
     }
+  }
+}
+
+.metricDot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  opacity: 0.55;
+
+  .rangeOptionActive > & {
+    opacity: 1;
   }
 }

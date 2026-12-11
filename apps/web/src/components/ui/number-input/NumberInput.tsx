@@ -26,6 +26,8 @@ type NumberInputProps = Omit<NumberFieldRootProps, 'className' | 'step'> & {
   suffix?: string;
   /** Hides the −/+ buttons for compact fields where values are typed, e.g. a list of rows. */
   steppers?: boolean;
+  /** Selects the whole value on focus, so typing replaces a prefilled number. */
+  selectOnFocus?: boolean;
 };
 
 export function NumberInput({
@@ -34,6 +36,7 @@ export function NumberInput({
   inputRef,
   enterKeyHint,
   placeholder,
+  selectOnFocus = false,
   size = 'md',
   stepperStep,
   steppers = true,
@@ -99,6 +102,11 @@ export function NumberInput({
           enterKeyHint={enterKeyHint}
           {...(expression !== null && { value: expression })}
           onBlurCapture={(event) => commitExpression(event.currentTarget)}
+          onFocus={(event) => {
+            const input = event.currentTarget;
+            // Base UI and mobile taps place the caret after focus, so select on the next task.
+            if (selectOnFocus) setTimeout(() => input.select());
+          }}
           onChange={(event) => {
             const input = event.currentTarget;
             input.value = normalizeDecimalSeparator(input.value, decimalSeparator);

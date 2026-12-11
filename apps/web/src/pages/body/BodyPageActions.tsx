@@ -31,7 +31,7 @@ export function BodyPageActions() {
           })}
           icon={<CalendarPlusIcon aria-hidden='true' />}
           label={t({ en: 'Add for another date', pl: 'Dodaj dla innej daty' })}
-          onClick={() => void navigate({ to: '/body/add' })}
+          onClick={() => void navigate({ resetScroll: false, search: { log: 'new' }, to: '/body' })}
         />
         <MenuBtnItem
           description={t({

@@ -20,16 +20,22 @@ export const BODY_CHART_RANGE_MONTHS: Partial<Record<BodyChartRange, number>> = 
   '3y': 36,
 };
 
-/** Returns entries in the selected window, adding an interpolated value at its cutoff when possible. */
-export function getChartRange(entries: SeriesPoint[], range: BodyChartRange) {
-  const latestEntry = entries.at(-1);
+/**
+ * Returns entries in the selected window, adding an interpolated value at its cutoff when possible.
+ * `endDate` lets overlaid series share one window that ends at the newest reading of any metric.
+ */
+export function getChartRange(
+  entries: SeriesPoint[],
+  range: BodyChartRange,
+  endDate = entries.at(-1)?.date,
+) {
   const months = BODY_CHART_RANGE_MONTHS[range];
 
-  if (!latestEntry || months === undefined) {
+  if (!endDate || months === undefined) {
     return entries;
   }
 
-  const cutoff = formatISO(subMonths(parseISO(latestEntry.date), months), {
+  const cutoff = formatISO(subMonths(parseISO(endDate), months), {
     representation: 'date',
   });
   const firstVisibleIndex = entries.findIndex((entry) => entry.date >= cutoff);

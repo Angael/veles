@@ -20,13 +20,19 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 8.5rem;
+  grid-template-columns: minmax(0, 1fr) 10.5rem;
   align-items: center;
   gap: var(--space-sm);
   min-height: 3.5rem;
 
   & + & {
     border-top: var(--border-width) solid var(--c-border);
+  }
+
+  /* Last time's value, not measured yet today: readable but clearly not confirmed. */
+  &[data-untouched] input {
+    color: var(--c-muted-strong);
+    font-weight: var(--font-weight-regular);
   }
 }
 
@@ -45,8 +51,4 @@
   font-weight: var(--font-weight-regular);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.more {
-  justify-self: start;
 }
