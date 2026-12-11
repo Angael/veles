@@ -103,12 +103,14 @@
 
 .extrasHint {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
   margin-top: calc(var(--space-xs) * -1);
 
   & p {
+    flex: 1 1 14rem;
     color: var(--c-muted-strong);
     font-size: var(--text-xs);
     text-wrap: pretty;
@@ -116,5 +118,6 @@
 
   & > :last-child {
     flex: none;
+    margin-inline-start: auto;
   }
 }
