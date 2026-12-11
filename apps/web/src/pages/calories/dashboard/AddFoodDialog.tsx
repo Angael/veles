@@ -2,7 +2,7 @@ import { XIcon } from 'lucide-react';
 import { type RefObject, useRef, useState } from 'react';
 import type { CalorieFood } from '../calories.api';
 import { SelectedFoodForm } from '../add/SelectedFoodForm';
-import { useVisibleViewport } from '@/lib/useVisibleViewport';
+import { useVisibleViewport } from './useVisibleViewport';
 import { Btn } from '@/components/ui/btn/Btn';
 import { DialogClose, DialogPopup, DialogRoot, DialogTitle } from '@/components/ui/dialog/Dialog';
 import css from './AddFoodDialog.module.css';

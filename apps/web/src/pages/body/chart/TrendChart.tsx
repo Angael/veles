@@ -25,6 +25,8 @@ import { useI18n } from '@/lib/i18n/I18nProvider';
 
 type TrendChartProps = {
   activeMetric: BodyMetric;
+  /** Every reading per metric, so the tooltip can estimate metrics not read on a day. */
+  allSeries: Map<BodyMetric, SeriesPoint[]>;
   /** Newest reading of any metric; the visible window ends here. */
   endDate: string;
   range: BodyChartRange;
@@ -38,7 +40,14 @@ type TrendChartProps = {
  * The active metric on a labelled axis, every other tracked metric drawn faintly behind it on its
  * own hidden scale. Shapes compare across metrics; exact values come from the axis and tooltip.
  */
-export function TrendChart({ activeMetric, endDate, range, series, trend }: TrendChartProps) {
+export function TrendChart({
+  activeMetric,
+  allSeries,
+  endDate,
+  range,
+  series,
+  trend,
+}: TrendChartProps) {
   const { formatDate, formatNumber } = useI18n();
   const [chartWidth, setChartWidth] = useState(0);
   const rows = buildRows(series, activeMetric, trend);
@@ -119,6 +128,7 @@ export function TrendChart({ activeMetric, endDate, range, series, trend }: Tren
                 <TrendTooltip
                   {...props}
                   activeMetric={activeMetric}
+                  allSeries={allSeries}
                   metrics={[...series.keys()]}
                   rows={rows}
                 />
@@ -130,12 +140,12 @@ export function TrendChart({ activeMetric, endDate, range, series, trend }: Tren
                 activeDot={false}
                 connectNulls
                 dataKey={metric}
-                dot={{ fill: metricColor(metric), fillOpacity: 0.5, r: 2, strokeWidth: 0 }}
+                dot={{ fill: metricColor(metric), fillOpacity: 0.35, r: 1.5, strokeWidth: 0 }}
                 isAnimationActive={false}
                 key={metric}
                 stroke={metricColor(metric)}
-                strokeOpacity={0.4}
-                strokeWidth={1.75}
+                strokeOpacity={0.22}
+                strokeWidth={1.5}
                 type='linear'
                 yAxisId={metric}
               />

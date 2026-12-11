@@ -2,7 +2,13 @@ import { TrendingDownIcon, TrendingUpIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { CM_DIGITS } from '../measurements/measurementSites';
 import css from './BodyOverview.module.css';
-import { type BodyMetric, metricLabel, metricUnit } from './bodyMetrics';
+import {
+  BODY_CHART_VIEW_COOKIE,
+  type BodyChartView,
+  type BodyMetric,
+  metricLabel,
+  metricUnit,
+} from './bodyMetrics';
 import {
   BODY_CHART_RANGE_COOKIE,
   type BodyChartRange,
@@ -22,25 +28,25 @@ const KG_DIGITS = { maximumFractionDigits: 1, minimumFractionDigits: 1 };
 
 type BodyOverviewProps = {
   initialRange: BodyChartRange;
-  metric: BodyMetric;
-  onMetricChange: (metric: BodyMetric) => void;
-  /** Every metric that has readings, in legend order, oldest reading first. */
+  initialView: BodyChartView;
+  /** Every metric that has readings, in legend order (weight first), oldest reading first. */
   seriesByMetric: Map<BodyMetric, SeriesPoint[]>;
 };
 
 /**
- * Headline value and change for the active metric over the picked range, with every tracked
- * metric overlaid on the chart. Weight gets a smoothed trend and weekly pace; tape sites are
- * measured less often, so they show raw readings.
+ * Headline value and change over the picked range for the leading metric. "All" overlays every
+ * metric behind the first one; picking a metric charts it alone. Weight gets a smoothed trend and
+ * weekly pace; tape sites are measured less often, so they show raw readings.
  */
-export function BodyOverview({
-  initialRange,
-  metric,
-  onMetricChange,
-  seriesByMetric,
-}: BodyOverviewProps) {
+export function BodyOverview({ initialRange, initialView, seriesByMetric }: BodyOverviewProps) {
   const { formatDate, formatNumber, t } = useI18n();
   const [range, setRange] = useCookieState(BODY_CHART_RANGE_COOKIE, initialRange);
+  const [pickedView, setView] = useCookieState(BODY_CHART_VIEW_COOKIE, initialView);
+  const metrics = [...seriesByMetric.keys()];
+  // A remembered metric without readings any more falls back to everything.
+  const view = pickedView !== 'all' && seriesByMetric.has(pickedView) ? pickedView : 'all';
+  // oxlint-disable-next-line typescript/no-non-null-assertion -- the page renders this only with readings.
+  const metric = view === 'all' ? metrics[0]! : view;
   const isWeight = metric === 'weight';
   const unit = metricUnit(metric);
   const digits = isWeight ? KG_DIGITS : CM_DIGITS;
@@ -51,7 +57,9 @@ export function BodyOverview({
     return date > newest ? date : newest;
   }, '');
   const visibleByMetric = new Map(
-    [...seriesByMetric].map(([key, points]) => [key, getChartRange(points, range, endDate)]),
+    [...seriesByMetric]
+      .filter(([key]) => view === 'all' || key === view)
+      .map(([key, points]) => [key, getChartRange(points, range, endDate)]),
   );
   const change = getRangeChange(visibleByMetric.get(metric) ?? []);
   const latest = series.at(-1);
@@ -73,12 +81,8 @@ export function BodyOverview({
       })}
       className={css.overview}
     >
-      {seriesByMetric.size > 1 ? (
-        <MetricPicker
-          metrics={[...seriesByMetric.keys()]}
-          onChange={onMetricChange}
-          value={metric}
-        />
+      {metrics.length > 1 ? (
+        <MetricPicker onChange={setView} value={view} views={['all', ...metrics]} />
       ) : null}
 
       <div className={css.headline}>
@@ -120,6 +124,7 @@ export function BodyOverview({
         activeMetric={metric}
         endDate={endDate}
         range={range}
+        allSeries={seriesByMetric}
         series={visibleByMetric}
         trend={trend}
       />

@@ -1,6 +1,5 @@
 import type { BodyMeasurementSite } from '@veles/db/schema';
 import { useRouter } from '@tanstack/react-router';
-import { CameraIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Btn } from '@/components/ui/btn/Btn';
 import { DateInput } from '@/components/ui/date-input/DateInput';
@@ -22,42 +21,37 @@ import { BODY_PHOTO_MAX_COUNT, measurementFieldName } from './bodyEntryForm';
 import { type BodyValues, useBodyLogState } from './bodyLogState';
 
 type BodyLogFormProps = {
-  /** `today` is the inline card; `sheet` adds a date picker and photos. */
-  variant: 'sheet' | 'today';
+  date: string;
+  onDateChange: (date: string) => void;
   /** Latest saved values; fields start at them. */
   latest: BodyValues;
-  /** Values already saved for today; fields start at them and count as measured. */
-  saved?: BodyValues;
+  /** Values already saved for the date; fields start at them and count as measured. */
+  saved: BodyValues;
   /** Sites the user has measured before; only these get a row up front. */
   trackedSites: BodyMeasurementSite[];
-  onDirty?: () => void;
-  onOpenSheet?: () => void;
-  onSaved?: () => void;
+  onDirty: () => void;
+  onSaved: () => void;
 };
 
-const NOTHING_SAVED: BodyValues = { measurements: {}, weightKg: null };
-
 /**
- * Weight and the user's usual tape sites in one quick form. Only touched fields are sent, through
- * the add endpoint, so untouched fields keep whatever the day already has.
+ * Weight, the user's usual tape sites, and photos in one save. Only touched fields are sent,
+ * through the add endpoint, so untouched fields keep whatever the day already has.
  */
 export function BodyLogForm(props: BodyLogFormProps) {
-  const { latest, onDirty, onOpenSheet, onSaved, saved = NOTHING_SAVED, variant } = props;
+  const { date, latest, onDateChange, onSaved, saved } = props;
   const { t } = useI18n();
   const router = useRouter();
   const today = useTodayLocalDate();
-  const [date, setDate] = useState(today);
   const [emptyError, setEmptyError] = useState(false);
   const log = useBodyLogState(latest, saved, props.trackedSites);
   const mutation = useAddBodyEntryMutation();
-  const isSheet = variant === 'sheet';
-  const markDirty = () => onDirty?.();
+  const markDirty = props.onDirty;
 
   /** Sends touched fields and photos in one request; failures keep values and files for a retry. */
   async function handleSubmit(data: TypedFormData) {
     const formData = data.raw();
     const weight = log.touched.has('weight') ? log.weightKg : null;
-    formData.set('date', isSheet ? date : today);
+    formData.set('date', date);
     formData.set('weightKg', weight === null ? '' : String(weight));
     let filled = weight !== null || formData.has(PHOTOS_FORM_FIELD);
 
@@ -80,7 +74,7 @@ export function BodyLogForm(props: BodyLogFormProps) {
     }
 
     toastManager.add({ title: t({ en: 'Saved', pl: 'Zapisano' }), type: 'success' });
-    onSaved?.();
+    onSaved();
     await router.invalidate().catch(() => undefined);
   }
 
@@ -97,19 +91,9 @@ export function BodyLogForm(props: BodyLogFormProps) {
       }
       onSubmit={handleSubmit}
     >
-      {isSheet ? (
-        <Label text={t({ en: 'Date', pl: 'Data' })}>
-          <DateInput
-            max={today}
-            onValueChange={(value) => {
-              markDirty();
-              setDate(value);
-            }}
-            required
-            value={date}
-          />
-        </Label>
-      ) : null}
+      <Label text={t({ en: 'Date', pl: 'Data' })}>
+        <DateInput max={today} onValueChange={onDateChange} required value={date} />
+      </Label>
       <Label text={t({ en: 'Weight', pl: 'Waga' })}>
         <NumberInput
           className={log.touched.has('weight') ? undefined : css.untouched}
@@ -140,27 +124,10 @@ export function BodyLogForm(props: BodyLogFormProps) {
         untouched={log.untouchedSites}
         values={log.measurements}
       />
-      {isSheet ? <PhotosField maxCount={BODY_PHOTO_MAX_COUNT} onChange={markDirty} /> : null}
+      <PhotosField maxCount={BODY_PHOTO_MAX_COUNT} onChange={markDirty} />
       <div className={css.footer}>
         <AddSiteMenu onAdd={log.addSite} shown={log.sites} />
-        {onOpenSheet ? (
-          <Btn
-            icon={<CameraIcon aria-hidden='true' />}
-            onClick={onOpenSheet}
-            radius='pill'
-            size='sm'
-            variant='ghost'
-          >
-            {t({ en: 'Photo', pl: 'Zdjęcie' })}
-          </Btn>
-        ) : null}
-        <Btn
-          className={css.save}
-          disabled={!isSheet && !log.dirty}
-          loading={mutation.isPending}
-          radius='pill'
-          type='submit'
-        >
+        <Btn className={css.save} loading={mutation.isPending} radius='pill' type='submit'>
           {t({ en: 'Save', pl: 'Zapisz' })}
         </Btn>
       </div>

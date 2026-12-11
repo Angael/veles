@@ -65,6 +65,7 @@ export function MeasurementFields({
               </span>
               <NumberInput
                 enterKeyHint='next'
+                inputClassName={css.input}
                 max={MAX_MEASUREMENT_CM}
                 min={MIN_MEASUREMENT_CM}
                 onValueChange={(cm) => onChange(site, cm)}

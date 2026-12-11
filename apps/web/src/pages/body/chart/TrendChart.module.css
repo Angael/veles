@@ -59,6 +59,15 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  /* Estimated from neighbouring readings, not measured that day. */
+  &[data-estimated] {
+    opacity: 0.6;
+
+    & strong {
+      font-weight: var(--font-weight-regular);
+    }
+  }
+
   &[data-active] {
     color: var(--c-text);
     font-size: var(--text-sm);

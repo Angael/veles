@@ -2,7 +2,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { ArrowLeftIcon, SearchIcon } from 'lucide-react';
 import { type ComponentProps, useRef } from 'react';
 import { FoodSearchCombobox, ScanButton } from './FoodSearchCombobox';
-import { useVisibleViewport } from '@/lib/useVisibleViewport';
+import { useVisibleViewport } from './useVisibleViewport';
 import { Btn } from '@/components/ui/btn/Btn';
 import css from './FoodSearch.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';

@@ -38,7 +38,7 @@ export function buildRows(
   for (const [metric, points] of series) {
     for (const point of points) {
       const timestamp = parseISO(point.date).getTime();
-      const row = rows.get(timestamp) ?? { timestamp };
+      const row = rows.get(timestamp) ?? { date: point.date, timestamp };
       row[metric] = point.value;
 
       if (metric === active && trend) {

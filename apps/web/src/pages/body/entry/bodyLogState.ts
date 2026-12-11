@@ -29,7 +29,6 @@ export function useBodyLogState(
       ]),
   );
   const [addedSites, setAddedSites] = useState<BodyMeasurementSite[]>([]);
-  const [dirty, setDirty] = useState(false);
   const sites = MEASUREMENT_SITE_KEYS.filter(
     (site) => trackedSites.includes(site) || addedSites.includes(site),
   );
@@ -37,23 +36,19 @@ export function useBodyLogState(
   function touch(metric: BodyMetric) {
     if (!touched.has(metric)) {
       setTouched(new Set([...touched, metric]));
-      setDirty(true);
     }
   }
 
   return {
     addSite: (site: BodyMeasurementSite) => setAddedSites((current) => [...current, site]),
-    dirty,
     measurements,
     setMeasurement(site: BodyMeasurementSite, cm: number | null) {
       setMeasurements((current) => ({ ...current, [site]: cm }));
       touch(site);
-      setDirty(true);
     },
     setWeight(value: number | null) {
       setWeightKg(value);
       touch('weight');
-      setDirty(true);
     },
     sites,
     touch,

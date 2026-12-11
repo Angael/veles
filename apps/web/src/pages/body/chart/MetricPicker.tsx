@@ -1,16 +1,17 @@
 import clsx from 'clsx';
 import css from './BodyOverview.module.css';
-import { type BodyMetric, metricColor, metricLabel } from './bodyMetrics';
+import { type BodyChartView, metricColor, metricLabel } from './bodyMetrics';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
 type MetricPickerProps = {
-  metrics: BodyMetric[];
-  onChange: (metric: BodyMetric) => void;
-  value: BodyMetric;
+  /** `all` first, then each metric with readings. */
+  views: BodyChartView[];
+  onChange: (view: BodyChartView) => void;
+  value: BodyChartView;
 };
 
-/** Chart legend: one colored chip per drawn metric; picking one brings it to the front. */
-export function MetricPicker({ metrics, onChange, value }: MetricPickerProps) {
+/** Chip row above the chart: everything together, or one metric alone with its own axis. */
+export function MetricPicker({ onChange, value, views }: MetricPickerProps) {
   const { t } = useI18n();
 
   return (
@@ -19,17 +20,23 @@ export function MetricPicker({ metrics, onChange, value }: MetricPickerProps) {
       className={css.metricPicker}
       role='radiogroup'
     >
-      {metrics.map((metric) => (
+      {views.map((view) => (
         <button
-          aria-checked={metric === value}
-          className={clsx(css.metricOption, metric === value && css.rangeOptionActive)}
-          key={metric}
-          onClick={() => onChange(metric)}
+          aria-checked={view === value}
+          className={clsx(css.metricOption, view === value && css.rangeOptionActive)}
+          key={view}
+          onClick={() => onChange(view)}
           role='radio'
           type='button'
         >
-          <span className={css.metricDot} style={{ background: metricColor(metric) }} />
-          {t(metricLabel(metric))}
+          {view === 'all' ? (
+            t({ en: 'All', pl: 'Wszystko' })
+          ) : (
+            <>
+              <span className={css.metricDot} style={{ background: metricColor(view) }} />
+              {t(metricLabel(view))}
+            </>
+          )}
         </button>
       ))}
     </div>

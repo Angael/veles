@@ -20,7 +20,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 10.5rem;
+  grid-template-columns: minmax(0, 1fr) 12rem;
   align-items: center;
   gap: var(--space-sm);
   min-height: 3.5rem;
@@ -51,4 +51,9 @@
   font-weight: var(--font-weight-regular);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Steppers take most of the field; drop the side padding so "100,5" fits next to the unit. */
+.row .input {
+  padding-left: 0.25rem;
 }

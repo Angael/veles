@@ -1,38 +1,38 @@
 import { useNavigate } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { PlusIcon } from 'lucide-react';
+import { useMemo } from 'react';
 import { Card } from '@/components/ui/card/Card';
+import { FloatingButton } from '@/components/ui/floating-button/FloatingButton';
 import { useI18n } from '@/lib/i18n/I18nProvider';
-import { useTodayLocalDate } from '@/lib/useTodayLocalDate';
 import { BodyHistory } from './BodyHistory';
 import { buildHistoryDays } from './bodyHistoryDays';
 import css from './BodyPage.module.css';
 import type { getBodyOverview } from './body.api';
 import { BodyOverview } from './chart/BodyOverview';
 import type { BodyMetric } from './chart/bodyMetrics';
-import type { BodyChartRange, SeriesPoint } from './chart/chartCalculations';
+import type { getBodyChartSettings } from './weight.api';
+import type { SeriesPoint } from './chart/chartCalculations';
 import { BodyLogSheet } from './entry/BodyLogSheet';
 import type { BodyValues } from './entry/bodyLogState';
 import { groupReadingsBySite } from './measurements/measurementReadings';
 import { MeasurementsCard } from './measurements/MeasurementsCard';
 import type { MeasurementsCm } from './measurements/measurementSites';
 import { RecentPhotosCard } from './photos/RecentPhotosCard';
-import { TodayLogCard } from './TodayLogCard';
 
 type BodyPageProps = {
-  initialChartRange: BodyChartRange;
+  chartSettings: Awaited<ReturnType<typeof getBodyChartSettings>>;
   /** True while the log sheet is open; it lives in the URL so Back closes it. */
   logOpen: boolean;
   overview: Awaited<ReturnType<typeof getBodyOverview>>;
 };
 
 /**
- * Body section: one chart with every tracked metric, today's quick log, latest tape readings (only
- * once the user measures), recent photos, and the day log.
+ * Body section: one chart with every tracked metric, latest tape readings (only once the user
+ * measures), recent photos, and the day log. Logging lives in a sheet behind the floating button.
  */
-export function BodyPage({ initialChartRange, logOpen, overview }: BodyPageProps) {
+export function BodyPage({ chartSettings, logOpen, overview }: BodyPageProps) {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const today = useTodayLocalDate();
   const { measurements, recentPhotos, weights } = overview;
   const bySite = useMemo(() => groupReadingsBySite(measurements), [measurements]);
   const seriesByMetric = useMemo(() => {
@@ -46,15 +46,9 @@ export function BodyPage({ initialChartRange, logOpen, overview }: BodyPageProps
     for (const [site, points] of bySite) series.set(site, points);
     return series;
   }, [weights, bySite]);
-  const [pickedMetric, setMetric] = useState<BodyMetric | undefined>(undefined);
-  const metric =
-    pickedMetric && seriesByMetric.has(pickedMetric)
-      ? pickedMetric
-      : seriesByMetric.keys().next().value;
   const days = useMemo(() => buildHistoryDays(weights, measurements), [weights, measurements]);
   const trackedSites = [...bySite.keys()];
   const latest = latestValues(seriesByMetric);
-  const saved = valuesOn(today, overview);
 
   function setLogOpen(open: boolean) {
     void navigate({
@@ -67,12 +61,11 @@ export function BodyPage({ initialChartRange, logOpen, overview }: BodyPageProps
 
   return (
     <main className={css.page}>
-      {metric ? (
+      {seriesByMetric.size > 0 ? (
         <div data-appear>
           <BodyOverview
-            initialRange={initialChartRange}
-            metric={metric}
-            onMetricChange={setMetric}
+            initialRange={chartSettings.range}
+            initialView={chartSettings.view}
             seriesByMetric={seriesByMetric}
           />
         </div>
@@ -81,38 +74,33 @@ export function BodyPage({ initialChartRange, logOpen, overview }: BodyPageProps
           <h1>{t({ en: 'Track your body', pl: 'Śledź swoje miary' })}</h1>
           <p>
             {t({
-              en: 'Log today’s weight below. Tape measurements and photos are one tap away when you want them. Coming from another app? Import your weight from the ⋯ menu.',
-              pl: 'Zapisz dzisiejszą wagę poniżej. Obwody i zdjęcia dodasz jednym dotknięciem, kiedy zechcesz. Masz dane z innej aplikacji? Zaimportuj wagę z menu ⋯.',
+              en: 'Tap + to log your weight; tape measurements and photos go in the same place when you want them. Coming from another app? Import your weight from the ⋯ menu.',
+              pl: 'Dotknij +, aby zapisać wagę; obwody i zdjęcia dodasz tam samo, kiedy zechcesz. Masz dane z innej aplikacji? Zaimportuj wagę z menu ⋯.',
             })}
           </p>
         </Card>
       )}
-      <div data-appear='1'>
-        <TodayLogCard
-          key={JSON.stringify([latest, saved])}
-          latest={latest}
-          onOpenSheet={() => setLogOpen(true)}
-          saved={saved}
-          trackedSites={trackedSites}
-        />
-      </div>
       {bySite.size > 0 ? (
-        <div data-appear='2'>
+        <div data-appear='1'>
           <MeasurementsCard bySite={bySite} />
         </div>
       ) : null}
-      <div data-appear='3'>
+      <div data-appear='2'>
         <RecentPhotosCard photos={recentPhotos} />
       </div>
       {days.length > 0 ? (
-        <div data-appear='4'>
+        <div data-appear='3'>
           <BodyHistory days={days} />
         </div>
       ) : null}
+      <FloatingButton icon={<PlusIcon aria-hidden='true' />} onClick={() => setLogOpen(true)}>
+        {t({ en: 'Log', pl: 'Zapisz' })}
+      </FloatingButton>
       <BodyLogSheet
         latest={latest}
         onClose={() => setLogOpen(false)}
         open={logOpen}
+        savedOn={(date) => valuesOn(date, overview)}
         trackedSites={trackedSites}
       />
     </main>

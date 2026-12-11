@@ -75,6 +75,25 @@ export function getValueAtDate(entries: SeriesPoint[], date: string) {
   return before.value + (after.value - before.value) * progress;
 }
 
+/**
+ * Value at a date even outside the measured range: interpolated between readings, otherwise the
+ * nearest reading held flat. Lets the tooltip show every metric on any day.
+ */
+export function estimateAtDate(entries: SeriesPoint[], date: string) {
+  const first = entries.at(0);
+  const last = entries.at(-1);
+
+  if (!first || !last) {
+    return undefined;
+  }
+
+  if (date <= first.date) {
+    return first.value;
+  }
+
+  return date >= last.date ? last.value : getValueAtDate(entries, date);
+}
+
 /** Days over which the smoothed trend forgets roughly two thirds of older readings. */
 const TREND_TIME_CONSTANT_DAYS = 7;
 const DAY_IN_MS = 24 * 60 * 60 * 1_000;

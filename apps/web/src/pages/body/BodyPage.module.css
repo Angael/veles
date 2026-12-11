@@ -19,37 +19,6 @@
   }
 }
 
-.capture {
-  padding: var(--space-md);
-}
-
-.captureLabel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-xs);
-  margin-bottom: var(--space-sm);
-  font-size: var(--text-sm);
-
-  & h2 {
-    font-size: var(--text-lg);
-  }
-}
-
-.savedBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  color: var(--c-success-text);
-  font-weight: var(--font-weight-regular);
-  white-space: nowrap;
-
-  & svg {
-    width: 1rem;
-    height: 1rem;
-  }
-}
-
 @media (--phone) {
   .emptyState {
     padding: var(--space-lg) var(--space-md);

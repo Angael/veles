@@ -10,13 +10,19 @@ import {
   BODY_CHART_RANGES,
   DEFAULT_BODY_CHART_RANGE,
 } from './chart/chartCalculations';
+import { BODY_CHART_VIEW_COOKIE, BODY_CHART_VIEWS } from './chart/bodyMetrics';
 
-export const getBodyChartRange = createServerFn({ method: 'GET' })
-  .middleware([logMiddleware('getBodyChartRange')])
+/** The chart range and view the user picked last, so the first render already matches. */
+export const getBodyChartSettings = createServerFn({ method: 'GET' })
+  .middleware([logMiddleware('getBodyChartSettings')])
   .handler(() => {
     const cookieRange = getCookie(BODY_CHART_RANGE_COOKIE);
+    const cookieView = getCookie(BODY_CHART_VIEW_COOKIE);
 
-    return BODY_CHART_RANGES.find((range) => range === cookieRange) ?? DEFAULT_BODY_CHART_RANGE;
+    return {
+      range: BODY_CHART_RANGES.find((range) => range === cookieRange) ?? DEFAULT_BODY_CHART_RANGE,
+      view: BODY_CHART_VIEWS.find((view) => view === cookieView) ?? 'all',
+    };
   });
 
 export const saveWeights = createServerFn({ method: 'POST' })
