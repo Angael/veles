@@ -50,7 +50,7 @@ export function wholeOrNull(value: number | null | undefined): number | null {
  * Secondary nutrients tracked beside the macros, in display order. They are shown smaller than
  * the macros, and users can hide them in settings.
  */
-export const EXTRA_NUTRIENTS = ['saturatedFat', 'salt', 'fiber'] as const;
+export const EXTRA_NUTRIENTS = ['salt', 'saturatedFat', 'fiber'] as const;
 export type ExtraNutrient = (typeof EXTRA_NUTRIENTS)[number];
 /** Saturated fat, salt, and fiber in grams; null is not tracked. */
 export type ExtraNutrients = Record<ExtraNutrient, number | null>;
@@ -121,5 +121,24 @@ export function productPer100g(product: typeof foodProducts.$inferSelect): Nutri
     saturatedFat: fromHundredths(product.saturatedFatPer100gHundredths),
     salt: fromHundredths(product.saltPer100gHundredths),
     fiber: fromHundredths(product.fiberPer100gHundredths),
+  };
+}
+
+/** Saturated fat limit as a share of kcal (WHO: under 10%), at 9 kcal per gram. */
+const SATURATED_FAT_KCAL_SHARE = 0.1;
+/** WHO daily salt maximum in grams. */
+const RECOMMENDED_SALT_GRAMS = 5;
+/** Dietary guideline fiber target per 1000 kcal. */
+const FIBER_GRAMS_PER_1000_KCAL = 14;
+
+/**
+ * Common guideline targets for the extra nutrients at a kcal goal: saturated fat and salt are
+ * maximums, fiber is a minimum. Whole grams, except salt.
+ */
+export function recommendedExtraNutrients(kcal: number): ExtraNutrients {
+  return {
+    saturatedFat: Math.round((kcal * SATURATED_FAT_KCAL_SHARE) / 9),
+    salt: RECOMMENDED_SALT_GRAMS,
+    fiber: Math.round((kcal / 1000) * FIBER_GRAMS_PER_1000_KCAL),
   };
 }

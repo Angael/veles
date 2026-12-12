@@ -81,6 +81,11 @@
   --c-nutrient-saturated-fat: #f9a8b8;
   --c-nutrient-salt: #c4b5fd;
   --c-nutrient-fiber: #e6d08a;
+  /* An item's share of a daily limit: small, medium, large, more than all of it. */
+  --c-limit-low: #9fb8a6;
+  --c-limit-medium: #c4bc8e;
+  --c-limit-high: #cc9d9a;
+  --c-limit-over: #f87171;
   /* Body chart lines: weight keeps the accent, each tape site gets its own hue. */
   --c-body-weight: var(--c-accent);
   --c-body-waist: #f87171;

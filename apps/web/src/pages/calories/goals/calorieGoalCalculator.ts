@@ -76,25 +76,6 @@ export function percentagesFromMacros(
   };
 }
 
-/** Saturated fat limit as a share of kcal (WHO: under 10%), at 9 kcal per gram. */
-const SATURATED_FAT_KCAL_SHARE = 0.1;
-/** WHO daily salt maximum in grams. */
-const RECOMMENDED_SALT_GRAMS = 5;
-/** Dietary guideline fiber target per 1000 kcal. */
-const FIBER_GRAMS_PER_1000_KCAL = 14;
-
-/**
- * Common guideline targets for the extra nutrients at a kcal goal: saturated fat and salt are
- * maximums, fiber is a minimum. Whole grams, except salt.
- */
-export function recommendedExtraNutrients(kcal: number): ExtraNutrients {
-  return {
-    saturatedFat: Math.round((kcal * SATURATED_FAT_KCAL_SHARE) / 9),
-    salt: RECOMMENDED_SALT_GRAMS,
-    fiber: Math.round((kcal / 1000) * FIBER_GRAMS_PER_1000_KCAL),
-  };
-}
-
 export function macroPercentageTotal(percentages: MacroPercentages) {
   return percentages.protein + percentages.fat + percentages.carbs;
 }

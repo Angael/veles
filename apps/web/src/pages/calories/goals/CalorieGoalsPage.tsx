@@ -4,6 +4,7 @@ import type { CalorieGoal } from '../calories.api';
 import { caloriesReturnState } from '../caloriesReturnScroll';
 import { useSetDailyCalorieGoalMutation } from '../calories.query';
 import { todayLocalDate } from '@/lib/dateOnly';
+import { recommendedExtraNutrients } from '@/lib/nutrition';
 import { Btn } from '@/components/ui/btn/Btn';
 import { Card } from '@/components/ui/card/Card';
 import { FormSubmitRow } from '@/components/ui/form-submit-row/FormSubmitRow';
@@ -15,7 +16,6 @@ import {
   DEFAULT_MACRO_PERCENTAGES,
   macrosFromPercentages,
   percentagesFromMacros,
-  recommendedExtraNutrients,
   type MacroPercentages,
   type NutritionGoalValues,
 } from './calorieGoalCalculator';
