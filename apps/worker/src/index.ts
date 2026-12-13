@@ -2,6 +2,7 @@ import { S3Client } from '@aws-sdk/client-s3';
 import { createDatabaseConnection } from '@veles/db';
 import { syncFoodProductSeeds } from '@veles/db/seed/sync-food-products';
 import { createFoodPhotoScanner } from './food-photo-scan.ts';
+import { createFoodProductBackfill } from './food-product-backfill.ts';
 import { errorMessage, startJob } from './job.ts';
 import { createUploadCleanup } from './upload-cleanup.ts';
 
@@ -35,6 +36,12 @@ const uploadCleanupJob = startJob({
   run: uploadCleanup.run,
 });
 
+const foodProductBackfillJob = startJob({
+  name: 'food product nutrient backfill',
+  intervalMs: 24 * 60 * 60 * 1000,
+  run: createFoodProductBackfill(connection.db),
+});
+
 // Photo logging is optional: without a key, scans stay queued until one is set.
 const aiApiKey = process.env.AI_API_KEY;
 const photoS3 = new S3Client({
@@ -59,7 +66,7 @@ console.info('worker started');
 /** Waits for the in-flight cleanup run before closing the clients it uses. */
 async function shutdown(signal: NodeJS.Signals) {
   console.info('worker stopping', { signal });
-  await Promise.all([uploadCleanupJob.stop(), foodPhotoJob?.stop()]);
+  await Promise.all([uploadCleanupJob.stop(), foodPhotoJob?.stop(), foodProductBackfillJob.stop()]);
   uploadCleanup.close();
   photoS3.destroy();
   await connection.close();

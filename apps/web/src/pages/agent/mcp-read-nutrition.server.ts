@@ -28,6 +28,9 @@ const goalNutrition = (goal: typeof calorieGoals.$inferSelect) =>
     protein: goal.proteinLimitHundredths,
     fat: goal.fatLimitHundredths,
     carbs: goal.carbsLimitHundredths,
+    saturatedFat: goal.saturatedFatLimitHundredths,
+    salt: goal.saltLimitHundredths,
+    fiber: goal.fiberLimitHundredths,
   });
 
 /** Owned dates of one dated table, newest first, filtered like a food_days page. */
@@ -114,6 +117,9 @@ export async function readFoodDays(userId: string, query: ReadQuery) {
           protein: sum((log) => log.proteinHundredths),
           fat: sum((log) => log.fatHundredths),
           carbs: sum((log) => log.carbsHundredths),
+          saturatedFat: sum((log) => log.saturatedFatHundredths),
+          salt: sum((log) => log.saltHundredths),
+          fiber: sum((log) => log.fiberHundredths),
         }),
         goal: goal ? { effectiveDate: goal.effectiveDate, ...goalNutrition(goal) } : null,
         entries: dayLogs.map(({ log, imageKey }) => ({
@@ -128,6 +134,9 @@ export async function readFoodDays(userId: string, query: ReadQuery) {
             protein: log.proteinHundredths,
             fat: log.fatHundredths,
             carbs: log.carbsHundredths,
+            saturatedFat: log.saturatedFatHundredths,
+            salt: log.saltHundredths,
+            fiber: log.fiberHundredths,
           }),
         })),
       };
@@ -190,6 +199,9 @@ export async function readFoodProducts(userId: string, query: ReadQuery) {
       protein: product.proteinPer100gHundredths,
       fat: product.fatPer100gHundredths,
       carbs: product.carbsPer100gHundredths,
+      saturatedFat: product.saturatedFatPer100gHundredths,
+      salt: product.saltPer100gHundredths,
+      fiber: product.fiberPer100gHundredths,
     }),
   });
 

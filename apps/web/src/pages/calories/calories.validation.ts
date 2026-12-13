@@ -31,6 +31,9 @@ export const createFoodProductValuesType = type({
   'proteinPer100g?': optionalNonNegativeAmountType,
   'fatPer100g?': optionalNonNegativeAmountType,
   'carbsPer100g?': optionalNonNegativeAmountType,
+  'saturatedFatPer100g?': optionalNonNegativeAmountType,
+  'saltPer100g?': optionalNonNegativeAmountType,
+  'fiberPer100g?': optionalNonNegativeAmountType,
   'imageAction?': imageActionType,
 });
 
@@ -54,6 +57,9 @@ export const recordCustomCaloriesValuesType = type({
   'protein?': optionalNonNegativeAmountType,
   'fat?': optionalNonNegativeAmountType,
   'carbs?': optionalNonNegativeAmountType,
+  'saturatedFat?': optionalNonNegativeAmountType,
+  'salt?': optionalNonNegativeAmountType,
+  'fiber?': optionalNonNegativeAmountType,
   date: dateOnlyType,
   'imageAction?': imageActionType,
 });
@@ -66,6 +72,9 @@ export const updateFoodLogValuesType = type({
   'protein?': optionalNonNegativeAmountType,
   'fat?': optionalNonNegativeAmountType,
   'carbs?': optionalNonNegativeAmountType,
+  'saturatedFat?': optionalNonNegativeAmountType,
+  'salt?': optionalNonNegativeAmountType,
+  'fiber?': optionalNonNegativeAmountType,
   date: dateOnlyType,
   'imageAction?': imageActionType,
 });

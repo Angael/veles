@@ -1,5 +1,10 @@
 @import '../../../styles/breakpoints.css';
 
+.stack {
+  display: grid;
+  gap: var(--space-sm);
+}
+
 .fields {
   display: flex;
   gap: var(--space-sm);
@@ -7,6 +12,66 @@
   > * {
     min-width: 0;
     flex: 1;
+  }
+}
+
+/* Secondary nutrients: one compact row of small fields, also on phones. */
+.extras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm) var(--space-sm);
+  border: var(--border-width) dashed var(--c-border-strong);
+  border-radius: var(--radius-xs);
+
+  &[hidden] {
+    display: none;
+  }
+
+  & legend {
+    padding-inline: 0.3rem;
+    color: var(--c-muted-strong);
+    font-size: var(--text-xs);
+  }
+}
+
+.extraField {
+  --nutrient-color: var(--c-muted-strong);
+
+  min-width: 0;
+
+  & > span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--c-text) 55%, var(--nutrient-color));
+    font-size: 0.6875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &::before {
+      content: '';
+      flex: none;
+      width: 0.375rem;
+      height: 0.375rem;
+      border-radius: var(--radius-pill);
+      background: var(--nutrient-color);
+    }
+  }
+
+  &[data-nutrient='saturatedFat'] {
+    --nutrient-color: var(--c-nutrient-saturated-fat);
+  }
+
+  &[data-nutrient='salt'] {
+    --nutrient-color: var(--c-nutrient-salt);
+  }
+
+  &[data-nutrient='fiber'] {
+    --nutrient-color: var(--c-nutrient-fiber);
   }
 }
 

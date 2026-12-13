@@ -1,3 +1,5 @@
+import type { ExtraNutrients } from '@/lib/nutrition';
+
 export type FormulaSex = 'female' | 'male';
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'very-active';
 export type MacroPercentages = {
@@ -5,12 +7,13 @@ export type MacroPercentages = {
   fat: number;
   carbs: number;
 };
-export type NutritionGoalValues = {
+export type MacroGoalValues = {
   kcal: number | null;
   protein: number | null;
   fat: number | null;
   carbs: number | null;
 };
+export type NutritionGoalValues = MacroGoalValues & ExtraNutrients;
 
 export const DEFAULT_MACRO_PERCENTAGES: MacroPercentages = {
   protein: 25,
@@ -43,7 +46,7 @@ export function estimateMaintenanceKcal(input: {
 export function macrosFromPercentages(
   kcal: number,
   percentages: MacroPercentages,
-): NutritionGoalValues {
+): MacroGoalValues {
   return {
     kcal,
     protein: roundToOneDecimal((kcal * percentages.protein) / 100 / 4),
@@ -54,7 +57,7 @@ export function macrosFromPercentages(
 
 /** Derives each macro's calorie share so direct gram edits stay reflected in the percentage editor. */
 export function percentagesFromMacros(
-  values: NutritionGoalValues,
+  values: MacroGoalValues,
   fallback: MacroPercentages = DEFAULT_MACRO_PERCENTAGES,
 ): MacroPercentages {
   if (!values.kcal || values.kcal <= 0) return fallback;

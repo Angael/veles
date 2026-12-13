@@ -52,6 +52,7 @@ export function ReceivedFoodShares() {
               <FoodSummary
                 carbs={item.carbs}
                 density='compact'
+                extras={item}
                 fat={item.fat}
                 category={item.category}
                 imageUrl={item.imageUrl}

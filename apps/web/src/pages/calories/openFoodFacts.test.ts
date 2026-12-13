@@ -20,6 +20,9 @@ describe('getOpenFoodFactsProduct', () => {
             proteins_100g: '8.2',
             fat_100g: '14.25',
             carbohydrates_100g: '61',
+            'saturated-fat_100g': '3.1',
+            salt_100g: '0.42',
+            fiber_100g: '6.5',
           },
         },
       }),
@@ -35,6 +38,9 @@ describe('getOpenFoodFactsProduct', () => {
       proteinPer100g: 8.2,
       fatPer100g: 14.25,
       carbsPer100g: 61,
+      saturatedFatPer100g: 3.1,
+      saltPer100g: 0.42,
+      fiberPer100g: 6.5,
     });
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(fetchMock.mock.calls[0]?.[0]).toContain('/api/v3/product/123%20456.json');
@@ -57,6 +63,7 @@ describe('getOpenFoodFactsProduct', () => {
               proteins_100g: 3.4,
               fat_100g: 3.6,
               carbohydrates_100g: 4.8,
+              sodium_100g: 0.044,
             },
           },
         }),
@@ -72,6 +79,9 @@ describe('getOpenFoodFactsProduct', () => {
       proteinPer100g: 3.4,
       fatPer100g: 3.6,
       carbsPer100g: 4.8,
+      saturatedFatPer100g: null,
+      saltPer100g: 0.11,
+      fiberPer100g: null,
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock.mock.calls[1]?.[0]).toContain('/api/v2/product/987.json');
@@ -101,6 +111,9 @@ describe('getOpenFoodFactsProduct', () => {
       proteinPer100g: null,
       fatPer100g: null,
       carbsPer100g: null,
+      saturatedFatPer100g: null,
+      saltPer100g: null,
+      fiberPer100g: null,
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock.mock.calls[1]?.[0]).toContain('/api/v2/product/654.json');
@@ -129,6 +142,9 @@ describe('getOpenFoodFactsProduct', () => {
       proteinPer100g: null,
       fatPer100g: null,
       carbsPer100g: null,
+      saturatedFatPer100g: null,
+      saltPer100g: null,
+      fiberPer100g: null,
     });
     expect(fetchMock).toHaveBeenCalledOnce();
   });

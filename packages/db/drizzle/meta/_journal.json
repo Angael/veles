@@ -169,6 +169,13 @@
       "when": 1796758961786,
       "tag": "0023_dusty_hitman",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797016465490,
+      "tag": "0024_thick_cardiac",
+      "breakpoints": true
     }
   ]
 }

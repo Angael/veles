@@ -133,6 +133,16 @@ hot dog record.
 
 The worker syncs the catalog each time it starts, so every deploy applies it.
 The sync inserts seeds whose `seedKey` is missing and deletes rows whose key
-is in `retiredFoodProductSeedKeys`. It does not change existing rows, so user
-edits stay. Food logs keep their own nutrition values when a product is deleted.
+is in `retiredFoodProductSeedKeys`. It fills missing saturated fat, salt and fiber
+on existing seeded products and unkeyed products with the same name when their
+original kcal and macros still match;
+existing values and edited macros are preserved. The sources for these values
+are listed beside each entry in `food-product-extra-nutrients.ts`. USDA records
+were matched by food name and existing nutrition; where several records match,
+they are representative estimates. Sodium in mg is converted to salt in grams
+using a factor of 2.5. Source fields that are unavailable stay null. Food logs
+keep their own nutrition values when a product is deleted or backfilled.
+The worker also checks barcode products against Open Food Facts and fills missing
+nutrients only when the basic nutrition still matches. Products without barcodes
+and user-edited products cannot be reliably matched automatically.
 `pnpm db:reset` runs the same sync on the development database.

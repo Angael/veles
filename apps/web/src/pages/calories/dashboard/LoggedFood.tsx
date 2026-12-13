@@ -71,6 +71,7 @@ export function LoggedFood({ aiReveal, date, entry, onSelectedChange, selected }
             }
             carbs={entry.carbs}
             density='compact'
+            extras={entry}
             fat={entry.fat}
             category={entry.category}
             imageUrl={entry.imageUrl}

@@ -35,6 +35,9 @@ function productValues(data: typeof createFoodProductValuesType.infer) {
     proteinPer100gHundredths: optionalHundredths(data.proteinPer100g),
     fatPer100gHundredths: optionalHundredths(data.fatPer100g),
     carbsPer100gHundredths: optionalHundredths(data.carbsPer100g),
+    saturatedFatPer100gHundredths: optionalHundredths(data.saturatedFatPer100g),
+    saltPer100gHundredths: optionalHundredths(data.saltPer100g),
+    fiberPer100gHundredths: optionalHundredths(data.fiberPer100g),
   };
 }
 
@@ -55,6 +58,9 @@ export function toFoodProduct(
     proteinPer100g: fromHundredths(product.proteinPer100gHundredths),
     fatPer100g: fromHundredths(product.fatPer100gHundredths),
     carbsPer100g: fromHundredths(product.carbsPer100gHundredths),
+    saturatedFatPer100g: fromHundredths(product.saturatedFatPer100gHundredths),
+    saltPer100g: fromHundredths(product.saltPer100gHundredths),
+    fiberPer100g: fromHundredths(product.fiberPer100gHundredths),
   };
 }
 
@@ -267,6 +273,9 @@ export async function updateFoodProductRecord(
           proteinHundredths: scale(updated.proteinPer100gHundredths),
           fatHundredths: scale(updated.fatPer100gHundredths),
           carbsHundredths: scale(updated.carbsPer100gHundredths),
+          saturatedFatHundredths: scale(updated.saturatedFatPer100gHundredths),
+          saltHundredths: scale(updated.saltPer100gHundredths),
+          fiberHundredths: scale(updated.fiberPer100gHundredths),
         })
         .where(
           and(

@@ -45,6 +45,9 @@ export function toCalorieLog(
     protein: fromHundredths(logEntry.proteinHundredths),
     fat: fromHundredths(logEntry.fatHundredths),
     carbs: fromHundredths(logEntry.carbsHundredths),
+    saturatedFat: fromHundredths(logEntry.saturatedFatHundredths),
+    salt: fromHundredths(logEntry.saltHundredths),
+    fiber: fromHundredths(logEntry.fiberHundredths),
     imageUrl: asset ? storagePathToUrl(asset.key) : null,
     category,
   };
@@ -70,6 +73,9 @@ export function productLogValues(product: typeof foodProducts.$inferSelect, gram
     proteinHundredths: optionalHundredths(nutrition.protein),
     fatHundredths: optionalHundredths(nutrition.fat),
     carbsHundredths: optionalHundredths(nutrition.carbs),
+    saturatedFatHundredths: optionalHundredths(nutrition.saturatedFat),
+    saltHundredths: optionalHundredths(nutrition.salt),
+    fiberHundredths: optionalHundredths(nutrition.fiber),
   };
 }
 
@@ -129,6 +135,9 @@ export async function recordCustomCaloriesRecord(
           proteinHundredths: optionalHundredths(values.protein),
           fatHundredths: optionalHundredths(values.fat),
           carbsHundredths: optionalHundredths(values.carbs),
+          saturatedFatHundredths: optionalHundredths(values.saturatedFat),
+          saltHundredths: optionalHundredths(values.salt),
+          fiberHundredths: optionalHundredths(values.fiber),
           logDate: values.date,
           consumedAt: new Date(),
           userId,
@@ -228,6 +237,24 @@ export async function updateFoodLogRecord(
             ratio,
             isProduct,
           ),
+          saturatedFatHundredths: updateOptionalNutrient(
+            values.saturatedFat,
+            existing.saturatedFatHundredths,
+            ratio,
+            isProduct,
+          ),
+          saltHundredths: updateOptionalNutrient(
+            values.salt,
+            existing.saltHundredths,
+            ratio,
+            isProduct,
+          ),
+          fiberHundredths: updateOptionalNutrient(
+            values.fiber,
+            existing.fiberHundredths,
+            ratio,
+            isProduct,
+          ),
           imageUploadObjectId,
           name: isProduct ? existing.name : values.name.trim(),
           logDate: values.date,
@@ -279,13 +306,16 @@ export async function copyFoodLogsRecord(userId: string, data: typeof foodLogsDa
       proteinHundredths: source.proteinHundredths,
       fatHundredths: source.fatHundredths,
       carbsHundredths: source.carbsHundredths,
+      saturatedFatHundredths: source.saturatedFatHundredths,
+      saltHundredths: source.saltHundredths,
+      fiberHundredths: source.fiberHundredths,
       logDate: data.date,
       consumedAt,
     })),
   );
 }
 
-/** Scales grams, kcal, and macros of the user's selected logs, e.g. ×2 after eating a second sandwich logged as ingredients. */
+/** Scales grams, kcal, macros, and extra nutrients of the user's selected logs, e.g. ×2 after eating a second sandwich logged as ingredients. */
 export async function multiplyFoodLogsRecord(
   userId: string,
   data: typeof multiplyFoodLogsInputType.infer,
@@ -299,6 +329,9 @@ export async function multiplyFoodLogsRecord(
       proteinHundredths: scaled(foodLogs.proteinHundredths),
       fatHundredths: scaled(foodLogs.fatHundredths),
       carbsHundredths: scaled(foodLogs.carbsHundredths),
+      saturatedFatHundredths: scaled(foodLogs.saturatedFatHundredths),
+      saltHundredths: scaled(foodLogs.saltHundredths),
+      fiberHundredths: scaled(foodLogs.fiberHundredths),
     })
     .where(and(inArray(foodLogs.id, data.ids), eq(foodLogs.userId, userId)));
 }

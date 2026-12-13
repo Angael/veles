@@ -11,7 +11,13 @@ import {
   workoutSessions,
 } from '@veles/db/schema';
 import { dateOnlyType } from '@/lib/dateOnly';
-import { fromHundredths, HUNDREDTHS, toCalorieGoal, wholeOrNull } from '@/lib/nutrition';
+import {
+  type ExtraNutrients,
+  fromHundredths,
+  HUNDREDTHS,
+  toCalorieGoal,
+  wholeOrNull,
+} from '@/lib/nutrition';
 import { requireSession } from '@/server/getSession.server';
 import { db } from '@/server/db.server';
 import { logMiddleware } from '@/server/middleware/logMiddleware';
@@ -41,6 +47,8 @@ export type HomeDashboardData = {
       fat: number;
       carbs: number;
     };
+    /** Day totals of saturated fat, salt, and fiber; null when no log tracks one. */
+    extras: ExtraNutrients;
   };
   lastDiaryEntryDate: string | null;
   lastWorkout: { name: string; date: string } | null;
@@ -84,6 +92,9 @@ export const getHomeDashboard = createServerFn({ method: 'GET' })
             protein: foodLogs.proteinHundredths,
             fat: foodLogs.fatHundredths,
             carbs: foodLogs.carbsHundredths,
+            saturatedFat: foodLogs.saturatedFatHundredths,
+            salt: foodLogs.saltHundredths,
+            fiber: foodLogs.fiberHundredths,
           })
           .from(foodLogs)
           .where(and(eq(foodLogs.userId, session.user.id), eq(foodLogs.logDate, data.date))),
@@ -119,6 +130,15 @@ export const getHomeDashboard = createServerFn({ method: 'GET' })
       }),
       { kcal: 0, protein: 0, fat: 0, carbs: 0 },
     );
+    const sumTracked = (values: Array<number | null>) =>
+      values.some((value) => value !== null)
+        ? fromHundredths(values.reduce<number>((sum, value) => sum + (value ?? 0), 0))
+        : null;
+    const extras: ExtraNutrients = {
+      saturatedFat: sumTracked(foodLogRows.map((log) => log.saturatedFat)),
+      salt: sumTracked(foodLogRows.map((log) => log.salt)),
+      fiber: sumTracked(foodLogRows.map((log) => log.fiber)),
+    };
     const goal = goalRows[0] ? toCalorieGoal(goalRows[0]) : null;
     const ingredients = await getRecipeIngredients(recipeRows.map((recipe) => recipe.id));
 
@@ -149,6 +169,7 @@ export const getHomeDashboard = createServerFn({ method: 'GET' })
           fat: fromHundredths(totals.fat) ?? 0,
           carbs: fromHundredths(totals.carbs) ?? 0,
         },
+        extras,
       },
       lastDiaryEntryDate: diaryRows[0]?.entryDate ?? null,
       lastWorkout: workoutRows[0] ?? null,

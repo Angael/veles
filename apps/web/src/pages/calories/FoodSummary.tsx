@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import type { FoodProductCategory } from '@veles/db/seed/food-products';
 import type { ReactNode } from 'react';
+import type { ExtraNutrients } from '@/lib/nutrition';
 import { FoodCategoryIcon } from './FoodCategoryIcon';
 import { NutritionInline } from './NutritionInline';
 import css from './FoodSummary.module.css';
@@ -14,6 +15,8 @@ export type FoodSummaryProps = {
   imageUrl: string | null;
   /** Without kcal the row has no nutrition and shows `meta` as a plain note instead. */
   kcal?: number;
+  /** Saturated fat, salt, and fiber, shown smaller under the macros. */
+  extras?: ExtraNutrients | null;
   /** `tight` also shrinks the image and hides macros. */
   density?: 'compact' | 'default' | 'tight';
   /** Replaces the image with this icon, e.g. for recipes. */
@@ -33,6 +36,7 @@ export function FoodSummary({
   carbs,
   category = null,
   density = 'default',
+  extras,
   fat,
   icon,
   imageUrl,
@@ -71,6 +75,7 @@ export function FoodSummary({
           <NutritionInline
             carbs={carbs ?? null}
             energyMeta={meta}
+            extras={extras}
             fat={fat ?? null}
             hideMacros={density === 'tight'}
             kcal={kcal}

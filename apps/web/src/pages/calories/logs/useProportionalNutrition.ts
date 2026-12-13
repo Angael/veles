@@ -1,7 +1,20 @@
 import { useRef, useState } from 'react';
+import type { ExtraNutrient } from '@/lib/nutrition';
 
-export type NutritionField = 'kcal' | 'protein' | 'fat' | 'carbs';
+export type NutritionField = 'kcal' | 'protein' | 'fat' | 'carbs' | ExtraNutrient;
 export type NutritionValues = Record<NutritionField, number | null>;
+
+function mapFields(map: (field: NutritionField) => number | null): NutritionValues {
+  return {
+    kcal: map('kcal'),
+    protein: map('protein'),
+    fat: map('fat'),
+    carbs: map('carbs'),
+    saturatedFat: map('saturatedFat'),
+    salt: map('salt'),
+    fiber: map('fiber'),
+  };
+}
 
 /** Keeps nutrition tied to stable per-gram values so repeated quantity edits cannot compound rounding. */
 export function useProportionalNutrition(
@@ -10,23 +23,17 @@ export function useProportionalNutrition(
 ) {
   const [grams, setGrams] = useState(initialGrams);
   const [nutrition, setNutrition] = useState(initialNutrition);
-  const perGram = useRef<NutritionValues>({
-    kcal: calculatePerGram(initialNutrition.kcal, initialGrams),
-    protein: calculatePerGram(initialNutrition.protein, initialGrams),
-    fat: calculatePerGram(initialNutrition.fat, initialGrams),
-    carbs: calculatePerGram(initialNutrition.carbs, initialGrams),
-  });
+  const perGram = useRef<NutritionValues>(
+    mapFields((field) => calculatePerGram(initialNutrition[field], initialGrams)),
+  );
 
   function changeGrams(nextGrams: number | null) {
     setGrams(nextGrams);
     if (nextGrams === null) return;
 
-    setNutrition((current) => ({
-      kcal: scaleNutrient(current.kcal, perGram.current.kcal, nextGrams),
-      protein: scaleNutrient(current.protein, perGram.current.protein, nextGrams),
-      fat: scaleNutrient(current.fat, perGram.current.fat, nextGrams),
-      carbs: scaleNutrient(current.carbs, perGram.current.carbs, nextGrams),
-    }));
+    setNutrition((current) =>
+      mapFields((field) => scaleNutrient(current[field], perGram.current[field], nextGrams)),
+    );
   }
 
   function changeNutrition(field: NutritionField, value: number | null) {

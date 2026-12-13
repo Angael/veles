@@ -1,5 +1,7 @@
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
+import { ExtraNutrientsInline } from '@/components/ui/extra-nutrients/ExtraNutrientsInline';
+import type { ExtraNutrients } from '@/lib/nutrition';
 import css from './NutritionInline.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
@@ -12,7 +14,9 @@ type NutritionInlineProps = {
   energyDisplay?: 'always' | 'phone';
   /** Shown beside kcal, e.g. the portion weight. */
   energyMeta?: ReactNode;
-  /** Hides protein, fat, and carbs for kcal-only rows. */
+  /** Saturated fat, salt, and fiber; a smaller row under the macros. */
+  extras?: ExtraNutrients | null;
+  /** Hides protein, fat, carbs, and extras for kcal-only rows. */
   hideMacros?: boolean;
   stacked?: boolean;
 };
@@ -24,6 +28,7 @@ export function NutritionInline({
   carbs,
   energyDisplay = 'always',
   energyMeta,
+  extras,
   hideMacros = false,
   stacked = false,
 }: NutritionInlineProps) {
@@ -52,6 +57,7 @@ export function NutritionInline({
           </div>
         </div>
       )}
+      {hideMacros ? null : <ExtraNutrientsInline className={css.extras} values={extras} />}
     </div>
   );
 }

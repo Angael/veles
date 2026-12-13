@@ -95,6 +95,11 @@
   gap: var(--space-sm);
 }
 
+/* Extras sit tight under the macros as their smaller companion. */
+.extras {
+  margin-top: calc(var(--space-lg) * -0.5);
+}
+
 .kcalValue {
   display: flex;
   align-items: baseline;

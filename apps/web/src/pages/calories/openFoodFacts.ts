@@ -20,6 +20,10 @@ const openFoodFactsProductType = type({
     'proteins_100g?': openFoodFactsNumberType,
     'fat_100g?': openFoodFactsNumberType,
     'carbohydrates_100g?': openFoodFactsNumberType,
+    'saturated-fat_100g?': openFoodFactsNumberType,
+    'salt_100g?': openFoodFactsNumberType,
+    'sodium_100g?': openFoodFactsNumberType,
+    'fiber_100g?': openFoodFactsNumberType,
   },
 });
 const openFoodFactsResponseType = type({ product: openFoodFactsProductType });
@@ -34,7 +38,20 @@ export type OpenFoodFactsProduct = {
   proteinPer100g: number | null;
   fatPer100g: number | null;
   carbsPer100g: number | null;
+  saturatedFatPer100g: number | null;
+  saltPer100g: number | null;
+  fiberPer100g: number | null;
 };
+
+/** EU labels print salt; sodium-only labels (e.g. US) convert with the EU factor of 2.5. */
+const SALT_PER_SODIUM = 2.5;
+
+function saltPer100g(nutriments: OpenFoodFactsApiProduct['nutriments']): number | null {
+  const salt = nutriments?.salt_100g ?? null;
+  if (salt !== null) return salt;
+  const sodium = nutriments?.sodium_100g ?? null;
+  return sodium === null ? null : Math.round(sodium * SALT_PER_SODIUM * 100) / 100;
+}
 
 function withBrand(name: string, brand: string | null | undefined) {
   const normalizedBrand = normalizeText(brand);
@@ -67,6 +84,9 @@ function parseProduct(
     proteinPer100g: product.nutriments?.proteins_100g ?? null,
     fatPer100g: product.nutriments?.fat_100g ?? null,
     carbsPer100g: product.nutriments?.carbohydrates_100g ?? null,
+    saturatedFatPer100g: product.nutriments?.['saturated-fat_100g'] ?? null,
+    saltPer100g: saltPer100g(product.nutriments),
+    fiberPer100g: product.nutriments?.fiber_100g ?? null,
   };
 }
 

@@ -6,7 +6,7 @@ import { foodProductCategory, type FoodProductCategory } from '@veles/db/seed/fo
 import { foodLogShareItems, foodLogShares, foodLogs, foodProducts, users } from '@veles/db/schema';
 import { dateOnlyType } from '@/lib/dateOnly';
 import { ClientSafeError } from '@/lib/errors/ClientSafeError';
-import { fromHundredths, HUNDREDTHS, toHundredths } from '@/lib/nutrition';
+import { type ExtraNutrients, fromHundredths, HUNDREDTHS, toHundredths } from '@/lib/nutrition';
 import { db } from '@/server/db.server';
 import { getConnectedUsers } from '@/server/getConnectedUsers.server';
 import { requireSession } from '@/server/getSession.server';
@@ -28,7 +28,7 @@ export type ReceivedFoodLogShare = {
   senderName: string;
 };
 
-export type ReceivedFoodLogShareItem = {
+export type ReceivedFoodLogShareItem = ExtraNutrients & {
   id: string;
   name: string;
   grams: number | null;
@@ -51,7 +51,14 @@ export const getFoodShareRecipients = createServerFn({ method: 'GET' })
 
 type SharedFoodLogValues = Pick<
   typeof foodLogs.$inferSelect,
-  'gramsHundredths' | 'kcalHundredths' | 'proteinHundredths' | 'fatHundredths' | 'carbsHundredths'
+  | 'gramsHundredths'
+  | 'kcalHundredths'
+  | 'proteinHundredths'
+  | 'fatHundredths'
+  | 'carbsHundredths'
+  | 'saturatedFatHundredths'
+  | 'saltHundredths'
+  | 'fiberHundredths'
 >;
 
 /** Rescales a sender's log to the grams chosen in the share dialog; logs without grams stay as is. */
@@ -69,6 +76,9 @@ function scaleSharedLog<T extends SharedFoodLogValues>(
     proteinHundredths: scale(logEntry.proteinHundredths),
     fatHundredths: scale(logEntry.fatHundredths),
     carbsHundredths: scale(logEntry.carbsHundredths),
+    saturatedFatHundredths: scale(logEntry.saturatedFatHundredths),
+    saltHundredths: scale(logEntry.saltHundredths),
+    fiberHundredths: scale(logEntry.fiberHundredths),
   };
 }
 
@@ -147,6 +157,9 @@ export const shareFoodLogs = createServerFn({ method: 'POST' })
               proteinHundredths: shared.proteinHundredths,
               fatHundredths: shared.fatHundredths,
               carbsHundredths: shared.carbsHundredths,
+              saturatedFatHundredths: shared.saturatedFatHundredths,
+              saltHundredths: shared.saltHundredths,
+              fiberHundredths: shared.fiberHundredths,
             };
           }),
         ),
@@ -198,6 +211,9 @@ export const getReceivedFoodLogShares = createServerFn({ method: 'GET' })
         protein: fromHundredths(item.proteinHundredths),
         fat: fromHundredths(item.fatHundredths),
         carbs: fromHundredths(item.carbsHundredths),
+        saturatedFat: fromHundredths(item.saturatedFatHundredths),
+        salt: fromHundredths(item.saltHundredths),
+        fiber: fromHundredths(item.fiberHundredths),
         imageUrl: asset ? storagePathToUrl(asset.key) : null,
         category: foodProductCategory(row.productSeedKey),
       });
@@ -255,6 +271,9 @@ export const acceptFoodLogShare = createServerFn({ method: 'POST' })
           proteinHundredths: item.proteinHundredths,
           fatHundredths: item.fatHundredths,
           carbsHundredths: item.carbsHundredths,
+          saturatedFatHundredths: item.saturatedFatHundredths,
+          saltHundredths: item.saltHundredths,
+          fiberHundredths: item.fiberHundredths,
           logDate,
           consumedAt,
         })),

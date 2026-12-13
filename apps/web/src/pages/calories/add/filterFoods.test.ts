@@ -16,6 +16,9 @@ const foods: CalorieFood[] = [
     proteinPer100g: 1,
     fatPer100g: 2,
     carbsPer100g: 4,
+    saturatedFatPer100g: null,
+    saltPer100g: null,
+    fiberPer100g: null,
   },
   {
     id: '2',
@@ -30,6 +33,9 @@ const foods: CalorieFood[] = [
     proteinPer100g: 1,
     fatPer100g: 0,
     carbsPer100g: 23,
+    saturatedFatPer100g: null,
+    saltPer100g: null,
+    fiberPer100g: null,
   },
 ];
 
@@ -61,6 +67,9 @@ describe('filterFoods', () => {
       proteinPer100g: 1,
       fatPer100g: 2,
       carbsPer100g: 4,
+      saturatedFatPer100g: null,
+      saltPer100g: null,
+      fiberPer100g: null,
     }));
 
     expect(filterFoods(catalog, '', 10)).toHaveLength(10);

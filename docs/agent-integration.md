@@ -53,7 +53,7 @@ Read resources. Related rows are nested, so agents never match children to paren
 | `workout_routines`  | Workouts        | Routine with its exercises and planned set types                                      |
 | `workout_exercises` | Workouts        | Exercise with `lastDoneOn` and `sessionCount`                                         |
 
-Lists are newest first. `weights`, `food_days`, `calorie_goals`, and `workout_sessions` accept inclusive `from`/`to` dates (`YYYY-MM-DD`). Nutrition is `{ kcal, macros: { protein, fat, carbs } }` in kcal and grams. `food_days.goal` is `null` unless Nutrition goals read consent is on. Diary entries are not available: they are end-to-end encrypted in the browser.
+Lists are newest first. `weights`, `food_days`, `calorie_goals`, and `workout_sessions` accept inclusive `from`/`to` dates (`YYYY-MM-DD`). Nutrition is `{ kcal, macros: { protein, fat, carbs }, extras: { saturatedFat, salt, fiber } }` in kcal and grams; a `null` extra is not tracked. `food_days.goal` is `null` unless Nutrition goals read consent is on. Diary entries are not available: they are end-to-end encrypted in the browser.
 
 Read tools appear only when at least one feature permits reads. The `list_records` tool description lists permitted resources and their units. Each call also checks current consent.
 

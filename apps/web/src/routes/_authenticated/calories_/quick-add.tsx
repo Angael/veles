@@ -10,6 +10,9 @@ const quickAddSearchType = type({
   'kcal?': 'number >= 0',
   'name?': 'string',
   'protein?': 'number >= 0',
+  'saturatedFat?': 'number >= 0',
+  'salt?': 'number >= 0',
+  'fiber?': 'number >= 0',
 });
 
 export const Route = createFileRoute('/_authenticated/calories_/quick-add')({
@@ -25,11 +28,6 @@ export const Route = createFileRoute('/_authenticated/calories_/quick-add')({
 });
 
 function Component() {
-  const { carbs, date, fat, kcal, name, protein } = Route.useSearch();
-  return (
-    <QuickAddPage
-      date={normalizeCalorieDate(date)}
-      defaultValues={{ carbs, fat, kcal, name, protein }}
-    />
-  );
+  const { date, ...defaultValues } = Route.useSearch();
+  return <QuickAddPage date={normalizeCalorieDate(date)} defaultValues={defaultValues} />;
 }

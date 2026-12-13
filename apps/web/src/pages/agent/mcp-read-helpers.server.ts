@@ -56,12 +56,18 @@ export function inDateRange(column: PgColumn, query: ReadQuery) {
   );
 }
 
-/** Stored hundredths to kcal and grams; energy stays apart from macros (protein, fat, carbs). */
+/**
+ * Stored hundredths to kcal and grams; energy stays apart from macros (protein, fat, carbs) and
+ * from extras (saturated fat, salt, fiber).
+ */
 export function toNutrition(value: {
   kcal: number;
   protein: number | null;
   fat: number | null;
   carbs: number | null;
+  saturatedFat: number | null;
+  salt: number | null;
+  fiber: number | null;
 }) {
   return {
     kcal: value.kcal / HUNDREDTHS,
@@ -69,6 +75,11 @@ export function toNutrition(value: {
       protein: fromHundredths(value.protein),
       fat: fromHundredths(value.fat),
       carbs: fromHundredths(value.carbs),
+    },
+    extras: {
+      saturatedFat: fromHundredths(value.saturatedFat),
+      salt: fromHundredths(value.salt),
+      fiber: fromHundredths(value.fiber),
     },
   };
 }

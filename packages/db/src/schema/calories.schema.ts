@@ -36,6 +36,9 @@ export const foodProducts = pgTable(
     proteinPer100gHundredths: integer('protein_per_100g_hundredths'),
     fatPer100gHundredths: integer('fat_per_100g_hundredths'),
     carbsPer100gHundredths: integer('carbs_per_100g_hundredths'),
+    saturatedFatPer100gHundredths: integer('saturated_fat_per_100g_hundredths'),
+    saltPer100gHundredths: integer('salt_per_100g_hundredths'),
+    fiberPer100gHundredths: integer('fiber_per_100g_hundredths'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
@@ -68,6 +71,9 @@ export const foodLogs = pgTable(
     proteinHundredths: integer('protein_hundredths'),
     fatHundredths: integer('fat_hundredths'),
     carbsHundredths: integer('carbs_hundredths'),
+    saturatedFatHundredths: integer('saturated_fat_hundredths'),
+    saltHundredths: integer('salt_hundredths'),
+    fiberHundredths: integer('fiber_hundredths'),
     consumedAt: timestamp('consumed_at').notNull().defaultNow(),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
@@ -122,6 +128,9 @@ export const foodLogShareItems = pgTable(
     proteinHundredths: integer('protein_hundredths'),
     fatHundredths: integer('fat_hundredths'),
     carbsHundredths: integer('carbs_hundredths'),
+    saturatedFatHundredths: integer('saturated_fat_hundredths'),
+    saltHundredths: integer('salt_hundredths'),
+    fiberHundredths: integer('fiber_hundredths'),
   },
   (table) => [
     index('food_log_share_item_share_id_idx').on(table.shareId),
@@ -144,6 +153,10 @@ export const calorieGoals = pgTable(
     proteinLimitHundredths: integer('protein_limit_hundredths'),
     fatLimitHundredths: integer('fat_limit_hundredths'),
     carbsLimitHundredths: integer('carbs_limit_hundredths'),
+    saturatedFatLimitHundredths: integer('saturated_fat_limit_hundredths'),
+    saltLimitHundredths: integer('salt_limit_hundredths'),
+    /** Fiber is a minimum to reach, not a maximum like the other limits. */
+    fiberLimitHundredths: integer('fiber_limit_hundredths'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
@@ -205,3 +218,13 @@ export const foodPhotoScans = pgTable(
     index('food_photo_scan_status_idx').on(table.status, table.updatedAt),
   ],
 );
+
+/** Per-user nutrition display choices. A missing row means every default (all shown). */
+export const userNutritionSettings = pgTable('user_nutrition_setting', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  /** Shows saturated fat, salt, and fiber beside the macros. Hiding them never deletes data. */
+  showExtraNutrients: boolean('show_extra_nutrients').notNull().default(true),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});

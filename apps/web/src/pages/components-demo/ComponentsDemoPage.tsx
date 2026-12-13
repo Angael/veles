@@ -36,6 +36,7 @@ import {
 import { DefaultCatchBoundary } from '@/components/app/default-catch-boundary/DefaultCatchBoundary';
 import { ErrorCard } from '@/components/ui/error-card/ErrorCard';
 import { FloatingButton } from '@/components/ui/floating-button/FloatingButton';
+import { ExtraNutrientsInline } from '@/components/ui/extra-nutrients/ExtraNutrientsInline';
 import { KcalMacrosForm } from '@/components/ui/kcal-macros-form/KcalMacrosForm';
 import { Label } from '@/components/ui/label/Label';
 import { List, ListItem } from '@/components/ui/list/List';
@@ -393,7 +394,23 @@ export function ComponentsDemoPage() {
 
       <section>
         <h2>KcalMacrosForm</h2>
-        <KcalMacrosForm defaultValues={{ kcal: 420, protein: 32, fat: 14, carbs: 48 }} />
+        <KcalMacrosForm
+          defaultValues={{
+            kcal: 420,
+            protein: 32,
+            fat: 14,
+            carbs: 48,
+            saturatedFat: 5,
+            salt: 1.2,
+            fiber: 6,
+          }}
+          extraNutrients='shown'
+        />
+      </section>
+
+      <section>
+        <h2>ExtraNutrientsInline</h2>
+        <ExtraNutrientsInline values={{ saturatedFat: 5, salt: 1.2, fiber: 6 }} />
       </section>
 
       <section>

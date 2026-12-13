@@ -1,4 +1,5 @@
 import { queryOptions, useMutation, useQuery } from '@tanstack/react-query';
+import { useRouter } from '@tanstack/react-router';
 import { sessionUserQueryKey } from '@/lib/auth/session.query';
 import { apiKey, signOut } from '@/lib/auth/client';
 import type { AgentFeature } from '@/lib/agentAccess';
@@ -17,6 +18,7 @@ import {
   removeConnectionInvitation,
   sendConnectionInvitation,
 } from './connections.api';
+import { updateNutritionSettings } from './nutrition-settings.api';
 import {
   getSharingSettings,
   type SharingSetting,
@@ -62,6 +64,17 @@ export function useUpdateSharingSettingMutation() {
     meta: { invalidateQueryKey: sharingSettingsQueryKey },
     mutationFn: ({ enabled, setting }: { enabled: boolean; setting: SharingSetting }) =>
       updateSharingSetting({ data: { enabled, setting } }),
+  });
+}
+
+/** Saves the extra nutrients choice, then reloads route context so every page follows it. */
+export function useUpdateNutritionSettingsMutation() {
+  const router = useRouter();
+  return useMutation({
+    meta: { invalidateQueryKey: sessionUserQueryKey },
+    mutationFn: (showExtraNutrients: boolean) =>
+      updateNutritionSettings({ data: { showExtraNutrients } }),
+    onSuccess: () => router.invalidate(),
   });
 }
 
