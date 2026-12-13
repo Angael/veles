@@ -1,3 +1,8 @@
+.recipientName {
+  color: var(--c-text-strong);
+  overflow-wrap: anywhere;
+}
+
 .friends {
   display: grid;
   margin: 0;

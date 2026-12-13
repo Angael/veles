@@ -45,22 +45,22 @@ const gramsByLogId = (logs: CalorieLog[]) =>
 export function ShareLogsAction({ date, logs, onShared }: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  // null until the user picks: a lone friend is preselected without waiting for an effect.
-  const [pickedIds, setPickedIds] = useState<string[] | null>(null);
+  const [pickedIds, setPickedIds] = useState<string[]>([]);
   const [gramsById, setGramsById] = useState<Record<string, number | null>>({});
   const [shareDate, setShareDate] = useState(date);
   const friendsQuery = useQuery(foodShareRecipientsQueryOptions());
   const shareMutation = useShareFoodLogsMutation();
   const friends = friendsQuery.data ?? [];
-  const recipientIds =
-    pickedIds ?? (friends.length === 1 ? friends.map((friend) => friend.id) : []);
+  const soleRecipient = friends.length === 1 ? friends[0] : undefined;
+  const recipients = soleRecipient
+    ? [soleRecipient]
+    : friends.filter((friend) => pickedIds.includes(friend.id));
+  const recipientIds = recipients.map((friend) => friend.id);
   const products = t(productCountText(logs.length));
   const gramsValid = logs.every((entry) => entry.grams === null || (gramsById[entry.id] ?? 0) > 0);
 
   function share() {
-    const names = friends
-      .filter((friend) => recipientIds.includes(friend.id))
-      .map((friend) => friend.name);
+    const names = recipients.map((friend) => friend.name);
     shareMutation.mutate(
       {
         date: shareDate,
@@ -109,7 +109,7 @@ export function ShareLogsAction({ date, logs, onShared }: Props) {
       onOpenChange={(nextOpen) => {
         setOpen(nextOpen);
         if (!nextOpen) return;
-        setPickedIds(null);
+        setPickedIds([]);
         setGramsById(gramsByLogId(logs));
         setShareDate(date);
       }}
@@ -124,10 +124,20 @@ export function ShareLogsAction({ date, logs, onShared }: Props) {
       <DialogPopup>
         <DialogTitle>{t({ en: `Share ${products}`, pl: `Udostępnij ${products}` })}</DialogTitle>
         <DialogDescription>
-          {t({
-            en: `They get a copy of these ${products} to add to their own diary.`,
-            pl: `Otrzymają kopię (${products}), którą dodadzą do własnego dziennika.`,
-          })}
+          {soleRecipient ? (
+            <>
+              <strong className={css.recipientName}>{soleRecipient.name}</strong>{' '}
+              {t({
+                en: 'will get a copy to add to their diary.',
+                pl: 'otrzyma kopię do dodania do swojego dziennika.',
+              })}
+            </>
+          ) : (
+            t({
+              en: 'Your friends will get a copy to add to their diaries.',
+              pl: 'Znajomi otrzymają kopię do dodania do swoich dzienników.',
+            })
+          )}
         </DialogDescription>
         <Label text={t({ en: 'Date', pl: 'Data' })}>
           <DateInput onValueChange={setShareDate} required value={shareDate} />
@@ -137,9 +147,8 @@ export function ShareLogsAction({ date, logs, onShared }: Props) {
           logs={logs}
           onGramsChange={(id, grams) => setGramsById((current) => ({ ...current, [id]: grams }))}
         />
-        {friends.length === 0 ? (
-          friendsStatus()
-        ) : (
+        {friends.length === 0 && friendsStatus()}
+        {friends.length > 1 && (
           <ul className={css.friends}>
             {friends.map((friend) => (
               <li key={friend.id}>
