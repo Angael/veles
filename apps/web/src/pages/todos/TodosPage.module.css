@@ -127,6 +127,23 @@
   grid-column: 3;
 }
 
+/* Touch screens swipe items away; screen readers keep the button. */
+@media (pointer: coarse) {
+  .item {
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+  }
+
+  .item .deleteItem {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 .done {
   color: var(--c-muted-strong);
   text-decoration: line-through;

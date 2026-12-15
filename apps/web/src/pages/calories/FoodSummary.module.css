@@ -162,3 +162,23 @@
     height: 3.5rem;
   }
 }
+
+@media (pointer: coarse) {
+  .summary.noTouchAction {
+    grid-template-columns: 5.625rem minmax(0, 1fr);
+
+    & .action {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}
+
+@media (pointer: coarse) and (--phone) {
+  .summary.noTouchAction {
+    grid-template-columns: 4.375rem minmax(0, 1fr);
+  }
+}

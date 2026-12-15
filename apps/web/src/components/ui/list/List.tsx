@@ -1,10 +1,11 @@
 import clsx from 'clsx';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, RefCallback } from 'react';
 import css from './List.module.css';
 
-/** No ref: `as` switches between ul and ol, whose element types differ. */
 type ListProps = Omit<ComponentProps<'ul'>, 'ref'> & {
   as?: 'ol' | 'ul';
+  /** Only a callback: `as` switches between ul and ol, whose element types differ. */
+  ref?: RefCallback<HTMLElement>;
 };
 
 type ListItemProps = ComponentProps<'li'> & {

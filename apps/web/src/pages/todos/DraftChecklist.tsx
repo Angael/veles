@@ -2,7 +2,9 @@ import { PlusIcon, Trash2Icon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { v7 as uuidv7 } from 'uuid';
 import { Btn } from '@/components/ui/btn/Btn';
+import { SwipeToDelete } from '@/components/ui/swipe-to-delete/SwipeToDelete';
 import { ChecklistItemInput, focusField } from './ChecklistItemInput';
+import { checklistRef } from './checklistRef';
 import css from './TodosPage.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
@@ -36,6 +38,7 @@ export function DraftChecklist({
 }) {
   const { t } = useI18n();
   const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => checklistRef(listRef.current), []);
   const focusIdRef = useRef<string | null>(null);
 
   const itemField = (id: string | undefined) =>
@@ -92,36 +95,44 @@ export function DraftChecklist({
     <>
       <ul className={css.items} ref={listRef}>
         {items.map((item, index) => (
-          <li className={css.item} key={item.id}>
-            <input aria-hidden='true' disabled tabIndex={-1} type='checkbox' />
-            <ChecklistItemInput
-              aria-label={t({ en: 'Checklist item', pl: 'Pozycja listy' })}
-              data-draft-body
-              data-item-id={item.id}
-              onChange={(event) => {
-                const name = event.currentTarget.value;
-                onItemsChange(items.map((row) => (row.id === item.id ? { ...row, name } : row)));
-              }}
-              onEnter={() => goToNextItem(index)}
-              onMergeIntoPrevious={index > 0 ? (text) => mergeIntoPrevious(index, text) : undefined}
-              onRemoveEmpty={(direction) => {
-                if (items.length > 1) removeItem(index, direction);
-              }}
-              placeholder={t({ en: 'List item', pl: 'Pozycja listy' })}
-              value={item.name}
-            />
-            <Btn
-              aria-label={t({ en: 'Delete item', pl: 'Usuń pozycję' })}
-              className={css.deleteItem}
-              icon={<Trash2Icon aria-hidden='true' />}
-              iconOnly
-              onClick={() => removeItem(index)}
-              // Keeps focus in the edited row, so the mobile keyboard does not close and reopen.
-              onMouseDown={(event) => event.preventDefault()}
-              size='sm'
-              type='button'
-              variant='ghostDanger'
-            />
+          <li key={item.id}>
+            <SwipeToDelete onDelete={() => removeItem(index)}>
+              <div className={css.item}>
+                <input aria-hidden='true' disabled tabIndex={-1} type='checkbox' />
+                <ChecklistItemInput
+                  aria-label={t({ en: 'Checklist item', pl: 'Pozycja listy' })}
+                  data-draft-body
+                  data-item-id={item.id}
+                  onChange={(event) => {
+                    const name = event.currentTarget.value;
+                    onItemsChange(
+                      items.map((row) => (row.id === item.id ? { ...row, name } : row)),
+                    );
+                  }}
+                  onEnter={() => goToNextItem(index)}
+                  onMergeIntoPrevious={
+                    index > 0 ? (text) => mergeIntoPrevious(index, text) : undefined
+                  }
+                  onRemoveEmpty={(direction) => {
+                    if (items.length > 1) removeItem(index, direction);
+                  }}
+                  placeholder={t({ en: 'List item', pl: 'Pozycja listy' })}
+                  value={item.name}
+                />
+                <Btn
+                  aria-label={t({ en: 'Delete item', pl: 'Usuń pozycję' })}
+                  className={css.deleteItem}
+                  icon={<Trash2Icon aria-hidden='true' />}
+                  iconOnly
+                  onClick={() => removeItem(index)}
+                  // Keeps focus in the edited row, so the mobile keyboard does not close and reopen.
+                  onMouseDown={(event) => event.preventDefault()}
+                  size='sm'
+                  type='button'
+                  variant='ghostDanger'
+                />
+              </div>
+            </SwipeToDelete>
           </li>
         ))}
       </ul>

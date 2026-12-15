@@ -19,8 +19,11 @@ import { useCancelSelectionOnBack } from './useCancelSelectionOnBack';
 import { Btn } from '@/components/ui/btn/Btn';
 import { List } from '@/components/ui/list/List';
 import { SelectionBar } from '@/components/ui/selection-bar/SelectionBar';
+import { swipeableListRef } from '@/components/ui/swipe-to-delete/swipeableList';
 import css from './CaloriesPage.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
+
+const foodListRef = swipeableListRef('food-log');
 
 type Props = {
   day: CalorieDashboardDay;
@@ -96,7 +99,7 @@ export function CalorieOverview({ day, linkedFoodId, searchOpen }: Props) {
         <ReceivedFoodShares />
         <PendingPhotoScans date={date} logIds={new Set(logs.map((entry) => entry.id))} />
         {logs.length ? (
-          <List as='ol' data-selecting={selecting || undefined}>
+          <List as='ol' data-selecting={selecting || undefined} ref={foodListRef}>
             {logs.map((entry) => (
               <LoggedFood
                 aiReveal={aiLogIds.has(entry.id)}

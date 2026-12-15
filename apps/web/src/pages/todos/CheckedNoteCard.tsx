@@ -1,12 +1,13 @@
 import { eq, useLiveQuery } from '@tanstack/react-db';
 import { PlusIcon } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { v7 as uuidv7 } from 'uuid';
 import { Btn } from '@/components/ui/btn/Btn';
 import { Card } from '@/components/ui/card/Card';
 import { SeamlessSingleLineTextarea } from '@/components/ui/seamless-single-line-textarea/SeamlessSingleLineTextarea';
 import { CheckedNoteItem } from './CheckedNoteItem';
 import { focusField } from './ChecklistItemInput';
+import { checklistRef } from './checklistRef';
 import { listItemsCollection, useListItemsCollection } from './listItems.collection';
 import { NoteActions } from './NoteActions';
 import type { NoteSummary } from './notes.api';
@@ -19,6 +20,7 @@ export function CheckedNoteCard({ note }: { note: NoteSummary }) {
   const [newItemId, setNewItemId] = useState<string | null>(null);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => checklistRef(listRef.current), []);
   const listItems = useListItemsCollection();
   const updateNote = useUpdateNoteMutation();
   // Live query: re-runs incrementally whenever a row in the collection changes, including

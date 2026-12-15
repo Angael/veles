@@ -132,8 +132,15 @@ export function calorieFoodsQueryOptions() {
 }
 
 export function useDeleteFoodLogMutation() {
+  const { t } = useI18n();
+
   return useMutation({
-    meta: { invalidateQueryKey: calorieDashboardKey },
+    meta: {
+      error: {
+        title: t({ en: 'Could not delete product', pl: 'Nie udało się usunąć produktu' }),
+      },
+      invalidateQueryKey: calorieDashboardKey,
+    },
     mutationFn: ({ id }: DeleteFoodLogVariables) => deleteFoodLog({ data: { id } }),
   });
 }
