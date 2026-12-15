@@ -52,7 +52,7 @@ export function FinishSuggestionsDialog({
 
   return (
     <DialogRoot onOpenChange={onOpenChange} open={open}>
-      <DialogPopup>
+      <DialogPopup className={css.dialog}>
         <DialogTitle>{t({ en: 'Unticked sets', pl: 'Nieodhaczone serie' })}</DialogTitle>
         <DialogDescription>
           {t({

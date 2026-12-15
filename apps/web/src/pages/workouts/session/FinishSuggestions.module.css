@@ -1,7 +1,17 @@
+/* Title, description, list, actions: only the list scrolls, so the buttons stay visible. */
+.dialog {
+  grid-template-rows: auto auto minmax(4rem, 1fr) auto;
+}
+
 .list {
   display: grid;
+  align-content: start;
   gap: var(--space-md);
-  padding: 0;
+  /* Room for checkbox focus rings, which the scroll container would clip. */
+  margin: -0.25rem;
+  padding: 0.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
 }
 
