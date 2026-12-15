@@ -32,6 +32,13 @@ minimumReleaseAgeExclude:
   - '@tanstack/query-db-collection@1.5.0'
   - '@tanstack/react-db@1.0.0-rc.1'
   - '@tanstack/react-router-with-db@1.0.0-rc.1'
+  - '@storybook/addon-a11y@11.0.6'
+  - '@storybook/addon-docs@11.0.6'
+  - '@storybook/builder-vite@11.0.6'
+  - '@storybook/react-vite@11.0.6'
+  - '@storybook/react@11.0.6'
+  - '@storybook/tanstack-react@11.0.6'
+  - storybook@11.0.6
 
 overrides:
   'brace-expansion@^1.1.7': 1.1.21

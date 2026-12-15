@@ -25,6 +25,12 @@ Node's env-file loader, and the Drizzle config loads it for database commands.
 Compose also uses the same file for variable interpolation; workspace directories do
 not need their own copies.
 
+Browse the theme tokens and shared components in Storybook, without a database or `.env`:
+
+```bash
+pnpm storybook
+```
+
 Run repository-wide checks with:
 
 ```bash

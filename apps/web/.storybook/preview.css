@@ -1,0 +1,13 @@
+html {
+  background: var(--gradient-page) fixed;
+}
+
+body {
+  color: var(--c-text);
+}
+
+/* Autodocs: show stories on the app background instead of the docs theme's. */
+.sbdocs .docs-story {
+  background: var(--gradient-page);
+  color: var(--c-text);
+}

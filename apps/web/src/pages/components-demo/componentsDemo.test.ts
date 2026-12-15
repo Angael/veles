@@ -22,6 +22,7 @@ describe('components demo', () => {
       for await (const componentFile of glob(`src/components/${category}/**/*.tsx`, {
         cwd: root,
       })) {
+        if (componentFile.endsWith('.stories.tsx')) continue;
         const pathSegments = componentFile.split('/');
         const componentsIndex = pathSegments.indexOf('components');
         const componentDirectory = pathSegments.at(-2);

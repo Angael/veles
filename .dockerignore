@@ -10,3 +10,5 @@ node_modules
 .env*
 .vscode
 _temp
+storybook-static
+**/storybook-static

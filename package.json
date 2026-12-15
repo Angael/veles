@@ -6,6 +6,8 @@
     "dev": "pnpm --filter @veles/web dev",
     "dev:web": "pnpm --filter @veles/web dev",
     "dev:worker": "pnpm --filter @veles/worker dev",
+    "storybook": "pnpm --filter @veles/web storybook",
+    "storybook:build": "pnpm --filter @veles/web storybook:build",
     "build": "pnpm --recursive build",
     "start": "pnpm --filter @veles/web start",
     "test": "pnpm --recursive test",
