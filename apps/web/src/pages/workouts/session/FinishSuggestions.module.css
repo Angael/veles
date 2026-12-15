@@ -1,7 +1,18 @@
+/* Title, list, actions: only the list scrolls, so the buttons stay visible. */
+.dialog {
+  grid-template-rows: auto minmax(4rem, 1fr) auto;
+  row-gap: var(--space-sm);
+}
+
 .list {
   display: grid;
+  align-content: start;
   gap: var(--space-md);
-  padding: 0;
+  /* Room for checkbox focus rings, which the scroll container would clip. */
+  margin: -0.25rem;
+  padding: 0.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
 }
 
@@ -48,8 +59,23 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* One compact row: "all" lines up with the list's checkboxes, buttons sit on the right. */
 .actions {
-  & > :first-child {
-    margin-right: auto;
-  }
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: var(--border-width) solid var(--c-border);
+}
+
+.all {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 2.35rem;
+  margin-right: auto;
+  color: var(--c-text-strong);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
 }
