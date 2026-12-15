@@ -26,6 +26,7 @@ describe('theme tokens', () => {
       '--toast-',
       '--rest-',
       '--scrub-',
+      '--swipe-',
       '--badge-',
       '--agenda-',
       '--nutrient-',
