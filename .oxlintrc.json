@@ -11,7 +11,8 @@
     ".agents/**",
     "apps/web/src/routeTree.gen.ts",
     "node_modules/**",
-    "**/.output/**"
+    "**/.output/**",
+    "**/storybook-static/**"
   ],
   "plugins": ["typescript", "unicorn", "oxc", "react"],
   "jsPlugins": [
