@@ -4,7 +4,6 @@ import { Checkbox } from '@/components/ui/checkbox/Checkbox';
 import {
   DialogActions,
   DialogClose,
-  DialogDescription,
   DialogPopup,
   DialogRoot,
   DialogTitle,
@@ -54,12 +53,6 @@ export function FinishSuggestionsDialog({
     <DialogRoot onOpenChange={onOpenChange} open={open}>
       <DialogPopup className={css.dialog}>
         <DialogTitle>{t({ en: 'Unticked sets', pl: 'Nieodhaczone serie' })}</DialogTitle>
-        <DialogDescription>
-          {t({
-            en: 'Only ticked sets count as done. Tick the sets you did; empty cells take last time’s values. Others stay not done.',
-            pl: 'Tylko odhaczone serie są wykonane. Zaznacz wykonane serie; puste pola dostaną wartości z ostatniego razu. Reszta zostanie niewykonana.',
-          })}
-        </DialogDescription>
         <ul className={css.list}>
           {exercises.map((exercise) => {
             const ids = exercise.sets.map((set) => set.id);
@@ -91,15 +84,17 @@ export function FinishSuggestionsDialog({
           })}
         </ul>
         <DialogActions className={css.actions}>
-          <Btn onClick={() => toggle(allIds, !allAccepted)} size='sm' variant='ghost'>
-            {allAccepted
-              ? t({ en: 'Clear all', pl: 'Odznacz wszystkie' })
-              : t({ en: 'Tick all', pl: 'Zaznacz wszystkie' })}
-          </Btn>
-          <DialogClose render={<Btn variant='ghost' />}>
+          <label className={css.all}>
+            <Checkbox
+              checked={allAccepted}
+              onCheckedChange={(checked) => toggle(allIds, checked)}
+            />
+            {t({ en: 'All', pl: 'Wszystkie' })}
+          </label>
+          <DialogClose render={<Btn size='sm' variant='ghost' />}>
             {t({ en: 'Back', pl: 'Wróć' })}
           </DialogClose>
-          <Btn loading={loading} onClick={() => onFinish([...accepted])}>
+          <Btn loading={loading} onClick={() => onFinish([...accepted])} size='sm'>
             {t({ en: 'Finish', pl: 'Zakończ' })}
           </Btn>
         </DialogActions>
