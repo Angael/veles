@@ -1,23 +1,31 @@
 import type { Meta, StoryObj } from '@storybook/tanstack-react';
 import type { ComponentType } from 'react';
+import { Btn } from '@/components/ui/btn/Btn';
 import { ToastProvider } from '@/components/ui/toast/ToastProvider';
 import { ChecklistDemo } from './ChecklistDemo';
 import { FoodsDemo } from './FoodsDemo';
 import { MotionSwipeList } from './MotionSwipeList';
-import { ReactSwipeableList } from './ReactSwipeableList';
 import type { SwipeListProps } from './swipe';
+import { forgetHint, playSwipeHint } from './swipeHint';
 import { UseGestureSwipeList } from './UseGestureSwipeList';
 import css from './Swipe.module.css';
 
 const LIBRARIES: { name: string; SwipeList: ComponentType<SwipeListProps> }[] = [
   { name: '@use-gesture/react', SwipeList: UseGestureSwipeList },
   { name: 'motion', SwipeList: MotionSwipeList },
-  { name: 'react-swipeable-list', SwipeList: ReactSwipeableList },
 ];
 
 type Args = { swipeRight: 'check' | 'delete' };
 
-/** Swipe left/right on the same two lists, built with three libraries to compare the feel. */
+/** Plays the hint now, also without a touch screen, and lets it play by itself after a reload. */
+function replayHints() {
+  for (const list of document.querySelectorAll<HTMLElement>('[data-swipe-list]')) {
+    forgetHint(list.dataset.swipeList ?? '');
+    playSwipeHint(list);
+  }
+}
+
+/** Touch only: in a desktop browser, turn on device emulation in DevTools. Swipe left/right on the same two lists, built with two libraries to compare the feel. */
 const meta = {
   title: 'Lab/Swipe rows',
   // The docs page would mount every story at once, each showing the same toasts.
@@ -33,6 +41,9 @@ const meta = {
   decorators: [
     (Story) => (
       <ToastProvider>
+        <Btn className={css.hintControls} onClick={replayHints} size='sm' variant='outlineMain'>
+          Replay the hint
+        </Btn>
         <Story />
       </ToastProvider>
     ),
@@ -57,12 +68,6 @@ export const FoodsMotion: Story = {
   render: () => <FoodsDemo SwipeList={MotionSwipeList} />,
 };
 
-export const FoodsReactSwipeableList: Story = {
-  name: 'Foods · react-swipeable-list',
-  parameters: foodsOnly,
-  render: () => <FoodsDemo SwipeList={ReactSwipeableList} />,
-};
-
 export const ChecklistUseGesture: Story = {
   name: 'Checklist · use-gesture',
   render: (args) => <ChecklistDemo {...args} SwipeList={UseGestureSwipeList} />,
@@ -73,12 +78,7 @@ export const ChecklistMotion: Story = {
   render: (args) => <ChecklistDemo {...args} SwipeList={MotionSwipeList} />,
 };
 
-export const ChecklistReactSwipeableList: Story = {
-  name: 'Checklist · react-swipeable-list',
-  render: (args) => <ChecklistDemo {...args} SwipeList={ReactSwipeableList} />,
-};
-
-/** All three next to each other; stacked on a phone. */
+/** Both next to each other; stacked on a phone. */
 export const CompareFoods: Story = {
   globals: { viewport: { isRotated: false, value: undefined } },
   parameters: foodsOnly,

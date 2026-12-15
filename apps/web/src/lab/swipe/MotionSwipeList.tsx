@@ -1,105 +1,87 @@
 import {
   animate,
-  AnimatePresence,
   motion,
-  MotionConfig,
   type PanInfo,
   useDragControls,
-  useIsPresent,
   useMotionValue,
   useMotionValueEvent,
 } from 'motion/react';
-import { useEffect, useRef } from 'react';
-import { SwipeBackdrop } from './SwipeBackdrop';
+import { useRef } from 'react';
 import {
-  dropFieldFocus,
-  paintSwipe,
+  prefersReducedMotion,
   releasedSide,
+  stopAnimations,
   type SwipeListProps,
-  type SwipeRow,
+  updateArmed,
 } from './swipe';
-import { useClickGuard } from './useClickGuard';
+import { SwipeList, type SwipeRowProps } from './SwipeList';
+import { SwipePanels } from './SwipePanels';
 import css from './Swipe.module.css';
 
-/** Motion handles the drag, the springs, and rows entering and leaving the list. */
-export function MotionSwipeList({ divided, rows, ...props }: SwipeListProps) {
-  return (
-    <MotionConfig reducedMotion='user'>
-      <ul {...props} className={css.list} data-divided={divided || undefined}>
-        <AnimatePresence initial={false}>
-          {rows.map((row) => (
-            <MotionRow key={row.id} row={row} />
-          ))}
-        </AnimatePresence>
-      </ul>
-    </MotionConfig>
-  );
+/** Motion handles the drag and the springs, which it computes in JavaScript on every frame. */
+export function MotionSwipeList(props: SwipeListProps) {
+  return <SwipeList {...props} Row={MotionRow} />;
 }
 
-function MotionRow({ row: { content, left, right } }: { row: SwipeRow }) {
-  const ref = useRef<HTMLLIElement>(null);
+function MotionRow({ onSwiped, row: { content, left, right } }: SwipeRowProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const width = useRef(0);
+  const leaving = useRef(false);
   const x = useMotionValue(0);
   const controls = useDragControls();
-  const isPresent = useIsPresent();
-  const { handlers, markSwiped } = useClickGuard();
 
   useMotionValueEvent(x, 'change', (value) => {
-    if (ref.current) paintSwipe(ref.current, value);
+    if (ref.current && width.current) updateArmed(ref.current, value, width.current);
   });
 
-  // Undo while the row is still leaving keeps this component, so bring it back from the side.
-  useEffect(() => {
-    if (isPresent && x.get() !== 0) animate(x, 0);
-  }, [isPresent, x]);
-
   function release(event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) {
-    const row = ref.current;
-    if (!row || event.type === 'pointercancel') return;
-    const side = releasedSide(x.get(), info.velocity.x / 1000, row.offsetWidth);
+    if (event.type === 'pointercancel') return;
+    const side = releasedSide(x.get(), info.velocity.x / 1000, width.current);
     if (!side) return;
+    onSwiped();
     const action = { left, right }[side];
-    if (action.kind === 'delete') {
-      animate(x, side === 'left' ? -row.offsetWidth : row.offsetWidth, {
-        bounce: 0,
-        type: 'spring',
-        velocity: info.velocity.x,
-        visualDuration: 0.2,
-      });
+    if (action.kind === 'check') {
+      action.onSwipe();
+      return;
     }
-    action.onSwipe();
+    leaving.current = true;
+    animate(x, side === 'left' ? -width.current : width.current, {
+      ...(prefersReducedMotion()
+        ? { duration: 0 }
+        : { bounce: 0, type: 'spring', velocity: info.velocity.x, visualDuration: 0.2 }),
+      onComplete: action.onSwipe,
+    });
   }
 
   return (
-    <motion.li
-      animate={{ height: 'auto' }}
-      className={css.row}
-      exit={{ height: 0, transition: { delay: 0.12, duration: 0.22 } }}
-      initial={{ height: 0 }}
+    <motion.div
+      className={css.track}
+      data-swipe-track
+      drag='x'
+      dragControls={controls}
+      dragDirectionLock
+      // Motion ignores drags that start on text fields, which fill most of a checklist row, and
+      // has no touch-only option, so the drag is started by hand below.
+      dragListener={false}
+      dragSnapToOrigin
+      dragTransition={{ bounceDamping: 32, bounceStiffness: 380 }}
+      onDragEnd={release}
+      onDragStart={() => {
+        const track = ref.current;
+        if (!track) return;
+        stopAnimations(track);
+        width.current = track.offsetWidth;
+        track.setAttribute('data-moving', '');
+      }}
+      onDragTransitionEnd={() => ref.current?.removeAttribute('data-moving')}
+      onPointerDown={(event) => {
+        if (event.pointerType === 'touch' && !leaving.current) controls.start(event);
+      }}
       ref={ref}
-      transition={{ duration: 0.22 }}
+      style={{ x }}
     >
-      <SwipeBackdrop left={left} right={right} />
-      <motion.div
-        {...handlers}
-        className={css.foreground}
-        drag='x'
-        dragControls={controls}
-        dragDirectionLock
-        // Motion ignores drags that start on text fields, which fill most of a checklist row, so
-        // the drag is started by hand below.
-        dragListener={false}
-        dragSnapToOrigin
-        dragTransition={{ bounceDamping: 32, bounceStiffness: 380 }}
-        onDragEnd={release}
-        onDragStart={() => {
-          markSwiped();
-          if (ref.current) dropFieldFocus(ref.current);
-        }}
-        onPointerDown={(event) => controls.start(event)}
-        style={{ x }}
-      >
-        {content}
-      </motion.div>
-    </motion.li>
+      <SwipePanels left={left} right={right} />
+      {content}
+    </motion.div>
   );
 }

@@ -1,10 +1,3 @@
-/* Registered, so a released row can transition it like any length. */
-@property --swipe-x {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-
 .demo {
   display: grid;
   gap: var(--space-md);
@@ -27,6 +20,7 @@
 }
 
 .list {
+  position: relative;
   width: 100%;
   margin: 0;
   padding: 0;
@@ -34,52 +28,43 @@
 }
 
 .row {
-  --swipe-x: 0px;
-
-  position: relative;
-  overflow: hidden;
+  /* Hides the parked panels; `clip` also keeps focus from scrolling to them. */
+  overflow: clip;
 }
 
-/* For rows without a library animating them: slides back or out once the finger lifts. */
-.animated {
-  transition: --swipe-x 0.28s var(--ease-out);
-
-  &[data-dragging] {
-    transition: none;
-  }
-}
-
-[data-divided] > .row,
-[data-divided] .libraryRow {
+[data-divided] > .row {
   border-block-start: var(--border-width) solid var(--c-border);
 }
 
-.foreground {
+/* The only thing that moves in a swipe, together with the panels beside it. */
+.track {
+  position: relative;
+
   /* The browser keeps vertical scrolling; sideways movement belongs to the swipe. */
   touch-action: pan-y;
-  transform: translateX(var(--swipe-x));
+
+  &[data-moving] {
+    will-change: transform;
+  }
 }
 
-.backdrop {
+.panel {
   position: absolute;
-  inset: 0;
+  inset-block: 0;
+  width: 100%;
   display: flex;
   align-items: center;
   padding-inline: var(--space-lg);
+  color: var(--c-text-strong);
 
   &[data-swipe='right'] {
-    clip-path: inset(0 calc(100% - max(0px, var(--swipe-x))) 0 0);
+    right: 100%;
+    justify-content: flex-end;
   }
 
   &[data-swipe='left'] {
-    justify-content: flex-end;
-    clip-path: inset(0 0 0 calc(100% - max(0px, -1 * var(--swipe-x))));
+    left: 100%;
   }
-}
-
-.backdrop,
-.libraryAction {
-  color: var(--c-text-strong);
 
   &[data-kind='delete'] {
     background: #b91c1c;
@@ -92,37 +77,19 @@
 
 .icon {
   flex: none;
-  scale: 0.85;
-  transition: scale var(--duration-fast) var(--ease-out);
+  transform: scale(0.85);
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 
-.row[data-armed] .icon {
-  scale: 1.25;
+.track[data-armed] .icon {
+  transform: scale(1.25);
 }
 
-/* Doubled to beat the library, which makes the list its own scroll area, as tall as its parent. */
-.libraryList.libraryList {
-  height: auto;
-  overflow: visible;
-}
-
-.libraryContent {
-  flex: 1;
-  min-width: 0;
-}
-
-.libraryAction {
-  display: flex;
-  align-items: center;
-  padding-inline: var(--space-lg);
-
-  &[data-swipe='left'] {
-    justify-content: flex-end;
-  }
+.hintControls {
+  margin-block-end: var(--space-md);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animated,
   .icon {
     transition: none;
   }

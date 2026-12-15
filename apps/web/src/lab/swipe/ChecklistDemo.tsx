@@ -55,6 +55,7 @@ export function ChecklistDemo({ swipeRight, SwipeList }: Props) {
       <h2>{title}</h2>
       <SwipeList
         aria-label={title}
+        hintKey='checklist'
         rows={items.map((task) => {
           const checked = checkedIds.includes(task.id);
           const deleteAction = { kind: 'delete' as const, onSwipe: () => remove(task) };
@@ -72,10 +73,8 @@ export function ChecklistDemo({ swipeRight, SwipeList }: Props) {
                   className={checked ? todoCss.done : undefined}
                   defaultValue={task.name}
                   onEnter={() => undefined}
-                  onMouseDownCapture={keepForEditing}
                   onPointerDownCapture={keepForEditing}
                   onRemoveEmpty={() => remove(task)}
-                  onTouchStartCapture={keepForEditing}
                 />
                 <Btn
                   aria-label={t({ en: `Delete ${task.name}`, pl: `Usuń: ${task.name}` })}

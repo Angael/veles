@@ -41,6 +41,7 @@ export function FoodsDemo({ SwipeList }: { SwipeList: ComponentType<SwipeListPro
       <SwipeList
         aria-label={title}
         divided
+        hintKey='foods'
         rows={items.map((food) => {
           const action = { kind: 'delete' as const, onSwipe: () => remove(food) };
           return {
