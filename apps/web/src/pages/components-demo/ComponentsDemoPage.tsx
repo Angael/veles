@@ -69,6 +69,7 @@ import { PhotosFieldDemo } from './PhotosFieldDemo';
 import { TabsDemo } from './TabsDemo';
 import { AutocompleteDemo } from './AutocompleteDemo';
 import { ScrubDemo } from './ScrubDemo';
+import { SwipeToDeleteDemo } from './SwipeToDeleteDemo';
 import { CameraDemo } from './CameraDemo';
 
 const SELECT_OPTIONS = [
@@ -429,6 +430,7 @@ export function ComponentsDemoPage() {
 
       <AutocompleteDemo />
       <ScrubDemo />
+      <SwipeToDeleteDemo />
 
       <section>
         <h2>Navbar</h2>

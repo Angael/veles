@@ -12,6 +12,8 @@ export type FoodSummaryProps = {
   /** Picks the placeholder icon when there is no image. */
   category?: FoodProductCategory | null;
   fat?: number | null;
+  /** Touch screens have another way to do `action`, e.g. a swipe; screen readers keep the button. */
+  hideActionOnTouch?: boolean;
   imageUrl: string | null;
   /** Without kcal the row has no nutrition and shows `meta` as a plain note instead. */
   kcal?: number;
@@ -38,6 +40,7 @@ export function FoodSummary({
   density = 'default',
   extras,
   fat,
+  hideActionOnTouch = false,
   icon,
   imageUrl,
   kcal,
@@ -53,6 +56,7 @@ export function FoodSummary({
         css.summary,
         density !== 'default' && css.compact,
         density === 'tight' && css.tight,
+        hideActionOnTouch && css.noTouchAction,
       )}
     >
       <div className={clsx(css.media, icon && css.iconMedia)}>

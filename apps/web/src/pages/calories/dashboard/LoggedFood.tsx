@@ -17,6 +17,7 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu/ContextMenu';
 import { ListItem } from '@/components/ui/list/List';
+import { SwipeToDelete } from '@/components/ui/swipe-to-delete/SwipeToDelete';
 import css from './LoggedFood.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
@@ -29,7 +30,7 @@ type LoggedFoodProps = {
   selected: boolean;
 };
 
-/** Logged food row; right click or long press opens per-entry actions. */
+/** Logged food row; swipe deletes it, right click or long press opens per-entry actions. */
 export function LoggedFood({ aiReveal, date, entry, onSelectedChange, selected }: LoggedFoodProps) {
   const { formatWhole, t } = useI18n();
   const deleteMutation = useDeleteFoodLogMutation();
@@ -44,6 +45,9 @@ export function LoggedFood({ aiReveal, date, entry, onSelectedChange, selected }
     deleteMutation.mutate({ date, id: entry.id });
   }
 
+  // Gone at once, before the server answers; a failed delete brings the row back.
+  if (deleteMutation.isPending || deleteMutation.isSuccess) return null;
+
   return (
     <>
       <ContextMenuRoot>
@@ -57,44 +61,46 @@ export function LoggedFood({ aiReveal, date, entry, onSelectedChange, selected }
             />
           }
         >
-          <FoodSummary
-            action={
-              <Btn
-                aria-label={t({ en: `Delete ${entry.name}`, pl: `Usuń: ${entry.name}` })}
-                icon={<Trash2Icon aria-hidden='true' />}
-                iconOnly
-                loading={deleteMutation.isPending}
-                onClick={remove}
-                size='sm'
-                variant='ghostDanger'
-              />
-            }
-            carbs={entry.carbs}
-            density='compact'
-            extras={entry}
-            fat={entry.fat}
-            category={entry.category}
-            imageUrl={entry.imageUrl}
-            kcal={entry.kcal}
-            mediaOverlay={
-              <FoodSelectTarget
-                checked={selected}
-                label={t({ en: `Select ${entry.name}`, pl: `Zaznacz: ${entry.name}` })}
-                onCheckedChange={(checked) => onSelectedChange(entry.id, checked)}
-              />
-            }
-            meta={
-              entry.grams === null
-                ? t({ en: 'Custom entry', pl: 'Własny wpis' })
-                : `${formatWhole(entry.grams)} g`
-            }
-            name={
-              <Link params={{ logId: entry.id }} to='/calories/logs/$logId'>
-                {entry.name}
-              </Link>
-            }
-            protein={entry.protein}
-          />
+          <SwipeToDelete onDelete={remove}>
+            <FoodSummary
+              action={
+                <Btn
+                  aria-label={t({ en: `Delete ${entry.name}`, pl: `Usuń: ${entry.name}` })}
+                  icon={<Trash2Icon aria-hidden='true' />}
+                  iconOnly
+                  onClick={remove}
+                  size='sm'
+                  variant='ghostDanger'
+                />
+              }
+              carbs={entry.carbs}
+              density='compact'
+              extras={entry}
+              fat={entry.fat}
+              hideActionOnTouch
+              category={entry.category}
+              imageUrl={entry.imageUrl}
+              kcal={entry.kcal}
+              mediaOverlay={
+                <FoodSelectTarget
+                  checked={selected}
+                  label={t({ en: `Select ${entry.name}`, pl: `Zaznacz: ${entry.name}` })}
+                  onCheckedChange={(checked) => onSelectedChange(entry.id, checked)}
+                />
+              }
+              meta={
+                entry.grams === null
+                  ? t({ en: 'Custom entry', pl: 'Własny wpis' })
+                  : `${formatWhole(entry.grams)} g`
+              }
+              name={
+                <Link params={{ logId: entry.id }} to='/calories/logs/$logId'>
+                  {entry.name}
+                </Link>
+              }
+              protein={entry.protein}
+            />
+          </SwipeToDelete>
         </ContextMenuTrigger>
         <ContextMenuPopup
           aria-label={t({ en: `${entry.name} actions`, pl: `Akcje: ${entry.name}` })}

@@ -62,7 +62,6 @@ const preview: Preview = {
           'Navigation',
           'Nutrition',
           'Camera',
-          'Lab',
         ],
       },
     },

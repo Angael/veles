@@ -1,0 +1,154 @@
+.root {
+  position: relative;
+  /* `clip`, not `hidden`, so focus can never scroll the row sideways. */
+  overflow: clip;
+  border-radius: var(--radius-xs);
+}
+
+.content {
+  /* The browser keeps vertical scrolling and zoom; sideways movement belongs to the swipe. */
+  &,
+  & textarea {
+    touch-action: pan-y pinch-zoom;
+  }
+}
+
+/* Kept on its own layer all the time: getting one only when touched nudges the text a little. */
+@media (any-pointer: coarse) {
+  .content {
+    will-change: transform, opacity;
+  }
+}
+
+.band,
+.bin {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+
+  .root:is([data-swiping], [data-deleting]) > & {
+    visibility: visible;
+    will-change: transform;
+  }
+}
+
+/* Muted until letting go would delete, then the bright layer fades in. */
+.band {
+  inset: 0;
+  overflow: clip;
+  border-radius: var(--radius-xs);
+  background: #5f1820;
+  transform-origin: top;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #dc2638;
+    opacity: 0;
+    transition: opacity 160ms var(--ease-out);
+  }
+
+  .root:is([data-armed], [data-deleting]) > &::after {
+    opacity: 1;
+  }
+}
+
+/* Stays at the screen edge while the band slides in under it. */
+.bin {
+  inset-block: 0;
+  display: grid;
+  width: 3.5rem;
+  place-items: center;
+  color: #fff;
+
+  [data-side='left'] > & {
+    right: 0;
+  }
+
+  [data-side='right'] > & {
+    left: 0;
+  }
+}
+
+.binIcon {
+  display: grid;
+  width: 1.4rem;
+  height: 1.4rem;
+  transition: transform 260ms cubic-bezier(0.34, 1.7, 0.64, 1);
+
+  & > svg {
+    grid-area: 1 / 1;
+    overflow: visible;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  [data-armed] & {
+    /* Also moves down a little, so the open lid fits in the lowest rows. */
+    transform: translateY(10%) scale(1.14);
+  }
+
+  [data-deleting] & {
+    animation: bin-gulp 320ms ease-out both;
+  }
+}
+
+.lid {
+  transform-origin: 12% 25%;
+  transition: transform 260ms cubic-bezier(0.34, 1.7, 0.64, 1);
+
+  [data-armed] & {
+    transform: translateY(-5%) rotate(-20deg);
+  }
+
+  [data-deleting] & {
+    animation: bin-lid 320ms ease-in both;
+  }
+}
+
+@keyframes bin-gulp {
+  0%,
+  30% {
+    transform: translateY(10%) scale(1.14);
+  }
+
+  55% {
+    transform: translateY(6%) scale(1.28, 0.92);
+  }
+
+  78% {
+    transform: scale(1.02, 1.16);
+  }
+
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes bin-lid {
+  0%,
+  28% {
+    transform: translateY(-5%) rotate(-20deg);
+  }
+
+  55%,
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band::after,
+  .binIcon,
+  .lid {
+    transition: none;
+  }
+
+  [data-deleting] :is(.binIcon, .lid) {
+    animation: none;
+  }
+}

@@ -1,0 +1,18 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 4rem;
+  padding-inline: var(--space-sm);
+}
+
+.hint {
+  margin-block-start: var(--space-md);
+}
+
+@media (pointer: coarse) {
+  .delete {
+    display: none;
+  }
+}
