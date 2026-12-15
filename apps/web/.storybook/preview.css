@@ -6,6 +6,12 @@ body {
   color: var(--c-text);
 }
 
+/* Like AppFrame: keeps z-indexes inside a story below portaled dialogs, menus and tooltips. */
+#storybook-root,
+.sbdocs .docs-story {
+  isolation: isolate;
+}
+
 /* Autodocs: show stories on the app background instead of the docs theme's. */
 .sbdocs .docs-story {
   background: var(--gradient-page);
