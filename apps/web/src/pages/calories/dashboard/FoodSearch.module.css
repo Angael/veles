@@ -71,7 +71,7 @@
   padding: calc(env(safe-area-inset-top) + var(--space-sm)) var(--space-sm) 0;
   outline: none;
   /* The surface token is translucent; layer it over the page colour so the diary can't show through. */
-  background: linear-gradient(var(--c-surface-solid), var(--c-surface-solid)), #060816;
+  background: linear-gradient(var(--c-surface-solid), var(--c-surface-solid)), var(--c-page);
   color: var(--c-text);
 }
 

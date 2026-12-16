@@ -8,8 +8,8 @@ addons.setConfig({
     colorPrimary: '#2563eb',
     colorSecondary: '#2563eb',
     appBg: '#0a0f1f',
-    appContentBg: '#060816',
-    appPreviewBg: '#060816',
+    appContentBg: '#07090c',
+    appPreviewBg: '#07090c',
     barBg: '#0a0f1f',
   }),
 });

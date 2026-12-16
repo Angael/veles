@@ -1,4 +1,6 @@
 .page {
+  position: relative;
+  background: var(--gradient-page);
   min-height: 100dvh;
   /* Keep local chrome stacking below Base UI portals mounted on body. */
   isolation: isolate;
@@ -7,14 +9,46 @@
   color: var(--c-text);
 }
 
-/* Keep the viewport gradient off the scrolling page's paint layer. */
-.page::before {
-  position: fixed;
-  z-index: -1;
+.rays {
+  position: absolute;
+  /* Let light fall across cards without blocking controls. */
+  z-index: 1;
   inset: 0;
-  background: var(--gradient-page);
-  content: '';
+  /* Limit the blend layer to the tallest canvas plus its scroll offset. */
+  max-height: calc(820px + 84px);
+  overflow: clip;
   pointer-events: none;
+
+  & canvas {
+    display: block;
+    width: 100%;
+    height: clamp(480px, 58vw, 820px);
+    max-height: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: appear 850ms ease-out;
+
+    @supports (animation-timeline: scroll()) {
+      & canvas {
+        animation: parallax linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0px 700px;
+      }
+    }
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes parallax {
+  to {
+    transform: translateY(84px);
+  }
 }
 
 .shell {

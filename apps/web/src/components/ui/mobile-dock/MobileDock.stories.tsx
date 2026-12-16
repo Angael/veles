@@ -15,9 +15,11 @@ export default meta;
  */
 export const Default: StoryObj<typeof meta> = {
   render: () => (
-    <div className={dock.dock}>
-      <div style={{ display: 'grid', height: 'var(--dock-item-height)', placeItems: 'center' }}>
-        Dock content
+    <div style={{ minHeight: '150vh', background: 'var(--gradient-page)' }}>
+      <div className={dock.dock}>
+        <div style={{ display: 'grid', height: 'var(--dock-item-height)', placeItems: 'center' }}>
+          Dock content
+        </div>
       </div>
     </div>
   ),

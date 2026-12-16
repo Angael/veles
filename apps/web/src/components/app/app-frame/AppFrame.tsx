@@ -12,6 +12,7 @@ import { Navbar } from '@/components/app/navbar/Navbar';
 import type { SessionUser } from '@/lib/auth/session.api';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import css from './AppFrame.module.css';
+import { LightRays } from './LightRays';
 import { RouteBackButton } from './RouteBackButton';
 import { TaskHeader } from './TaskHeader';
 import { VelesLogo } from './VelesLogo';
@@ -40,6 +41,7 @@ export function AppFrame({
 
   return (
     <div className={css.page}>
+      <LightRays />
       <div className={clsx(css.shell, layout && 'focusShell', layout === 'task' && css.taskShell)}>
         {layout === 'task' ? (
           <TaskHeader actions={navbar?.Actions ? <navbar.Actions /> : null} title={label} />
