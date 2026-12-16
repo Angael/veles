@@ -11,7 +11,7 @@ export function NutritionMeter({
   value,
 }: {
   goal: number;
-  size: 'xs' | 'sm' | 'lg';
+  size: 'xs' | 'sm' | 'lg' | 'overlay';
   value: number;
 }) {
   const scale = Math.max(value, goal);
