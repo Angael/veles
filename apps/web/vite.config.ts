@@ -19,6 +19,8 @@ export default defineConfig(({ mode }) => {
     },
     envDir: workspaceRoot,
     server: {
+      // Listen on the local network too, so a phone can open the dev server.
+      host: true,
       port: 3000,
     },
     resolve: {

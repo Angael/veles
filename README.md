@@ -31,6 +31,18 @@ Browse the theme tokens and shared components in Storybook, without a database o
 pnpm storybook
 ```
 
+Both servers also listen on the local network. On a phone in the same Wi-Fi, open the "Network" URL
+printed in the terminal (web on port 3000, Storybook on port 6006). If a firewall runs on the PC, allow
+those ports first, for example with `ufw` (adjust the subnet):
+
+```bash
+sudo ufw allow from 192.168.0.0/24 to any port 3000,6006 proto tcp
+```
+
+Google sign-in and features that need a secure context (diary encryption, live camera, clipboard) do
+not work on a plain `http://<LAN IP>` address. For those, connect an Android phone with USB debugging,
+run `adb reverse tcp:3000 tcp:3000`, and open `http://localhost:3000` on the phone.
+
 Run repository-wide checks with:
 
 ```bash
