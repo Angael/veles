@@ -12,11 +12,21 @@ import { FloatingButton } from '@/components/ui/floating-button/FloatingButton';
 import { SeamlessSingleLineTextarea } from '@/components/ui/seamless-single-line-textarea/SeamlessSingleLineTextarea';
 import { SeamlessTextarea } from '@/components/ui/seamless-textarea/SeamlessTextarea';
 import { TypedForm } from '@/components/ui/typed-form/TypedForm';
-import { DraftChecklist, linesToDraftItems, newDraftItem, type DraftItem } from './DraftChecklist';
+import { TypedFormData } from '@/components/ui/typed-form/TypedFormData';
+import { DraftChecklist, linesToDraftItems, type DraftItem } from './DraftChecklist';
 import type { NoteSummary } from './notes.api';
 import { useCreateNoteMutation } from './notes.query';
 import css from './TodosPage.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
+
+// Read the fields only at submit or conversion, including an entry still under the caret.
+function draftNames(data: TypedFormData) {
+  return data
+    .raw()
+    .getAll('draft-item')
+    .map((value) => (typeof value === 'string' ? value.trim() : ''))
+    .filter(Boolean);
+}
 
 type CreateNoteMutation = ReturnType<typeof useCreateNoteMutation>;
 
@@ -71,16 +81,10 @@ function NoteComposerForm({
 
   const toggleType = () => {
     if (isChecklist) {
-      setContent(
-        items
-          .map((item) => item.name.trim())
-          .filter(Boolean)
-          .join('\n'),
-      );
+      if (formRef.current) setContent(draftNames(new TypedFormData(formRef.current)).join('\n'));
       setType('note');
     } else {
-      const converted = linesToDraftItems(content);
-      setItems(converted.length ? converted : [newDraftItem()]);
+      setItems(linesToDraftItems(content));
       setType('shopping_list');
     }
   };
@@ -94,7 +98,7 @@ function NoteComposerForm({
         const variables = isChecklist
           ? {
               content: '',
-              items: items.map((item) => item.name.trim()).filter(Boolean),
+              items: draftNames(data),
               title,
               type,
             }

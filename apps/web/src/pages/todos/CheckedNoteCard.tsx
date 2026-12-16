@@ -1,4 +1,4 @@
-import { ChevronDownIcon, ChevronRightIcon, PlusIcon, Undo2Icon, XIcon } from 'lucide-react';
+import { ChevronRightIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { v7 as uuidv7 } from 'uuid';
 import { Btn } from '@/components/ui/btn/Btn';
@@ -8,6 +8,7 @@ import { CheckedNoteItem } from './CheckedNoteItem';
 import { focusField } from './ChecklistItemInput';
 import { checklistRef } from './checklistRef';
 import { useListItemsCollection } from './listItems.collection';
+import { NewChecklistItem } from './NewChecklistItem';
 import { NoteActions } from './NoteActions';
 import type { NoteSummary, NoteListItem } from './notes.api';
 import { useUpdateNoteMutation } from './notes.query';
@@ -24,120 +25,29 @@ export function CheckedNoteCard({
   query: string;
 }) {
   const { t } = useI18n();
-  const [newItemId, setNewItemId] = useState<string | null>(null);
+  const addRef = useRef<HTMLTextAreaElement>(null);
   const [fold, setFold] = useState<{ query: string; open: boolean }>();
-  const [last, setLast] = useState<{ item: NoteListItem; saved: Promise<boolean> }>();
-  const titleRef = useRef<HTMLTextAreaElement>(null);
+
   const listItems = useListItemsCollection();
   const updateNote = useUpdateNoteMutation();
   const active = items.filter((item) => !item.checked);
   const done = items.filter((item) => item.checked);
   const matches = (item: NoteListItem) => Boolean(query && item.name.toLowerCase().includes(query));
   const expanded = fold?.query === query ? fold.open : done.some(matches);
-  const undo =
-    last && items.find((item) => item.id === last.item.id && item.checked !== last.item.checked);
-  const itemField = (id: string | undefined) =>
-    id ? document.querySelector<HTMLTextAreaElement>(`[data-item-id="${id}"]`) : null;
+  const renderGroup = (group: NoteListItem[]) =>
+    group.map((item, index) => (
+      <CheckedNoteItem
+        key={item.id}
+        id={item.id}
+        name={item.name}
+        checked={item.checked}
+        match={matches(item)}
+        previous={group[index - 1]?.id}
+        next={group[index + 1]?.id}
+        addRef={addRef}
+      />
+    ));
 
-  /**
-   * Appends an empty item and focuses it at once. The client picks the id, so the row
-   * exists before the server answers; no pending state and no waiting for the created id.
-   */
-  const addItem = () => {
-    const id = uuidv7();
-    listItems.insert({
-      checked: false,
-      createdAt: new Date().toISOString(),
-      id,
-      name: '',
-      noteId: note.id,
-    });
-    setNewItemId(id);
-  };
-
-  // Keep keyboard editing inside one group, so Backspace cannot merge a completed row into an open one.
-  function renderGroup(group: NoteListItem[]) {
-    /** Enter goes to the next item; on the last item it adds a new one, as items sort by creation. */
-    const goToNextItem = (index: number) => {
-      const next = group[index + 1];
-      if (next) focusField(itemField(next.id), 'end');
-      else addItem();
-    };
-
-    /**
-     * Deletes an item. When its field has focus, focus first moves to a neighbor (or the title), so
-     * focus never drops to the page and the mobile keyboard stays open.
-     */
-    const removeItem = (index: number, direction: 'previous' | 'next' = 'previous') => {
-      const item = group[index];
-      if (!item) return;
-      const field = itemField(item.id);
-      // Moving focus away blurs the field; the flag stops its blur save from racing the delete.
-      field?.setAttribute('data-removed', '');
-      if (field === document.activeElement) {
-        const previous = group[index - 1];
-        const next = group[index + 1];
-        if (direction === 'previous' && previous) focusField(itemField(previous.id), 'end');
-        else if (next) focusField(itemField(next.id), 0);
-        else if (previous) focusField(itemField(previous.id), 'end');
-        else focusField(titleRef.current, 'end');
-      }
-      listItems.delete(item.id);
-    };
-
-    /** Backspace at the start of an item joins its text onto the previous item, like a text editor. */
-    const mergeIntoPrevious = (index: number, text: string) => {
-      const item = group[index];
-      const previous = group[index - 1];
-      const field = itemField(previous?.id);
-      if (!item || !previous || !field || field.value.length + text.length > 240) return;
-      itemField(item.id)?.setAttribute('data-removed', '');
-      const caret = field.value.length;
-      const name = field.value + text;
-      field.value = name;
-      focusField(field, caret);
-      listItems.update(previous.id, (draft) => {
-        draft.name = name.trim();
-      });
-      listItems.delete(item.id);
-    };
-
-    return (
-      <ul className={css.items} ref={checklistRef}>
-        {group.map((item, index) => (
-          <CheckedNoteItem
-            autoFocus={item.id === newItemId && !item.checked}
-            match={matches(item)}
-            onToggle={(keyboard) => {
-              setNewItemId(null);
-
-              if (keyboard) {
-                const sibling = group[index + 1] ?? group[index - 1];
-                const next = itemField(sibling?.id)?.closest('li')?.querySelector('input');
-                (next ?? document.getElementById('add-' + note.id))?.focus();
-              }
-              const change = listItems.update(item.id, (draft) => {
-                draft.checked = !item.checked;
-              });
-              // An immediate undo must reach the server after the original write.
-              setLast({
-                item,
-                saved: change.when('settled').then(
-                  () => true,
-                  () => false,
-                ),
-              });
-            }}
-            item={item}
-            key={item.id}
-            onEnter={() => goToNextItem(index)}
-            onMergeIntoPrevious={index > 0 ? (text) => mergeIntoPrevious(index, text) : undefined}
-            onRemove={(direction) => removeItem(index, direction)}
-          />
-        ))}
-      </ul>
-    );
-  }
   return (
     <Card as='article' className={css.listCard} id={`note-${note.id}`}>
       <div className={css.cardHeader}>
@@ -153,88 +63,77 @@ export function CheckedNoteCard({
               if (!title) event.currentTarget.value = note.title;
               else if (title !== note.title) updateNote.mutate({ id: note.id, title });
             }}
-            onEnter={addItem}
-            ref={titleRef}
+            onEnter={() => focusField(addRef.current, 'end')}
             required
           />
         </h2>
         <NoteActions note={note} />
       </div>
-      {items.length === 0 ? (
-        <p className={css.emptyList}>{t({ en: 'No items yet.', pl: 'Brak pozycji.' })}</p>
-      ) : null}
-
-      {items.length > 0 && (
-        <div className={css.status}>
-          <span aria-live='polite'>
-            {active.length
-              ? t({ en: `${active.length} left`, pl: `Pozostało: ${active.length}` })
-              : t({ en: 'All done', pl: 'Gotowe' })}
-          </span>
-          <progress
-            aria-label={t({ en: 'Completed', pl: 'Ukończone' })}
-            max={items.length}
-            value={done.length}
-          />
-          <span>
-            {done.length} / {items.length}
-          </span>
-        </div>
-      )}
-      {renderGroup(active)}
-      <Btn
-        aria-label={t({ en: 'Add item', pl: 'Dodaj pozycję' })}
-        className={css.addItem}
-        id={'add-' + note.id}
-        icon={<PlusIcon aria-hidden='true' />}
-        onClick={addItem}
-        // Keeps focus in the edited item, so the mobile keyboard does not close and reopen.
-        onMouseDown={(event) => event.preventDefault()}
-        size='sm'
-        type='button'
-        variant='outlineMain'
-      >
-        {t({ en: 'Add item', pl: 'Dodaj pozycję' })}
-      </Btn>
-      {done.length > 0 && (
-        <Btn
-          className={css.addItem}
-          variant='ghost'
-          aria-expanded={expanded}
-          icon={expanded ? <ChevronDownIcon /> : <ChevronRightIcon />}
-          onClick={() => setFold({ query, open: !expanded })}
-        >
-          {t({ en: 'Completed', pl: 'Ukończone' })} ({done.length})
-        </Btn>
-      )}
-      {expanded && done.length > 0 && renderGroup(done)}
-      {last && undo && (
-        <div className={css.undo}>
-          <span>{undo.name}</span>
-          <Btn
-            variant='ghost'
-            icon={<Undo2Icon />}
-            onClick={() => {
-              setLast(undefined);
-              void last.saved.then((saved) => {
-                if (!saved || listItems.get(undo.id)?.checked !== undo.checked) return;
-                listItems.update(undo.id, (draft) => {
-                  draft.checked = !undo.checked;
-                });
-              });
-            }}
-          >
-            {t({ en: 'Undo', pl: 'Cofnij' })}
-          </Btn>
-          <Btn
-            variant='ghost'
-            iconOnly
-            icon={<XIcon />}
-            aria-label={t({ en: 'Dismiss', pl: 'Zamknij' })}
-            onClick={() => setLast(undefined)}
-          />
-        </div>
-      )}
+      <ul className={css.items} ref={checklistRef}>
+        <li className={css.status}>
+          {items.length > 0 ? (
+            <>
+              <span aria-live='polite'>
+                {active.length
+                  ? t({ en: `${active.length} left`, pl: `Pozostało: ${active.length}` })
+                  : t({ en: 'All done', pl: 'Gotowe' })}
+              </span>
+              <div
+                className={css.track}
+                role='progressbar'
+                aria-label={t({ en: 'Completed', pl: 'Ukończone' })}
+                aria-valuemax={items.length}
+                aria-valuenow={done.length}
+              >
+                <div style={{ transform: `scaleX(${done.length / items.length})` }} />
+              </div>
+              <span>
+                {done.length} / {items.length}
+              </span>
+            </>
+          ) : (
+            t({ en: 'No items yet.', pl: 'Brak pozycji.' })
+          )}
+        </li>
+        {renderGroup(active)}
+        <NewChecklistItem
+          inputRef={addRef}
+          onPrevious={() =>
+            focusField(
+              document.querySelector<HTMLTextAreaElement>(`[data-item-id="${active.at(-1)?.id}"]`),
+              'end',
+            )
+          }
+          onAdd={(name) => {
+            const insert = listItems.insert({
+              checked: false,
+              createdAt: new Date().toISOString(),
+              id: uuidv7(),
+              name,
+              noteId: note.id,
+            });
+            // A failed optimistic insert rolls back. Recover the text unless typing has resumed.
+            void insert.when('settled').catch(() => {
+              const field = addRef.current;
+              if (field && !field.value) field.value = name;
+            });
+          }}
+        />
+        {done.length > 0 && (
+          <li>
+            <Btn
+              className={css.fold}
+              variant='ghost'
+              aria-expanded={expanded}
+              icon={<ChevronRightIcon />}
+              onClick={() => setFold({ query, open: !expanded })}
+            >
+              {t({ en: 'Completed', pl: 'Ukończone' })} ({done.length})
+            </Btn>
+          </li>
+        )}
+        {expanded && renderGroup(done)}
+      </ul>
     </Card>
   );
 }

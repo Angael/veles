@@ -190,8 +190,11 @@ function closeGap(root: HTMLElement, timing: KeyframeAnimationOptions) {
     ...elementsAfter(row),
     ...(row.parentElement ? elementsAfter(row.parentElement) : []),
   ];
-  for (const element of below) {
-    element.animate({ transform: `translateY(${-row.offsetHeight}px)` }, timing);
+  const height = row.offsetHeight;
+  const bottom = window.innerHeight + height;
+  const visible = below.filter((element) => element.getBoundingClientRect().top < bottom);
+  for (const element of visible) {
+    element.animate({ transform: `translateY(${-height}px)` }, timing);
   }
 }
 

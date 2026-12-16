@@ -47,14 +47,15 @@ export function TodosPage() {
         .orderBy(({ item }) => item.createdAt)
         .orderBy(({ item }) => item.id),
   });
-  const searchableNotes = useMemo(
-    () =>
-      notes.map((note) => ({
-        ...note,
-        rows: items.filter((item) => item.noteId === note.id),
-      })),
-    [items, notes],
-  );
+  const searchableNotes = useMemo(() => {
+    const rowsByNote = new Map<string, NoteListItem[]>();
+    for (const item of items) {
+      const rows = rowsByNote.get(item.noteId);
+      if (rows) rows.push(item);
+      else rowsByNote.set(item.noteId, [item]);
+    }
+    return notes.map((note) => ({ ...note, rows: rowsByNote.get(note.id) ?? [] }));
+  }, [items, notes]);
   const scopedNotes = mine ? searchableNotes.filter((note) => note.isOwned) : searchableNotes;
   const visibleNotes = filterAndRankBySearch(scopedNotes, search, noteSearchFields);
 

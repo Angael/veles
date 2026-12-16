@@ -14,6 +14,8 @@ import css from './SwipeToDelete.module.css';
 
 type Props = {
   children: ReactNode;
+  /** A quick swipe can start in a focused textarea. Long presses still select text. */
+  swipeWhileEditing?: boolean;
   /** Must remove the row at once: by then it is out of sight and its gap is closed. */
   onDelete: () => void;
 };
@@ -23,8 +25,9 @@ type Props = {
  * of a list with `swipeableListRef`. Mouse users need a delete button: hide it on touch screens
  * with `@media (pointer: coarse)`, but keep it reachable for screen readers.
  */
-export function SwipeToDelete({ children, onDelete }: Props) {
+export function SwipeToDelete({ children, onDelete, swipeWhileEditing = false }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const editingSince = useRef<number | null>(null);
   const swipe = useRef<{ parts: SwipeParts; startX: number } | null>(null);
   // The row leaves before `onDelete` runs, and the list may change in that time.
   const latestOnDelete = useRef(onDelete);
@@ -37,6 +40,8 @@ export function SwipeToDelete({ children, onDelete }: Props) {
       const root = ref.current;
       if (!root || root.hasAttribute('data-deleting')) return;
       if (first) {
+        const start = editingSince.current;
+        if (start !== null && event.timeStamp - start > 300) return;
         // A long press opened the row's menu, so this finger picks from the menu.
         const parts = root.closest('[data-popup-open]') ? null : swipeParts(root);
         swipe.current = parts && { parts, startX: grab(parts) };
@@ -67,10 +72,13 @@ export function SwipeToDelete({ children, onDelete }: Props) {
         {...handlers}
         className={css.content}
         onPointerDown={(event) => {
-          // In a field being edited, a drag moves the caret or selects text.
-          const editing =
-            event.target === document.activeElement && event.target instanceof HTMLTextAreaElement;
-          if (event.pointerType === 'touch' && !editing) onPointerDown?.(event);
+          if (event.pointerType !== 'touch' || !event.isPrimary) return;
+          const field = event.target;
+          const editing = field instanceof HTMLTextAreaElement && field === document.activeElement;
+          if (editing && (!swipeWhileEditing || field.selectionStart !== field.selectionEnd))
+            return;
+          editingSince.current = editing ? event.timeStamp : null;
+          onPointerDown?.(event);
         }}
       >
         {children}

@@ -223,6 +223,8 @@
 }
 
 .items {
+  position: relative;
+  overflow-anchor: none;
   display: grid;
   gap: 0;
   margin: 0;
@@ -269,53 +271,71 @@
   text-decoration: line-through;
 }
 
-.emptyList {
-  margin: 0;
+.newItem {
   color: var(--c-muted-strong);
+
+  & label {
+    cursor: text;
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  & svg {
+    place-self: start center;
+    margin-top: 12px;
+    width: 20px;
+    height: 20px;
+  }
+
+  & textarea {
+    color: var(--c-text);
+    font-size: 1rem;
+    scroll-margin-bottom: calc(var(--dock-nav-clearance, 0px) + 4rem);
+
+    &::placeholder {
+      color: var(--c-muted-strong);
+      opacity: 1;
+    }
+  }
 }
 
-.addItem {
-  justify-self: start;
+.fold[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fold svg {
+    transition: transform 180ms ease-out;
+  }
 }
 
 .emptyState {
   text-align: center;
 }
 
-.status,
-.undo {
+.status {
+  margin-bottom: var(--space-sm);
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-}
-
-.status {
   color: var(--c-accent-soft);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
-
-  & progress {
-    flex: 1;
-    min-width: 0;
-  }
 }
 
-.undo {
-  position: sticky;
-  bottom: 5rem;
-  z-index: 1;
-  background: var(--c-surface-solid);
-  padding: 4px 8px 4px 16px;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-sm);
-  justify-self: start;
-  max-width: 100%;
-  min-width: 0;
+.track {
+  flex: 1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--c-border);
 
-  & span {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  & > div {
+    height: 100%;
+    background: var(--c-accent);
+    transform-origin: left;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 220ms var(--ease-out);
+    }
   }
 }
 
@@ -379,12 +399,5 @@
   .editor .showLibrary {
     display: inline-flex;
     margin-right: auto;
-  }
-
-  .undo {
-    bottom: calc(
-      var(--dock-nav-clearance) + var(--button-min-height) + var(--space-md) +
-        env(safe-area-inset-bottom, 0px)
-    );
   }
 }
