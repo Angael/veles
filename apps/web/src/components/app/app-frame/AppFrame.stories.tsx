@@ -31,8 +31,9 @@ export const Home: Story = {};
 export const Scrollable: Story = {
   args: {
     children: (
-      <div style={{ minHeight: '180vh' }}>
+      <div style={{ minHeight: '180vh', display: 'grid', alignContent: 'start', gap: '1rem' }}>
         <Card>Scroll to move the rays out of view</Card>
+        <Card tone='sky'>Light on a tinted surface</Card>
       </div>
     ),
   },

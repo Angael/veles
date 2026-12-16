@@ -128,7 +128,9 @@
   --c-success-border: rgba(74, 222, 128, 0.45);
 
   --c-page: #07090c;
-  --gradient-page: radial-gradient(ellipse 75% 380px at top, #141b22, transparent), var(--c-page);
+  --gradient-page:
+    radial-gradient(ellipse 85% 440px at 0% 0%, #0e1e27, transparent),
+    radial-gradient(ellipse 65% 350px at 90% 0%, #131522, transparent), var(--c-page);
 
   /* Reserved theme token for upcoming primary gradient treatments. */
   --gradient-primary: linear-gradient(135deg, var(--c-primary) 0%, #7c3aed 100%);

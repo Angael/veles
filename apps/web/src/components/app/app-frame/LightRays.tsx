@@ -14,8 +14,8 @@ precision highp float;
 uniform vec2 uResolution;
 uniform float uTime;
 out vec4 fragColor;
-const float uSharpness = 0.72;
-const float uDensity = 1.35;
+const float uSharpness = 0.68;
+const float uDensity = 3.2;
 
 float shape(float strength, float width) {
   float edge = max(mix(0.5, 0.08, uSharpness), width);
@@ -24,11 +24,12 @@ float shape(float strength, float width) {
 
 void main() {
   vec2 coord = gl_FragCoord.xy / uResolution;
-  vec2 delta = vec2((coord.x - 0.5) * 1.8, 1.15 - coord.y);
-  float distance = length(delta);
-  float angle = delta.y / distance;
+  // Place the source beyond the upper left corner. Only the slanted shafts enter the page.
+  float depth = 1.0 - coord.y;
+  vec2 delta = vec2(coord.x + 0.48, depth + 0.68);
+  float angle = normalize(delta).x;
   float slope = fwidth(angle);
-  float envelope = pow(angle, 0.85) * max(1.0 - distance / 1.5, 0.0);
+  float envelope = (1.0 - smoothstep(0.0, 1.0, depth)) * (1.0 - smoothstep(0.48, 1.32, coord.x));
   float phaseA = angle * 36.2214 * uDensity + uTime * 1.5;
   float phaseB = -angle * 21.11349 * uDensity + uTime * 1.5;
   float phaseC = angle * 22.3991 * uDensity + uTime * 1.1;
@@ -38,8 +39,9 @@ void main() {
   float widthA = abs(0.15 * 36.2214 * cos(phaseA) + 0.2 * 21.11349 * sin(phaseB)) * uDensity * slope;
   float widthB = abs(0.15 * 22.3991 * cos(phaseC) + 0.2 * 18.0234 * sin(phaseD)) * uDensity * slope;
   float light = envelope * (0.5 * shape(strengthA, widthA) + 0.4 * shape(strengthB, widthB));
-  float alpha = light * light * 0.34 * (1.0 - smoothstep(0.35, 1.0, 1.0 - coord.y));
-  fragColor = vec4(vec3(0.63, 0.83, 1.0) * alpha, alpha);
+  float alpha = light * light * 0.155;
+  vec3 tint = mix(vec3(0.36, 0.78, 0.98), vec3(0.51, 0.54, 1.0), coord.x);
+  fragColor = vec4(tint * alpha, alpha);
 }`;
 
 const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
