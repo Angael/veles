@@ -98,7 +98,9 @@ export function DraftChecklist({
           <li key={item.id}>
             <SwipeToDelete onDelete={() => removeItem(index)}>
               <div className={css.item}>
-                <input aria-hidden='true' disabled tabIndex={-1} type='checkbox' />
+                <label>
+                  <input aria-hidden='true' disabled tabIndex={-1} type='checkbox' />
+                </label>
                 <ChecklistItemInput
                   aria-label={t({ en: 'Checklist item', pl: 'Pozycja listy' })}
                   data-draft-body

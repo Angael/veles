@@ -24,7 +24,7 @@ type CreateNoteMutation = ReturnType<typeof useCreateNoteMutation>;
  * Floating "Add note" button that opens a draft note dialog. The draft resets on each open, stays
  * while a save is pending or fails, and only closes on success, so nothing is lost or created twice.
  */
-export function NoteComposer() {
+export function NoteComposer({ onCreated }: { onCreated: (id: string) => void }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const createNote = useCreateNoteMutation();
@@ -42,7 +42,13 @@ export function NoteComposer() {
         {t({ en: 'Add note', pl: 'Dodaj notatkę' })}
       </FloatingButton>
       <DialogPopup aria-label={t({ en: 'New note', pl: 'Nowa notatka' })}>
-        <NoteComposerForm createNote={createNote} onCreated={() => setOpen(false)} />
+        <NoteComposerForm
+          createNote={createNote}
+          onCreated={({ id }) => {
+            setOpen(false);
+            onCreated(id);
+          }}
+        />
       </DialogPopup>
     </DialogRoot>
   );
@@ -54,7 +60,7 @@ function NoteComposerForm({
   onCreated,
 }: {
   createNote: CreateNoteMutation;
-  onCreated: () => void;
+  onCreated: (note: { id: string }) => void;
 }) {
   const { t } = useI18n();
   const formRef = useRef<HTMLFormElement>(null);

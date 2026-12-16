@@ -10,12 +10,16 @@ import { useI18n } from '@/lib/i18n/I18nProvider';
 
 export function CheckedNoteItem({
   autoFocus,
+  match,
+  onToggle,
   item,
   onEnter,
   onMergeIntoPrevious,
   onRemove,
 }: {
   autoFocus: boolean;
+  match: boolean;
+  onToggle: (keyboard: boolean) => void;
   item: NoteListItem;
   onEnter: () => void;
   onMergeIntoPrevious?: (text: string) => void;
@@ -34,36 +38,33 @@ export function CheckedNoteItem({
   return (
     <li>
       <SwipeToDelete onDelete={onRemove}>
-        <div className={css.item}>
-          <input
-            aria-label={
-              item.checked
-                ? t(
-                    item.name
-                      ? {
-                          en: `Mark ${item.name} as incomplete`,
-                          pl: `Oznacz ${item.name} jako niezrobione`,
-                        }
-                      : { en: 'Mark item as incomplete', pl: 'Oznacz pozycję jako niezrobioną' },
-                  )
-                : t(
-                    item.name
-                      ? {
-                          en: `Mark ${item.name} as complete`,
-                          pl: `Oznacz ${item.name} jako zrobione`,
-                        }
-                      : { en: 'Mark item as complete', pl: 'Oznacz pozycję jako zrobioną' },
-                  )
-            }
-            checked={item.checked}
-            onChange={(event) => {
-              const { checked } = event.currentTarget;
-              listItems.update(item.id, (draft) => {
-                draft.checked = checked;
-              });
-            }}
-            type='checkbox'
-          />
+        <div className={css.item} data-match={match}>
+          <label>
+            <input
+              aria-label={
+                item.checked
+                  ? t(
+                      item.name
+                        ? {
+                            en: `Mark ${item.name} as incomplete`,
+                            pl: `Oznacz ${item.name} jako niezrobione`,
+                          }
+                        : { en: 'Mark item as incomplete', pl: 'Oznacz pozycję jako niezrobioną' },
+                    )
+                  : t(
+                      item.name
+                        ? {
+                            en: `Mark ${item.name} as complete`,
+                            pl: `Oznacz ${item.name} jako zrobione`,
+                          }
+                        : { en: 'Mark item as complete', pl: 'Oznacz pozycję jako zrobioną' },
+                    )
+              }
+              checked={item.checked}
+              onChange={(event) => onToggle(event.currentTarget.matches(':focus-visible'))}
+              type='checkbox'
+            />
+          </label>
           <ChecklistItemInput
             aria-label={t({ en: 'Checklist item', pl: 'Pozycja listy' })}
             className={item.checked ? css.done : undefined}

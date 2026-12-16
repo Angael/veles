@@ -1,13 +1,165 @@
 .page {
   display: grid;
-  gap: var(--space-lg);
+  grid-template-columns: minmax(17rem, 32%) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-md);
+
+  & progress {
+    appearance: none;
+    height: 5px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    background: var(--c-border);
+    color: var(--c-accent);
+  }
+
+  & progress::-webkit-progress-bar {
+    background: transparent;
+  }
+
+  & progress::-webkit-progress-value {
+    background: var(--c-accent);
+  }
+
+  & progress::-moz-progress-bar {
+    background: var(--c-accent);
+  }
 }
 
-.controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(10rem, 13rem);
+.library {
+  position: sticky;
+  top: var(--space-md);
+  max-height: calc(100dvh - 2rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-xs);
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+
+  & small {
+    font-size: var(--text-sm);
+    color: var(--c-muted-strong);
+  }
+}
+
+.editor {
+  min-width: 0;
+
+  & .contentInput {
+    min-height: 14rem;
+  }
+}
+
+.editor .showLibrary {
+  display: none;
+}
+
+.filters {
+  display: flex;
+  gap: var(--space-xs);
+
   align-items: center;
+
+  & > span {
+    margin-left: auto;
+    color: var(--c-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & [aria-pressed='true'] {
+    background: var(--c-primary-surface);
+    color: var(--c-accent-soft);
+  }
+}
+
+.results {
+  overflow: auto;
+  padding: 4px;
+
+  & .preview {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    text-align: left;
+    padding: var(--space-sm);
+    gap: 6px;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: inherit;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+
+    & svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      color: var(--c-muted-strong);
+    }
+
+    & strong,
+    & small {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    & strong span {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    & strong {
+      min-width: 0;
+      font-weight: 600;
+    }
+
+    & > span {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      color: var(--c-muted);
+      font-size: var(--text-sm);
+      overflow-wrap: anywhere;
+    }
+
+    & progress {
+      width: 4rem;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--c-accent);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--c-surface-raised);
+      }
+    }
+
+    @media not (--phone) {
+      &[data-selected='true'] {
+        border-color: var(--c-primary-border-soft);
+        background: var(--c-primary-surface);
+
+        & svg {
+          color: var(--c-accent);
+        }
+      }
+    }
+  }
+
+  & mark {
+    background: var(--c-accent-soft);
+    color: var(--c-surface-header);
+  }
 }
 
 .listCard h2,
@@ -35,14 +187,8 @@
 
 .contentInput {
   min-height: 5rem;
+  line-height: 1.75;
   color: var(--c-muted-soft);
-}
-
-.listGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-lg);
-  align-items: start;
 }
 
 .listCard,
@@ -51,16 +197,6 @@
   display: grid;
   align-content: start;
   gap: var(--space-md);
-}
-
-/* A note opened by link, e.g. after adding recipe ingredients to it. */
-.listCard,
-.noteCard {
-  scroll-margin-top: 6rem;
-
-  &:target {
-    box-shadow: 0 0 0 2px var(--c-primary-border);
-  }
 }
 
 .cardHeader {
@@ -81,6 +217,7 @@
 }
 
 .sharedBy {
+  overflow-wrap: anywhere;
   color: var(--c-muted-strong);
   font-size: var(--text-sm);
 }
@@ -95,26 +232,26 @@
 
 .item {
   display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr) 2.5rem;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   /* Top aligned, so the checkbox and delete button stay on the first line of a wrapped name. */
   align-items: start;
-  gap: var(--space-sm);
-  min-height: 2.5rem;
-  padding: 0 var(--space-xs);
+  gap: var(--space-xs);
+  padding: 2px 0;
   border-radius: var(--radius-xs);
 }
 
 .item input[type='checkbox'] {
   width: 1.25rem;
   height: 1.25rem;
-  margin: calc((2.5rem - 1.25rem) / 2) 0;
+  margin: 0;
+  cursor: pointer;
   accent-color: var(--c-primary);
 }
 
 /* Centers the first line in the row, like a one-line input; longer names grow downward. */
 .itemName {
   /* Margin, not padding, so the focus ring hugs the text. */
-  margin-block: calc((2.5rem - 1lh) / 2);
+  margin-block: calc((44px - 1lh) / 2);
 }
 
 .item input[type='checkbox']:focus-visible {
@@ -125,23 +262,6 @@
 .deleteItem {
   --btn-height: 2.5rem;
   grid-column: 3;
-}
-
-/* Touch screens swipe items away; screen readers keep the button. */
-@media (pointer: coarse) {
-  .item {
-    grid-template-columns: 1.25rem minmax(0, 1fr);
-  }
-
-  .item .deleteItem {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
 }
 
 .done {
@@ -162,12 +282,109 @@
   text-align: center;
 }
 
-@media (--phone) {
-  .controls {
+.status,
+.undo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.status {
+  color: var(--c-accent-soft);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+
+  & progress {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.undo {
+  position: sticky;
+  bottom: 5rem;
+  z-index: 1;
+  background: var(--c-surface-solid);
+  padding: 4px 8px 4px 16px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  justify-self: start;
+  max-width: 100%;
+  min-width: 0;
+
+  & span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.item[data-match='true'] {
+  background: var(--c-primary-surface);
+}
+
+.item .deleteItem {
+  width: 44px;
+  min-height: 44px;
+  color: var(--c-muted-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .item .deleteItem:hover {
+    color: var(--c-danger-text);
+  }
+}
+
+.listCard,
+.noteCard {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.item label {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+@media (--tablet) {
+  .listCard .cardHeader,
+  .noteCard .cardHeader {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .listGrid {
-    grid-template-columns: 1fr;
+  .noteActions {
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+@media (--phone) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .library {
+    position: static;
+    max-height: none;
+  }
+
+  .page[data-open='true'] .library,
+  .page[data-open='false'] .editor {
+    display: none;
+  }
+
+  .editor .noteActions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .editor .showLibrary {
+    display: inline-flex;
+    margin-right: auto;
+  }
+
+  .undo {
+    bottom: calc(
+      var(--dock-nav-clearance) + var(--button-min-height) + var(--space-md) +
+        env(safe-area-inset-bottom, 0px)
+    );
   }
 }
