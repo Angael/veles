@@ -45,21 +45,28 @@
   gap: var(--space-sm);
 }
 
-.todayButton {
+.dateControls .todayButton {
   grid-area: today;
+  align-self: stretch;
+  flex-direction: column;
+  gap: var(--space-xs);
+  border-radius: var(--radius-sm);
+
+  @media (--phone) {
+    display: none;
+  }
+}
+
+@media not (--phone) {
+  button.mobileToday {
+    display: none;
+  }
 }
 
 @media (--phone) {
   .dateControls {
-    grid-template-areas:
-      'today'
-      'strip';
+    grid-template-areas: 'strip';
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-xs);
-  }
-
-  .todayButton {
-    justify-self: end;
   }
 }
 

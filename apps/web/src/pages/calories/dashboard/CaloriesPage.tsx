@@ -61,16 +61,7 @@ export function CaloriesPage({
   return (
     <main className={css.page}>
       <div className={css.dateControls} data-appear>
-        <Btn
-          className={css.todayButton}
-          disabled={date === todayDate}
-          icon={<CalendarDaysIcon aria-hidden='true' />}
-          onClick={() => void navigate({ replace: true, search: {}, to: '/calories' })}
-          size='sm'
-          variant='outlineMain'
-        >
-          {t({ en: 'Today', pl: 'Dzisiaj' })}
-        </Btn>
+        <TodayButton current={date === todayDate} />
 
         <div className={css.dayStrip}>
           <Btn
@@ -155,6 +146,23 @@ export function CaloriesPage({
         searchOpen={searchOpen}
       />
     </main>
+  );
+}
+
+export function TodayButton({ current, mobile = false }: { current: boolean; mobile?: boolean }) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+
+  return (
+    <Btn
+      className={mobile ? css.mobileToday : css.todayButton}
+      disabled={current}
+      icon={<CalendarDaysIcon aria-hidden='true' />}
+      onClick={() => void navigate({ replace: true, search: {}, to: '/calories' })}
+      variant={current ? 'outlineMain' : 'main'}
+    >
+      {t({ en: 'Today', pl: 'Dzisiaj' })}
+    </Btn>
   );
 }
 

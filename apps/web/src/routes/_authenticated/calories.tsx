@@ -1,7 +1,7 @@
 import { type } from 'arktype';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import { CaloriesPage } from '@/pages/calories/dashboard/CaloriesPage';
+import { CaloriesPage, TodayButton } from '@/pages/calories/dashboard/CaloriesPage';
 import { calorieDashboardQueryOptions } from '@/pages/calories/calories.query';
 import { receivedFoodLogSharesQueryOptions } from '@/pages/calories/dashboard/foodLogShares.query';
 import { calorieWeekStart, normalizeCalorieDate } from '@/pages/calories/calorieHelpers';
@@ -24,8 +24,14 @@ export const Route = createFileRoute('/_authenticated/calories')({
     ]),
   component: RouteComponent,
   head: () => ({ meta: [{ title: translate({ en: 'Food diary', pl: 'Dziennik jedzenia' }) }] }),
-  staticData: { navbar: { label: { en: 'Calories', pl: 'Kalorie' } } },
+  staticData: { navbar: { Actions: CaloriesActions, label: { en: 'Calories', pl: 'Kalorie' } } },
 });
+function CaloriesActions() {
+  const { date } = Route.useSearch();
+  const today = useTodayLocalDate();
+  return <TodayButton current={!date || normalizeCalorieDate(date) === today} mobile />;
+}
+
 function RouteComponent() {
   const search = Route.useSearch();
   // Without `?date=` the diary follows today, also when a frozen PWA resumes on a new day.
