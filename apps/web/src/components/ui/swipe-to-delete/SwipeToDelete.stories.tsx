@@ -68,6 +68,23 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const Editing: Story = {
+  render: function Editing() {
+    const [removed, setRemoved] = useState(false);
+    return removed ? (
+      <Btn onClick={() => setRemoved(false)}>Reset</Btn>
+    ) : (
+      <ul ref={listRef}>
+        <li>
+          <SwipeToDelete swipeWhileEditing onDelete={() => setRemoved(true)}>
+            <textarea aria-label='Item' defaultValue='Focus me, then swipe' rows={1} />
+          </SwipeToDelete>
+        </li>
+      </ul>
+    );
+  },
+};
+
 function playHint() {
   const root = document.querySelector<HTMLElement>('[data-swipe-row]');
   const parts = root && swipeParts(root);

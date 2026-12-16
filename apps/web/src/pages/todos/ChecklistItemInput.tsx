@@ -8,7 +8,7 @@ type ChecklistItemInputProps = Omit<
   'enterKeyHint' | 'maxLength' | 'onEnter' | 'onKeyDown'
 > & {
   /** Enter: go to the next item. */
-  onEnter: () => void;
+  onEnter: (field: HTMLTextAreaElement) => void;
   /** Backspace or Delete on an empty item: remove it and focus a neighbor in that direction. */
   onRemoveEmpty: (direction: 'previous' | 'next') => void;
   /** Backspace at the start of a filled item: join its text onto the previous item. */
@@ -32,7 +32,7 @@ export function ChecklistItemInput({
       className={clsx(css.itemName, className)}
       enterKeyHint='next'
       maxLength={240}
-      onEnter={() => onEnter()}
+      onEnter={onEnter}
       onKeyDown={(event) => {
         const field = event.currentTarget;
         if ((event.key === 'Backspace' || event.key === 'Delete') && !field.value.trim()) {

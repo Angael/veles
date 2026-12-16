@@ -1,13 +1,165 @@
 .page {
   display: grid;
-  gap: var(--space-lg);
+  grid-template-columns: minmax(17rem, 32%) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-md);
+
+  & progress {
+    appearance: none;
+    height: 5px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    background: var(--c-border);
+    color: var(--c-accent);
+  }
+
+  & progress::-webkit-progress-bar {
+    background: transparent;
+  }
+
+  & progress::-webkit-progress-value {
+    background: var(--c-accent);
+  }
+
+  & progress::-moz-progress-bar {
+    background: var(--c-accent);
+  }
 }
 
-.controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(10rem, 13rem);
+.library {
+  position: sticky;
+  top: var(--space-md);
+  max-height: calc(100dvh - 2rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-xs);
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+
+  & small {
+    font-size: var(--text-sm);
+    color: var(--c-muted-strong);
+  }
+}
+
+.editor {
+  min-width: 0;
+
+  & .contentInput {
+    min-height: 14rem;
+  }
+}
+
+.editor .showLibrary {
+  display: none;
+}
+
+.filters {
+  display: flex;
+  gap: var(--space-xs);
+
   align-items: center;
+
+  & > span {
+    margin-left: auto;
+    color: var(--c-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & [aria-pressed='true'] {
+    background: var(--c-primary-surface);
+    color: var(--c-accent-soft);
+  }
+}
+
+.results {
+  overflow: auto;
+  padding: 4px;
+
+  & .preview {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    text-align: left;
+    padding: var(--space-sm);
+    gap: 6px;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: inherit;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+
+    & svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      color: var(--c-muted-strong);
+    }
+
+    & strong,
+    & small {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    & strong span {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    & strong {
+      min-width: 0;
+      font-weight: 600;
+    }
+
+    & > span {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      color: var(--c-muted);
+      font-size: var(--text-sm);
+      overflow-wrap: anywhere;
+    }
+
+    & progress {
+      width: 4rem;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--c-accent);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--c-surface-raised);
+      }
+    }
+
+    @media not (--phone) {
+      &[data-selected='true'] {
+        border-color: var(--c-primary-border-soft);
+        background: var(--c-primary-surface);
+
+        & svg {
+          color: var(--c-accent);
+        }
+      }
+    }
+  }
+
+  & mark {
+    background: var(--c-accent-soft);
+    color: var(--c-surface-header);
+  }
 }
 
 .listCard h2,
@@ -35,14 +187,8 @@
 
 .contentInput {
   min-height: 5rem;
+  line-height: 1.75;
   color: var(--c-muted-soft);
-}
-
-.listGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-lg);
-  align-items: start;
 }
 
 .listCard,
@@ -51,16 +197,6 @@
   display: grid;
   align-content: start;
   gap: var(--space-md);
-}
-
-/* A note opened by link, e.g. after adding recipe ingredients to it. */
-.listCard,
-.noteCard {
-  scroll-margin-top: 6rem;
-
-  &:target {
-    box-shadow: 0 0 0 2px var(--c-primary-border);
-  }
 }
 
 .cardHeader {
@@ -81,11 +217,14 @@
 }
 
 .sharedBy {
+  overflow-wrap: anywhere;
   color: var(--c-muted-strong);
   font-size: var(--text-sm);
 }
 
 .items {
+  position: relative;
+  overflow-anchor: none;
   display: grid;
   gap: 0;
   margin: 0;
@@ -95,26 +234,26 @@
 
 .item {
   display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr) 2.5rem;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   /* Top aligned, so the checkbox and delete button stay on the first line of a wrapped name. */
   align-items: start;
-  gap: var(--space-sm);
-  min-height: 2.5rem;
-  padding: 0 var(--space-xs);
+  gap: var(--space-xs);
+  padding: 2px 0;
   border-radius: var(--radius-xs);
 }
 
 .item input[type='checkbox'] {
   width: 1.25rem;
   height: 1.25rem;
-  margin: calc((2.5rem - 1.25rem) / 2) 0;
+  margin: 0;
+  cursor: pointer;
   accent-color: var(--c-primary);
 }
 
 /* Centers the first line in the row, like a one-line input; longer names grow downward. */
 .itemName {
   /* Margin, not padding, so the focus ring hugs the text. */
-  margin-block: calc((2.5rem - 1lh) / 2);
+  margin-block: calc((44px - 1lh) / 2);
 }
 
 .item input[type='checkbox']:focus-visible {
@@ -127,47 +266,138 @@
   grid-column: 3;
 }
 
-/* Touch screens swipe items away; screen readers keep the button. */
-@media (pointer: coarse) {
-  .item {
-    grid-template-columns: 1.25rem minmax(0, 1fr);
-  }
-
-  .item .deleteItem {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
 .done {
   color: var(--c-muted-strong);
   text-decoration: line-through;
 }
 
-.emptyList {
-  margin: 0;
+.newItem {
   color: var(--c-muted-strong);
+
+  & label {
+    cursor: text;
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  & svg {
+    place-self: start center;
+    margin-top: 12px;
+    width: 20px;
+    height: 20px;
+  }
+
+  & textarea {
+    color: var(--c-text);
+    font-size: 1rem;
+    scroll-margin-bottom: calc(var(--dock-nav-clearance, 0px) + 4rem);
+
+    &::placeholder {
+      color: var(--c-muted-strong);
+      opacity: 1;
+    }
+  }
 }
 
-.addItem {
-  justify-self: start;
+.fold[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fold svg {
+    transition: transform 180ms ease-out;
+  }
 }
 
 .emptyState {
   text-align: center;
 }
 
-@media (--phone) {
-  .controls {
+.status {
+  margin-bottom: var(--space-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--c-accent-soft);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  flex: 1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--c-border);
+
+  & > div {
+    height: 100%;
+    background: var(--c-accent);
+    transform-origin: left;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 220ms var(--ease-out);
+    }
+  }
+}
+
+.item[data-match='true'] {
+  background: var(--c-primary-surface);
+}
+
+.item .deleteItem {
+  width: 44px;
+  min-height: 44px;
+  color: var(--c-muted-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .item .deleteItem:hover {
+    color: var(--c-danger-text);
+  }
+}
+
+.listCard,
+.noteCard {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.item label {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+@media (--tablet) {
+  .listCard .cardHeader,
+  .noteCard .cardHeader {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .listGrid {
-    grid-template-columns: 1fr;
+  .noteActions {
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+@media (--phone) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .library {
+    position: static;
+    max-height: none;
+  }
+
+  .page[data-open='true'] .library,
+  .page[data-open='false'] .editor {
+    display: none;
+  }
+
+  .editor .noteActions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .editor .showLibrary {
+    display: inline-flex;
+    margin-right: auto;
   }
 }

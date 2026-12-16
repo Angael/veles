@@ -1,4 +1,5 @@
-import { LockIcon, Share2Icon, Trash2Icon, UsersIcon } from 'lucide-react';
+import { useRouter } from '@tanstack/react-router';
+import { ListIcon, LockIcon, Share2Icon, Trash2Icon, UsersIcon } from 'lucide-react';
 import { Btn } from '@/components/ui/btn/Btn';
 import { MenuBtn, MenuBtnItem, MenuBtnPopup, MenuBtnRoot } from '@/components/ui/menu-btn/MenuBtn';
 import type { NoteSummary } from './notes.api';
@@ -12,9 +13,25 @@ export function NoteActions({ note }: { note: NoteSummary }) {
   const deleteNote = useDeleteNoteMutation();
   const setShared = useSetNoteSharedMutation();
 
+  const router = useRouter();
+  const library = (
+    <Btn
+      className={css.showLibrary}
+      variant='ghost'
+      icon={<ListIcon />}
+      size='sm'
+      onClick={() => {
+        if (router.state.location.state.fromNotesList) router.history.back();
+        else void router.navigate({ to: '/todos', hash: '', replace: true });
+      }}
+    >
+      {t({ en: 'Notes list', pl: 'Lista notatek' })}
+    </Btn>
+  );
   if (!note.isOwned) {
     return (
       <div className={css.noteActions}>
+        {library}
         <span className={css.sharedBy}>
           {t({ en: `Shared by ${note.ownerName}`, pl: `Udostępnia: ${note.ownerName}` })}
         </span>
@@ -25,6 +42,7 @@ export function NoteActions({ note }: { note: NoteSummary }) {
 
   return (
     <div className={css.noteActions}>
+      {library}
       <NoteTypeButton note={note} />
       <MenuBtnRoot>
         <Btn

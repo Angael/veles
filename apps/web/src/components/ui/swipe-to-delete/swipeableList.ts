@@ -8,11 +8,11 @@ const HINT_DELAY_MS = 1200;
  * Ref for a list whose rows use `SwipeToDelete`. Rows slide together when one is removed, and the
  * swipe is hinted once per device for each `hintKey`. Create it outside the component.
  */
-export function swipeableListRef(hintKey: string) {
+export function swipeableListRef(hintKey: string, motion: 'remove' | 'reorder' = 'remove') {
   return (list: HTMLElement | null) => {
     if (!list) return;
     list.dataset.swipeHint = hintKey;
-    const stopShifts = slideRowsTogether(list);
+    const stopShifts = slideRowsTogether(list, motion === 'reorder');
     const stopHint = hintOnce(list, hintKey);
     return () => {
       stopShifts();
@@ -31,36 +31,57 @@ export function markSwipeLearned(root: HTMLElement) {
  * When a row disappears, the layout changes at once and the rest slides from where it was. After a
  * swipe the rest is already in place (see `closeGap`), so this only lets go of it.
  */
-function slideRowsTogether(list: HTMLElement) {
+function slideRowsTogether(list: HTMLElement, reorder: boolean) {
+  // A row can remount between open and completed groups. Its id survives the move.
+  const key = (el: HTMLElement) => el.dataset.row ?? el;
   const read = () =>
     new Map(
-      [...list.children, ...elementsAfter(list)].filter(isHtml).map((el) => [el, el.offsetTop]),
+      [...list.children, ...elementsAfter(list)]
+        .filter(isHtml)
+        .map((el) => [key(el), { el, top: el.offsetTop }]),
     );
   let tops = read();
 
-  const removals = new MutationObserver((records) => {
+  const changes = new MutationObserver((records) => {
     const before = tops;
     tops = read();
-    // Added rows mean new content, e.g. another day, not a gap to close.
-    if (records.some(({ addedNodes }) => addedNodes.length) || prefersReducedMotion()) return;
-    const shifts = [...tops].map(([element, top]) => {
-      const { m42 } = new DOMMatrixReadOnly(getComputedStyle(element).transform);
-      return { element, shift: (before.get(element) ?? top) + m42 - top };
-    });
-    for (const { element, shift } of shifts) {
-      for (const animation of element.getAnimations()) {
-        if (!(animation instanceof CSSAnimation || animation instanceof CSSTransition)) {
-          animation.cancel();
-        }
-      }
-      if (Math.abs(shift) < 1) continue;
-      element.animate([{ transform: `translateY(${shift}px)` }, { transform: 'none' }], {
-        duration: 220,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-      });
+    if (!reorder && records.some((record) => record.addedNodes.length)) return;
+    const reduced = prefersReducedMotion();
+    // Batch all layout reads before starting animations. Include an interrupted slide or
+    // the final frame of closeGap so rapid edits don't snap back or close the gap twice.
+    const shifts = [];
+    for (const [id, { el, top }] of tops) {
+      const previous = before.get(id);
+      const animations = el
+        .getAnimations()
+        .filter(
+          (animation) => !(animation instanceof CSSAnimation || animation instanceof CSSTransition),
+        );
+      if (previous?.top === top && !animations.length) continue;
+      const offset = animations.length
+        ? new DOMMatrixReadOnly(getComputedStyle(el).transform).m42
+        : 0;
+      const shift = previous ? previous.top + offset - top : -8;
+      const { top: y, bottom } = el.getBoundingClientRect();
+      // Only allocate compositor animations for rows crossing the viewport.
+      const visible =
+        Math.min(y, y - offset + shift) < window.innerHeight &&
+        Math.max(bottom, bottom - offset + shift) > 0;
+      shifts.push({ el, animations, shift, entering: !previous, visible });
+    }
+    for (const { el, animations, shift, entering, visible } of shifts) {
+      for (const animation of animations) animation.cancel();
+      if (reduced || !visible || (!entering && Math.abs(shift) < 1)) continue;
+      el.animate(
+        [
+          { transform: `translateY(${shift}px)`, ...(entering && { opacity: 0 }) },
+          { transform: 'none', ...(entering && { opacity: 1 }) },
+        ],
+        { duration: entering ? 160 : 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      );
     }
   });
-  removals.observe(list, { childList: true });
+  changes.observe(list, { childList: true });
 
   // Rows also move without a removal, e.g. when a task wraps to a second line.
   const resizes = new ResizeObserver(() => {
@@ -68,7 +89,7 @@ function slideRowsTogether(list: HTMLElement) {
   });
   resizes.observe(list);
   return () => {
-    removals.disconnect();
+    changes.disconnect();
     resizes.disconnect();
   };
 }
