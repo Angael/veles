@@ -64,16 +64,16 @@
   --text-xl-dynamic: clamp(1.25rem, 1.05rem + 1vw, 1.5rem);
   --text-hero: clamp(2.7rem, 7vw, 4.8rem);
 
-  --c-text: #e8ecf7;
+  --c-text: #e9edf1;
   --c-text-strong: #f8fafc;
-  --c-muted: #b5c0d9;
-  --c-muted-strong: #94a3b8;
-  --c-placeholder: rgba(148, 163, 184, 0.72);
+  --c-muted: #b8c1ca;
+  --c-muted-strong: #99a5b1;
+  --c-placeholder: rgba(153, 165, 177, 0.72);
   --c-muted-soft: rgba(226, 232, 240, 0.82);
 
   --c-accent: #7dd3fc;
-  --c-accent-soft: #bfdbfe;
-  --c-accent-strong: #c7d2fe;
+  --c-accent-soft: #bce4f6;
+  --c-accent-strong: #d4edfa;
   --c-macro-protein: #7dd3fc;
   --c-macro-fat: #fbbf7a;
   --c-macro-carb: #a7e3a1;
@@ -97,27 +97,27 @@
   --c-body-calf: #2dd4bf;
   --c-body-neck: #a5b4fc;
 
-  --c-primary: #2563eb;
+  --c-primary: #2364c4;
   --c-primary-contrast: white;
-  --c-primary-border: rgba(96, 165, 250, 0.75);
-  --c-primary-border-soft: rgba(96, 165, 250, 0.55);
-  --c-primary-focus: rgba(96, 165, 250, 0.85);
-  --c-primary-surface: rgba(37, 99, 235, 0.18);
-  --c-primary-surface-strong: rgba(37, 99, 235, 0.25);
+  --c-primary-border: rgba(106, 177, 240, 0.75);
+  --c-primary-border-soft: rgba(106, 177, 240, 0.55);
+  --c-primary-focus: rgba(106, 177, 240, 0.85);
+  --c-primary-surface: rgba(48, 119, 205, 0.18);
+  --c-primary-surface-strong: rgba(48, 119, 205, 0.25);
 
-  --c-surface: rgba(15, 23, 42, 0.72);
-  --c-surface-strong: rgba(15, 23, 42, 0.85);
-  --c-surface-solid: rgba(15, 23, 42, 0.96);
-  --c-surface-raised: rgba(30, 41, 59, 0.9);
-  --c-surface-input: rgba(2, 6, 23, 0.55);
-  --c-surface-inset: rgba(2, 6, 23, 0.5);
-  --c-surface-header: #0a0f1f;
+  --c-surface: rgba(20, 24, 30, 0.72);
+  --c-surface-strong: rgba(20, 24, 30, 0.85);
+  --c-surface-solid: rgba(20, 24, 30, 0.96);
+  --c-surface-raised: rgba(34, 40, 48, 0.9);
+  --c-surface-input: rgba(4, 6, 9, 0.55);
+  --c-surface-inset: rgba(4, 6, 9, 0.5);
+  --c-surface-header: #0d1015;
 
-  --c-border: rgba(148, 163, 184, 0.2);
+  --c-border: rgba(153, 165, 177, 0.2);
   /* Reserved theme token for upcoming hover treatments. */
-  --c-border-hover: rgba(148, 163, 184, 0.22);
-  --c-border-strong: rgba(148, 163, 184, 0.24);
-  --c-border-popup: rgba(148, 163, 184, 0.28);
+  --c-border-hover: rgba(153, 165, 177, 0.22);
+  --c-border-strong: rgba(153, 165, 177, 0.24);
+  --c-border-popup: rgba(153, 165, 177, 0.28);
 
   --c-danger-text: #fecaca;
   --c-danger-surface: rgba(127, 29, 29, 0.35);
@@ -127,9 +127,8 @@
   --c-success-surface: rgba(22, 101, 52, 0.28);
   --c-success-border: rgba(74, 222, 128, 0.45);
 
-  --gradient-page:
-    radial-gradient(circle at top, rgba(96, 165, 250, 0.18), transparent 28%),
-    linear-gradient(180deg, #060816 0%, #0f172a 48%, #111827 100%);
+  --c-page: #07090c;
+  --gradient-page: radial-gradient(ellipse 75% 380px at top, #141b22, transparent), var(--c-page);
 
   /* Reserved theme token for upcoming primary gradient treatments. */
   --gradient-primary: linear-gradient(135deg, var(--c-primary) 0%, #7c3aed 100%);
@@ -160,9 +159,9 @@
   --radius-pill: 999px;
 
   --border-width: 1px;
-  --shadow-card: 0 24px 80px rgba(15, 23, 42, 0.35);
-  --shadow-card-primary: 0 24px 70px rgba(37, 99, 235, 0.2);
-  --shadow-popup: 0 24px 60px rgba(2, 6, 23, 0.4);
+  --shadow-card: 0 24px 80px rgba(0, 0, 0, 0.24);
+  --shadow-card-primary: 0 24px 70px rgba(48, 119, 205, 0.2);
+  --shadow-popup: 0 24px 60px rgba(4, 6, 9, 0.4);
   --blur-surface: blur(8px);
 
   --duration-fast: 0.2s;

@@ -28,6 +28,16 @@ type Story = StoryObj<typeof meta>;
 /** Page without route chrome data: logo and primary navigation. */
 export const Home: Story = {};
 
+export const Scrollable: Story = {
+  args: {
+    children: (
+      <div style={{ minHeight: '180vh' }}>
+        <Card>Scroll to move the rays out of view</Card>
+      </div>
+    ),
+  },
+};
+
 /** Section page: title, back button, and primary navigation. */
 export const Section: Story = { parameters: { tanstack: { router: { route: sectionRoute } } } };
 
