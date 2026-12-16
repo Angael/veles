@@ -9,10 +9,40 @@ void main() {
   gl_Position = vec4(corners[gl_VertexID], 0.0, 1.0);
 }`;
 
+// Angular positions and half-widths keep the composition balanced as each beam wanders.
+const beams = [
+  [0.34, 0.06],
+  [0.405, 0.04],
+  [0.48, 0.067],
+  [0.555, 0.042],
+  [0.605, 0.056],
+  [0.676, 0.036],
+  [0.724, 0.062],
+  [0.79, 0.046],
+  [0.835, 0.032],
+  [0.883, 0.055],
+  [0.94, 0.05],
+] as const;
+
+function randomValue(seed: number) {
+  const value = Math.sin(seed * 127.1) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+// Interpolate independent, staggered targets without changing direction abruptly.
+function wander(seed: number, time: number) {
+  const position = time + randomValue(seed);
+  const step = Math.floor(position);
+  const fraction = position - step;
+  const start = randomValue(seed + step);
+  const end = randomValue(seed + step + 1);
+  return start + (end - start) * fraction * fraction * (3 - 2 * fraction);
+}
+
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uResolution;
-uniform float uTime;
+uniform vec3 uBeams[${beams.length}];
 out vec4 fragColor;
 void main() {
   vec2 coord = gl_FragCoord.xy / uResolution;
@@ -21,13 +51,15 @@ void main() {
   vec2 delta = vec2(coord.x + 0.48, depth + 0.68);
   float angle = normalize(delta).x;
   float envelope = (1.0 - smoothstep(0.0, 1.0, depth)) * (1.0 - smoothstep(0.48, 1.32, coord.x));
-  // A slow swell changes the spacing slightly so the shafts don't move in lockstep.
-  float swell = sin(angle * 21.11349 - uTime * 0.63);
-  float rays = sin(angle * 82.0 + uTime + 0.65 * swell);
-  float haze = cos(angle * 36.2214 - uTime * 0.47);
-  // Scatter the light into a soft fill as it travels down the page.
+  float light = 0.0;
+  for (int i = 0; i < ${beams.length}; i++) {
+    vec3 beam = uBeams[i];
+    float distanceFromCenter = abs(angle - beam.x);
+    light += beam.z * (1.0 - smoothstep(0.0, beam.y, distanceFromCenter));
+  }
+  // Soften overlapping highlights and scatter the shafts into the ambient fill.
   float contrast = 1.0 - smoothstep(0.08, 0.85, depth);
-  float alpha = envelope * (0.062 + contrast * (0.029 * rays + 0.011 * haze));
+  float alpha = envelope * (0.036 + contrast * 0.071 * (1.0 - exp(-light)));
   vec3 tint = mix(vec3(0.36, 0.78, 0.98), vec3(0.51, 0.54, 1.0), coord.x);
   fragColor = vec4(tint * alpha, alpha);
 }`;
@@ -80,7 +112,8 @@ export function LightRays() {
     if (!program) return;
     gl.useProgram(program);
     gl.uniform2f(gl.getUniformLocation(program, 'uResolution'), canvas.width, canvas.height);
-    const time = gl.getUniformLocation(program, 'uTime');
+    const beamLocation = gl.getUniformLocation(program, 'uBeams[0]');
+    const values = new Float32Array(beams.length * 3);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false;
     let timer: number | undefined;
@@ -88,9 +121,17 @@ export function LightRays() {
     let lastFrame = 0;
     const draw = () => {
       const t = reduced.matches ? 0 : elapsed;
-      // Ease from a quick sweep into a continuous drift without a loop boundary.
-      const phase = 0.65 * t + 1.45 * (1 - Math.exp(-2 * t));
-      gl.uniform1f(time, phase);
+      const phase = t + 0.95 * (1 - Math.exp(-2 * t));
+      // Calculate motion once per beam per frame, outside the fragment shader.
+      beams.forEach(([center, width], i) => {
+        const seed = i * 19.37 + 3;
+        const drift = wander(seed, phase * (0.32 + 0.28 * randomValue(seed + 2)));
+        const intensity = wander(seed + 7.53, phase * (0.4 + 0.36 * randomValue(seed + 5)));
+        values[i * 3] = center + (drift - 0.5) * 0.052;
+        values[i * 3 + 1] = width;
+        values[i * 3 + 2] = 0.14 + 1.45 * intensity;
+      });
+      gl.uniform3fv(beamLocation, values);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     function update() {

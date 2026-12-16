@@ -15,7 +15,7 @@
   z-index: 1;
   inset: 0;
   /* Limit the blend layer to the tallest canvas plus its scroll offset. */
-  max-height: 940px;
+  max-height: 870px;
   overflow: clip;
   pointer-events: none;
   mix-blend-mode: screen;
@@ -48,7 +48,7 @@
 
 @keyframes parallax {
   to {
-    transform: translateY(120px);
+    transform: translateY(50px);
   }
 }
 
