@@ -24,6 +24,7 @@
 - Static branch `pr-assets` hosts images for PRs and issues. Clean it periodically (ensure assets are unused).
 
 ## Pull Requests
+- Include screenshots in PRs for visual changes and animated WebP files for motion.
 - Start each PR description with a `# TL;DR` section.
 - When writing PRs, follow ASD-STE100 (Simplified Technical English) and keep it short.
 
