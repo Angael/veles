@@ -11,14 +11,13 @@
 
 .rays {
   position: absolute;
-  /* Let light fall across cards without dimming text or blocking controls. */
+  /* Let light fall across cards without blocking controls. */
   z-index: 1;
   inset: 0;
   /* Limit the blend layer to the tallest canvas plus its scroll offset. */
-  max-height: 870px;
+  max-height: calc(820px + 84px);
   overflow: clip;
   pointer-events: none;
-  mix-blend-mode: screen;
 
   & canvas {
     display: block;
@@ -48,7 +47,7 @@
 
 @keyframes parallax {
   to {
-    transform: translateY(50px);
+    transform: translateY(84px);
   }
 }
 

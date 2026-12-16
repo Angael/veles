@@ -69,10 +69,6 @@ const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
   if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    gl.deleteShader(shader);
-    return null;
-  }
   return shader;
 };
 
@@ -97,7 +93,7 @@ const link = (gl: WebGL2RenderingContext) => {
   return program;
 };
 
-/** Render a low-resolution beam only while the top of the page is visible. */
+/** Animate the rays only while visible. Draw once for reduced motion. */
 export function LightRays() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -147,8 +143,8 @@ export function LightRays() {
         draw();
       }, 1000 / 24);
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? false;
+    const observer = new IntersectionObserver((entries) => {
+      visible = entries.at(-1)?.isIntersecting ?? false;
       update();
     });
     observer.observe(canvas);
@@ -164,7 +160,7 @@ export function LightRays() {
   }, []);
   return (
     <div aria-hidden='true' className={css.rays}>
-      <canvas ref={ref} width={800} height={400} />
+      <canvas ref={ref} width={400} height={200} />
     </div>
   );
 }
