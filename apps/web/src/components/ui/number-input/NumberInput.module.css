@@ -64,6 +64,14 @@ label:has(.root[data-required]) > span:first-child::after {
     color: var(--c-placeholder);
   }
 
+  /* A search input only to hide the autofill bar; see the `type` comment in NumberInput. */
+  appearance: none;
+
+  &::-webkit-search-cancel-button,
+  &::-webkit-search-decoration {
+    appearance: none;
+  }
+
   &:focus-visible {
     outline: none;
   }

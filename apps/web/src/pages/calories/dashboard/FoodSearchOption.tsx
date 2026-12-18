@@ -1,6 +1,6 @@
 import { Combobox } from '@base-ui/react/combobox';
 import clsx from 'clsx';
-import { ChefHatIcon, PlusIcon } from 'lucide-react';
+import { ChefHatIcon, ChevronDownIcon, PlusIcon } from 'lucide-react';
 import { foodProductNames } from '../calorieHelpers';
 import { FoodSummary } from '../FoodSummary';
 import type { FoodSearchResult } from './foodSearchResults';
@@ -26,6 +26,24 @@ export function FoodSearchOption({ result }: { result: FoodSearchResult }) {
       >
         <PlusIcon aria-hidden='true' />
         <span>{t({ en: `Create “${result.name}”`, pl: `Utwórz produkt „${result.name}”` })}</span>
+      </Combobox.Item>
+    );
+  }
+
+  if (result.kind === 'more') {
+    return (
+      <Combobox.Item
+        className={clsx(css.option, css.moreOption)}
+        render={<ListItem interactive />}
+        value={result}
+      >
+        <ChevronDownIcon aria-hidden='true' />
+        <span>
+          {t({
+            en: `Show more results (${formatWhole(result.remaining)} left)`,
+            pl: `Pokaż więcej wyników (pozostało: ${formatWhole(result.remaining)})`,
+          })}
+        </span>
       </Combobox.Item>
     );
   }

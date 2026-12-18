@@ -74,7 +74,9 @@ export function FoodSearchCombobox({
       itemToStringLabel={(result) => foodSearchResultLabel(result, locale)}
       items={results}
       onInputValueChange={onQueryChange}
-      onValueChange={(result) => {
+      onValueChange={(result, details) => {
+        // "Show more" grows the list in place: no input fill, no closing.
+        if (result?.kind === 'more') details.cancel();
         if (result) onPick(result);
       }}
       open={inline ? true : undefined}
@@ -90,7 +92,9 @@ export function FoodSearchCombobox({
             pl: 'Dodaj jedzenie: banan, chleb, jogurt…',
           })}
           ref={inputRef}
-          render={<TextInput trailing={<ScanButton date={date} disabled={disabled} />} />}
+          render={
+            <TextInput hideAutofillBar trailing={<ScanButton date={date} disabled={disabled} />} />
+          }
         />
       </div>
 

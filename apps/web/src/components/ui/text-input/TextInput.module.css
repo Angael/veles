@@ -29,6 +29,16 @@
   }
 }
 
+/* Search inputs used for `hideAutofillBar` look and behave like the text inputs around them. */
+.hideAutofillBar {
+  appearance: none;
+
+  &::-webkit-search-cancel-button,
+  &::-webkit-search-decoration {
+    appearance: none;
+  }
+}
+
 /* Heights mirror Btn sizes so inputs and buttons line up in the same row. */
 .sm {
   --input-height: 2.35rem;

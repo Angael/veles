@@ -83,6 +83,7 @@ function ExercisePicker({ onPick }: { onPick: (pick: ExercisePick) => void }) {
           pl: 'Szukaj lub nazwij nowe ćwiczenie',
         })}
         autoFocus
+        hideAutofillBar
         onChange={(event) => {
           setQuery(event.target.value);
           setMeasureOverride(null);

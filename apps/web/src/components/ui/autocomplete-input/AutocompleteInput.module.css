@@ -51,6 +51,12 @@
   }
 }
 
+.showMore {
+  color: var(--c-accent);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
 .empty:not(:empty) {
   padding: 0.7rem 0.85rem;
   color: var(--c-muted);
