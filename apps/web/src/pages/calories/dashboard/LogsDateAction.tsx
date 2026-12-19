@@ -1,8 +1,10 @@
+import { useNavigate } from '@tanstack/react-router';
 import { CalendarArrowUpIcon, CopyIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { CalorieLog } from '../calories.api';
 import { useCopyFoodLogsMutation, useMoveFoodLogsMutation } from '../calories.query';
 import { dateOnlyType, todayLocalDate } from '@/lib/dateOnly';
+import { formatDaysAgo } from '@/lib/relativeDay';
 import { Btn } from '@/components/ui/btn/Btn';
 import { DateInput } from '@/components/ui/date-input/DateInput';
 import {
@@ -109,15 +111,25 @@ export function LogsDateDialog({ date, logs, mode, onDone, onOpenChange, open }:
 /** Mounts with the popup, so the target resets to today every time the dialog opens. */
 function LogsDateForm({ date, logs, mode, onDone }: ActionProps) {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const [target, setTarget] = useState(todayLocalDate);
   const moveMutation = useMoveFoodLogsMutation();
   const copyMutation = useCopyFoodLogsMutation();
   const mutation = mode === 'move' ? moveMutation : copyMutation;
-  const valid = dateOnlyType.allows(target) && (mode === 'copy' || target !== date);
+  const hasDate = dateOnlyType.allows(target);
+  const valid = hasDate && (mode === 'copy' || target !== date);
 
-  function confirm() {
+  async function confirm() {
     if (!valid || mutation.isPending) return;
-    mutation.mutate({ date: target, ids: logs.map((entry) => entry.id) }, { onSuccess: onDone });
+    // Refetching after a move can unmount the source row before a per-call callback runs.
+    try {
+      await mutation.mutateAsync({ date: target, ids: logs.map((entry) => entry.id) });
+    } catch {
+      // The mutation reports the error in a toast.
+      return;
+    }
+    onDone();
+    await navigate({ replace: true, search: { date: target }, to: '/calories' });
   }
 
   return (
@@ -125,10 +137,17 @@ function LogsDateForm({ date, logs, mode, onDone }: ActionProps) {
       className={css.form}
       onSubmit={(event) => {
         event.preventDefault();
-        confirm();
+        void confirm();
       }}
     >
-      <Label text={t({ en: 'Date', pl: 'Data' })}>
+      <Label
+        text={
+          <>
+            {t({ en: 'Date', pl: 'Data' })}
+            <span aria-live='polite'>{hasDate && ` · ${formatDaysAgo(target, { t })}`}</span>
+          </>
+        }
+      >
         <DateInput enterKeyHint='done' onValueChange={setTarget} required value={target} />
       </Label>
       <DialogActions>
