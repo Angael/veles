@@ -2,3 +2,16 @@
   display: grid;
   gap: var(--space-lg);
 }
+
+.destination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--c-muted-soft);
+  font-size: var(--text-sm);
+
+  & > input {
+    flex: 1 1 11rem;
+  }
+}

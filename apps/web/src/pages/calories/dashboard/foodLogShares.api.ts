@@ -16,6 +16,7 @@ import { getFoodImageAssets } from '../foodImages.server';
 import { translate } from '@/lib/i18n/getLocale';
 
 export type FoodShareRecipient = {
+  shareCalories: boolean;
   id: string;
   image: string | null;
   name: string;
@@ -46,7 +47,12 @@ export const getFoodShareRecipients = createServerFn({ method: 'GET' })
   .handler(async (): Promise<FoodShareRecipient[]> => {
     const session = await requireSession();
     const connectedUsers = await getConnectedUsers(session.user.id);
-    return connectedUsers.map(({ id, image, name }) => ({ id, image, name }));
+    return connectedUsers.map(({ id, image, name, shareCalories }) => ({
+      id,
+      image,
+      name,
+      shareCalories: !!shareCalories,
+    }));
   });
 
 type SharedFoodLogValues = Pick<

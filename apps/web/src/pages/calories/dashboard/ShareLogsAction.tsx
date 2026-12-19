@@ -1,3 +1,4 @@
+import { SharedDay } from './SharedDiary';
 import { Avatar } from '@base-ui/react/avatar';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -58,6 +59,13 @@ export function ShareLogsAction({ date, logs, onShared }: Props) {
   const recipientIds = recipients.map((friend) => friend.id);
   const products = t(productCountText(logs.length));
   const gramsValid = logs.every((entry) => entry.grams === null || (gramsById[entry.id] ?? 0) > 0);
+
+  // Match the per-item rounding used when the server saves each portion.
+  const addedKcal =
+    logs.reduce((sum, entry) => {
+      const factor = entry.grams ? (gramsById[entry.id] ?? 0) / entry.grams : 1;
+      return sum + Math.round(entry.kcal * 100 * factor);
+    }, 0) / 100;
 
   function share() {
     const names = recipients.map((friend) => friend.name);
@@ -174,6 +182,22 @@ export function ShareLogsAction({ date, logs, onShared }: Props) {
               </li>
             ))}
           </ul>
+        )}
+        {open &&
+          shareDate &&
+          gramsValid &&
+          recipients
+            .filter((friend) => friend.shareCalories)
+            .map((friend) => (
+              <SharedDay key={friend.id} friend={friend} date={shareDate} addedKcal={addedKcal} />
+            ))}
+        {shareDate && gramsValid && recipients.some((friend) => friend.shareCalories) && (
+          <small>
+            {t({
+              en: 'The preview excludes earlier shares still waiting for acceptance.',
+              pl: 'Podgląd nie uwzględnia wcześniej wysłanych produktów czekających na akceptację.',
+            })}
+          </small>
         )}
         <DialogActions>
           <DialogClose render={<Btn variant='ghost' />}>
