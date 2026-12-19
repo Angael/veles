@@ -31,7 +31,9 @@ export function ShareLogsItems({ gramsById, logs, onGramsChange }: Props) {
               <div className={css.gramsField}>
                 <NumberInput
                   aria-label={t({ en: `Grams of ${entry.name}`, pl: `Gramy: ${entry.name}` })}
-                  min={0.01}
+                  min={1}
+                  stepperStep={1}
+                  max={100000}
                   onValueChange={(value) => onGramsChange(entry.id, value)}
                   size='sm'
                   value={grams}

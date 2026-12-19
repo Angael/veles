@@ -1,3 +1,4 @@
+import { SharedDiaries } from './SharedDiary';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useState } from 'react';
@@ -88,7 +89,9 @@ export function CalorieOverview({ day, linkedFoodId, searchOpen }: Props) {
                 ? t({ en: 'Deselect all', pl: 'Odznacz wszystko' })
                 : t({ en: 'Select all', pl: 'Zaznacz wszystko' })}
             </Btn>
-          ) : null}
+          ) : (
+            <SharedDiaries date={date} />
+          )}
         </div>
         <FoodSearch
           date={date}

@@ -118,3 +118,20 @@
     transition: none;
   }
 }
+
+.diary {
+  display: grid;
+  gap: var(--space-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.macros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  color: var(--c-accent);
+  font-size: var(--text-sm);
+  padding-block-end: var(--space-md);
+  border-block-end: var(--border-width) solid var(--c-border);
+}

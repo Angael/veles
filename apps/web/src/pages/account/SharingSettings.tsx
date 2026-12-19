@@ -8,12 +8,12 @@ import type { Localized } from '@/lib/i18n/locale';
 const sharingOptions = [
   {
     description: {
-      en: 'Calorie diary and nutrition totals',
-      pl: 'Dziennik kalorii i podsumowania wartości odżywczych',
+      en: 'All friends can see your logged products, portions, daily macros and calorie goal for any date.',
+      pl: 'Wszyscy znajomi zobaczą zapisane produkty, porcje, dzienne makroskładniki i cel kaloryczny z dowolnego dnia.',
     },
     key: 'calories',
     label: { en: 'Share calories', pl: 'Udostępniaj kalorie' },
-    soon: true,
+    soon: false,
     valueKey: 'shareCalories',
   },
   {

@@ -1,3 +1,4 @@
+import { getConnectedUsers } from '@/server/getConnectedUsers.server';
 import { type } from 'arktype';
 import { arkTypeValidator } from '@tanstack/arktype-adapter';
 import { createMiddleware, createServerFn } from '@tanstack/react-start';
@@ -458,4 +459,37 @@ export const multiplyFoodLogs = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const session = await requireSession();
     await multiplyFoodLogsRecord(session.user.id, data);
+  });
+
+/** Recheck friendship and the owner's opt-in on each read. Keep notes and uploads private. */
+export const getSharedCalorieDay = createServerFn({ method: 'GET' })
+  .middleware([logMiddleware('getSharedCalorieDay')])
+  .validator(arkTypeValidator(type({ date: dateOnlyType, userId: 'string' })))
+  .handler(async ({ data: { date, userId } }) => {
+    const session = await requireSession();
+    const friends = await getConnectedUsers(session.user.id);
+    if (!friends.some((friend) => friend.id === userId && friend.shareCalories)) return null;
+    const [logs, [goal]] = await Promise.all([
+      db
+        .select()
+        .from(foodLogs)
+        .where(and(eq(foodLogs.userId, userId), eq(foodLogs.logDate, date)))
+        .orderBy(desc(foodLogs.consumedAt)),
+      db
+        .select()
+        .from(calorieGoals)
+        .where(and(eq(calorieGoals.userId, userId), lte(calorieGoals.effectiveDate, date)))
+        .orderBy(desc(calorieGoals.effectiveDate))
+        .limit(1),
+    ]);
+    return {
+      goalKcal: goal ? goal.kcalLimitHundredths / HUNDREDTHS : null,
+      totals: calorieTotalsForLogs(logs),
+      logs: logs.map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        grams: fromHundredths(entry.gramsHundredths),
+        kcal: entry.kcalHundredths / HUNDREDTHS,
+      })),
+    };
   });

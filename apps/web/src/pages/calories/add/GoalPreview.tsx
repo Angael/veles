@@ -35,8 +35,8 @@ export function GoalPreview({ consumedKcal, foodKcal, goalKcal, pending }: GoalP
     <div aria-live='polite' className={css.goalPreview}>
       <div
         aria-label={t({
-          en: `${formatWhole(projectedKcal)} of ${formatWhole(goalKcal)} kcal after adding this food`,
-          pl: `${formatWhole(projectedKcal)} z ${formatWhole(goalKcal)} kcal po dodaniu tego produktu`,
+          en: `${formatWhole(projectedKcal)} of ${formatWhole(goalKcal)} kcal after adding ${formatWhole(addedKcal)} kcal to ${formatWhole(consumedKcal)} kcal`,
+          pl: `${formatWhole(projectedKcal)} z ${formatWhole(goalKcal)} kcal po dodaniu ${formatWhole(addedKcal)} kcal do ${formatWhole(consumedKcal)} kcal`,
         })}
         aria-valuemax={goalKcal}
         aria-valuemin={0}
