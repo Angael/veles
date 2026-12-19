@@ -93,7 +93,68 @@ const link = (gl: WebGL2RenderingContext) => {
   return program;
 };
 
-/** Animate the rays only while visible. Draw once for reduced motion. */
+/** Animate the rays only while visible. Draw once for reduced motion. Returns cleanup, or null if setup fails. */
+function startRays(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
+  const program = link(gl);
+  if (!program) return null;
+  gl.useProgram(program);
+  gl.uniform2f(gl.getUniformLocation(program, 'uResolution'), canvas.width, canvas.height);
+  const beamLocation = gl.getUniformLocation(program, 'uBeams[0]');
+  const values = new Float32Array(beams.length * 3);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let visible = false;
+  let timer: number | undefined;
+  let elapsed = 0;
+  let lastFrame = 0;
+  const draw = () => {
+    const t = reduced.matches ? 0 : elapsed;
+    const phase = t + 0.95 * (1 - Math.exp(-2 * t));
+    // Calculate motion once per beam per frame, outside the fragment shader.
+    beams.forEach(([center, width], i) => {
+      const seed = i * 19.37 + 3;
+      const drift = wander(seed, phase * (0.32 + 0.28 * randomValue(seed + 2)));
+      const intensity = wander(seed + 7.53, phase * (0.4 + 0.36 * randomValue(seed + 5)));
+      values[i * 3] = center + (drift - 0.5) * 0.052;
+      values[i * 3 + 1] = width;
+      values[i * 3 + 2] = 0.14 + 1.45 * intensity;
+    });
+    gl.uniform3fv(beamLocation, values);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  function update() {
+    window.clearInterval(timer);
+    if (!visible || document.hidden) return;
+    draw();
+    if (reduced.matches) return;
+    lastFrame = performance.now();
+    timer = window.setInterval(() => {
+      const now = performance.now();
+      elapsed += (now - lastFrame) / 1000;
+      lastFrame = now;
+      draw();
+    }, 1000 / 24);
+  }
+  const observer = new IntersectionObserver((entries) => {
+    visible = entries.at(-1)?.isIntersecting ?? false;
+    update();
+  });
+  observer.observe(canvas);
+  reduced.addEventListener('change', update);
+  document.addEventListener('visibilitychange', update);
+  return () => {
+    observer.disconnect();
+    window.clearInterval(timer);
+    reduced.removeEventListener('change', update);
+    document.removeEventListener('visibilitychange', update);
+    gl.deleteProgram(program);
+  };
+}
+
+/**
+ * Render the rays, and hide the canvas while its WebGL context is lost.
+ * Mobile browsers drop GPU contexts (e.g. after backgrounding); Chrome then paints the lost
+ * canvas as an opaque white box with a sad-face icon over the page.
+ */
 export function LightRays() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -104,58 +165,25 @@ export function LightRays() {
       powerPreference: 'low-power',
     });
     if (!canvas || !gl) return;
-    const program = link(gl);
-    if (!program) return;
-    gl.useProgram(program);
-    gl.uniform2f(gl.getUniformLocation(program, 'uResolution'), canvas.width, canvas.height);
-    const beamLocation = gl.getUniformLocation(program, 'uBeams[0]');
-    const values = new Float32Array(beams.length * 3);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let visible = false;
-    let timer: number | undefined;
-    let elapsed = 0;
-    let lastFrame = 0;
-    const draw = () => {
-      const t = reduced.matches ? 0 : elapsed;
-      const phase = t + 0.95 * (1 - Math.exp(-2 * t));
-      // Calculate motion once per beam per frame, outside the fragment shader.
-      beams.forEach(([center, width], i) => {
-        const seed = i * 19.37 + 3;
-        const drift = wander(seed, phase * (0.32 + 0.28 * randomValue(seed + 2)));
-        const intensity = wander(seed + 7.53, phase * (0.4 + 0.36 * randomValue(seed + 5)));
-        values[i * 3] = center + (drift - 0.5) * 0.052;
-        values[i * 3 + 1] = width;
-        values[i * 3 + 2] = 0.14 + 1.45 * intensity;
-      });
-      gl.uniform3fv(beamLocation, values);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    let stop: (() => void) | null = null;
+    const start = () => {
+      stop = startRays(canvas, gl);
+      canvas.style.visibility = stop ? '' : 'hidden';
     };
-    function update() {
-      window.clearInterval(timer);
-      if (!visible || document.hidden) return;
-      draw();
-      if (reduced.matches) return;
-      lastFrame = performance.now();
-      timer = window.setInterval(() => {
-        const now = performance.now();
-        elapsed += (now - lastFrame) / 1000;
-        lastFrame = now;
-        draw();
-      }, 1000 / 24);
-    }
-    const observer = new IntersectionObserver((entries) => {
-      visible = entries.at(-1)?.isIntersecting ?? false;
-      update();
-    });
-    observer.observe(canvas);
-    reduced.addEventListener('change', update);
-    document.addEventListener('visibilitychange', update);
+    const onLost = (event: Event) => {
+      // Ask the browser to restore the context instead of keeping the lost placeholder.
+      event.preventDefault();
+      stop?.();
+      stop = null;
+      canvas.style.visibility = 'hidden';
+    };
+    start();
+    canvas.addEventListener('webglcontextlost', onLost);
+    canvas.addEventListener('webglcontextrestored', start);
     return () => {
-      observer.disconnect();
-      window.clearInterval(timer);
-      reduced.removeEventListener('change', update);
-      document.removeEventListener('visibilitychange', update);
-      gl.deleteProgram(program);
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', start);
+      stop?.();
     };
   }, []);
   return (
