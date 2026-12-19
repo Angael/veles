@@ -106,12 +106,15 @@ function LogsDateForm({ date, logs, mode, onDone }: ActionProps) {
   const copyMutation = useCopyFoodLogsMutation();
   const mutation = mode === 'move' ? moveMutation : copyMutation;
   const hasDate = dateOnlyType.allows(target);
-  const valid = hasDate && (mode === 'copy' || target !== date);
+  const sameDay = mode === 'move' && target === date;
+  const valid = hasDate && !sameDay;
 
   const action = t(modes[mode].title);
   let submitLabel = action;
   let dateHint = '';
-  if (hasDate) {
+  if (sameDay) {
+    dateHint = t({ en: 'Pick another day', pl: 'Wybierz inny dzień' });
+  } else if (hasDate) {
     const relative = formatDaysAgo(target, { t });
     const nearby = Math.abs(daysAgo(target)) <= 1;
     const destination = nearby
