@@ -4,18 +4,16 @@ import { useState } from 'react';
 import type { CalorieLog } from '../calories.api';
 import { useCopyFoodLogsMutation, useMoveFoodLogsMutation } from '../calories.query';
 import { dateOnlyType, todayLocalDate } from '@/lib/dateOnly';
-import { formatDaysAgo } from '@/lib/relativeDay';
+import { daysAgo, formatDaysAgo } from '@/lib/relativeDay';
 import { Btn } from '@/components/ui/btn/Btn';
 import { DateInput } from '@/components/ui/date-input/DateInput';
 import {
   DialogActions,
   DialogClose,
-  DialogDescription,
   DialogPopup,
   DialogRoot,
   DialogTitle,
 } from '@/components/ui/dialog/Dialog';
-import { Label } from '@/components/ui/label/Label';
 import { SelectionBarAction } from '@/components/ui/selection-bar/SelectionBar';
 import css from './LogsDateAction.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
@@ -25,19 +23,11 @@ export type LogsDateMode = 'copy' | 'move';
 
 const modes = {
   copy: {
-    description: {
-      en: 'Copies keep the same amounts, kcal, and macros.',
-      pl: 'Kopie zachowują te same ilości, kcal i makroskładniki.',
-    },
     icon: <CopyIcon aria-hidden='true' />,
     label: { en: 'Copy', pl: 'Kopiuj' },
     title: { en: 'Copy', pl: 'Skopiuj' },
   },
   move: {
-    description: {
-      en: 'Products leave this day and are added to the chosen one.',
-      pl: 'Produkty znikną z tego dnia i zostaną dodane do wybranego.',
-    },
     icon: <CalendarArrowUpIcon aria-hidden='true' />,
     label: { en: 'Move', pl: 'Przenieś' },
     title: { en: 'Move', pl: 'Przenieś' },
@@ -93,7 +83,6 @@ export function LogsDateDialog({ date, logs, mode, onDone, onOpenChange, open }:
         <DialogTitle>
           {t(modes[mode].title)} {t(productCountText(logs.length))}
         </DialogTitle>
-        <DialogDescription>{t(modes[mode].description)}</DialogDescription>
         <LogsDateForm
           date={date}
           logs={logs}
@@ -110,7 +99,7 @@ export function LogsDateDialog({ date, logs, mode, onDone, onOpenChange, open }:
 
 /** Mounts with the popup, so the target resets to today every time the dialog opens. */
 function LogsDateForm({ date, logs, mode, onDone }: ActionProps) {
-  const { t } = useI18n();
+  const { t, formatDate } = useI18n();
   const navigate = useNavigate();
   const [target, setTarget] = useState(todayLocalDate);
   const moveMutation = useMoveFoodLogsMutation();
@@ -118,6 +107,19 @@ function LogsDateForm({ date, logs, mode, onDone }: ActionProps) {
   const mutation = mode === 'move' ? moveMutation : copyMutation;
   const hasDate = dateOnlyType.allows(target);
   const valid = hasDate && (mode === 'copy' || target !== date);
+
+  const action = t(modes[mode].title);
+  let submitLabel = action;
+  let dateHint = '';
+  if (hasDate) {
+    const relative = formatDaysAgo(target, { t });
+    const nearby = Math.abs(daysAgo(target)) <= 1;
+    const destination = nearby
+      ? relative.toLowerCase()
+      : formatDate(target, { day: 'numeric', month: 'short' });
+    submitLabel = t({ en: `${action} to ${destination}`, pl: `${action} na ${destination}` });
+    if (!nearby) dateHint = relative;
+  }
 
   async function confirm() {
     if (!valid || mutation.isPending) return;
@@ -140,22 +142,22 @@ function LogsDateForm({ date, logs, mode, onDone }: ActionProps) {
         void confirm();
       }}
     >
-      <Label
-        text={
-          <>
-            {t({ en: 'Date', pl: 'Data' })}
-            <span aria-live='polite'>{hasDate && ` · ${formatDaysAgo(target, { t })}`}</span>
-          </>
-        }
-      >
-        <DateInput enterKeyHint='done' onValueChange={setTarget} required value={target} />
-      </Label>
+      <div className={css.destination}>
+        <DateInput
+          aria-label={t({ en: 'Destination date', pl: 'Data docelowa' })}
+          enterKeyHint='done'
+          onValueChange={setTarget}
+          required
+          value={target}
+        />
+        {dateHint && <span>{dateHint}</span>}
+      </div>
       <DialogActions>
         <DialogClose render={<Btn type='button' variant='ghost' />}>
           {t({ en: 'Cancel', pl: 'Anuluj' })}
         </DialogClose>
-        <Btn disabled={!valid} icon={modes[mode].icon} loading={mutation.isPending} type='submit'>
-          {t(modes[mode].label)}
+        <Btn disabled={!valid} loading={mutation.isPending} type='submit'>
+          <span aria-live='polite'>{submitLabel}</span>
         </Btn>
       </DialogActions>
     </form>
