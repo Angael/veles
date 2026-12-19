@@ -1,3 +1,4 @@
+import { getSharedCalorieDay } from '../calories.api';
 import { queryOptions, useMutation } from '@tanstack/react-query';
 import { calorieDashboardKey } from '../calories.query';
 import {
@@ -81,5 +82,13 @@ export function useDeclineFoodLogShareMutation() {
       invalidateQueryKey: receivedFoodLogSharesKey,
     },
     mutationFn: (id: string) => declineFoodLogShare({ data: { id } }),
+  });
+}
+
+export function sharedCalorieDayOptions(userId: string, date: string) {
+  return queryOptions({
+    queryKey: ['shared-calorie-day', userId, date],
+    queryFn: () => getSharedCalorieDay({ data: { date, userId } }),
+    gcTime: 0,
   });
 }
