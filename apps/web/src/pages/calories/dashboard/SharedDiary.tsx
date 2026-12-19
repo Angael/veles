@@ -66,9 +66,17 @@ export function SharedDay({
   const { t, formatWhole } = useI18n();
   const { data, isPending, isError } = useQuery(sharedCalorieDayOptions(friend.id, date));
   if (isPending)
-    return <p role='status'>{t({ en: 'Loading diary…', pl: 'Wczytywanie dziennika…' })}</p>;
+    return (
+      <p role='status'>
+        {friend.name} — {t({ en: 'Loading diary…', pl: 'Wczytywanie dziennika…' })}
+      </p>
+    );
   if (isError || !data)
-    return <p role='status'>{t({ en: 'Diary unavailable', pl: 'Dziennik niedostępny' })}</p>;
+    return (
+      <p role='status'>
+        {friend.name} — {t({ en: 'Diary unavailable', pl: 'Dziennik niedostępny' })}
+      </p>
+    );
   const { goalKcal, totals, logs } = data;
   return (
     <section className={css.diary}>

@@ -48,7 +48,11 @@ export const getConnections = createServerFn({ method: 'GET' })
         .where(eq(connectionInvitations.inviterUserId, session.user.id)),
     ]);
 
-    return { connections: connectedUsers, incoming: incomingRows, outgoing: outgoingRows };
+    return {
+      connections: connectedUsers.map(({ id, name, email, image }) => ({ id, name, email, image })),
+      incoming: incomingRows,
+      outgoing: outgoingRows,
+    };
   });
 
 const emailType = type('string.email').pipe((email) => email.trim().toLowerCase());

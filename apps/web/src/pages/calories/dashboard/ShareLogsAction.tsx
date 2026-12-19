@@ -191,6 +191,14 @@ export function ShareLogsAction({ date, logs, onShared }: Props) {
             .map((friend) => (
               <SharedDay key={friend.id} friend={friend} date={shareDate} addedKcal={addedKcal} />
             ))}
+        {shareDate && gramsValid && recipients.some((friend) => friend.shareCalories) && (
+          <small>
+            {t({
+              en: 'The preview excludes earlier shares still waiting for acceptance.',
+              pl: 'Podgląd nie uwzględnia wcześniej wysłanych produktów czekających na akceptację.',
+            })}
+          </small>
+        )}
         <DialogActions>
           <DialogClose render={<Btn variant='ghost' />}>
             {t({ en: 'Cancel', pl: 'Anuluj' })}
