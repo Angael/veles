@@ -188,6 +188,21 @@
       overflow-wrap: anywhere;
     }
   }
+
+  & > .moreOption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    color: var(--c-accent);
+    font-weight: var(--font-weight-semibold);
+
+    & svg {
+      flex: none;
+      width: 1.1rem;
+    }
+  }
 }
 
 .option {

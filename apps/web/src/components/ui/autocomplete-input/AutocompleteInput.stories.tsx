@@ -41,3 +41,31 @@ export const Default: StoryObj<typeof meta> = {
     );
   },
 };
+
+/** A long list cut by the caller; the last option shows the next page without picking. */
+export const WithShowMore: StoryObj<typeof meta> = {
+  render: function Render(args) {
+    const [value, setValue] = useState('');
+    const [limit, setLimit] = useState(3);
+    const query = value.trim().toLowerCase();
+    const matches = FRUITS.filter((fruit) => fruit.toLowerCase().includes(query));
+    const remaining = matches.length - limit;
+    return (
+      <AutocompleteInput
+        {...args}
+        items={matches.slice(0, limit)}
+        onSelect={setValue}
+        onValueChange={(next) => {
+          setLimit(3);
+          setValue(next);
+        }}
+        showMore={
+          remaining > 0
+            ? { label: `Show more (${remaining} left)`, onShowMore: () => setLimit(limit + 3) }
+            : undefined
+        }
+        value={value}
+      />
+    );
+  },
+};

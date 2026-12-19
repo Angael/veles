@@ -9,28 +9,59 @@ type SearchableFood = {
   lastLoggedAt?: string | null;
 };
 
-/** At most this many recently logged foods are boosted to the top. */
-const MAX_RECENT_FOODS = 5;
-
-/** Match quality, lower is better. `Substring` and better count as strong matches. */
-const MatchTier = { Exact: 0, Prefix: 1, WordPrefix: 2, Substring: 3, Fuzzy: 4 } as const;
+/**
+ * Match quality, lower is better. A whole word beats a longer word that only starts with the
+ * term, so "maka" ranks "Mąka pszenna" above "Makaron".
+ */
+const MatchTier = {
+  Exact: 0,
+  LeadingWord: 1,
+  Prefix: 2,
+  Word: 3,
+  WordPrefix: 4,
+  Substring: 5,
+  Fuzzy: 6,
+} as const;
 type MatchTier = (typeof MatchTier)[keyof typeof MatchTier];
 
+/** One query term; `accented` is set only when the user typed diacritics. */
+type QueryTerm = { accented: string | null; normalized: string };
+
+/** `|` alternatives of space-separated terms; `[[]]` matches everything. */
+export type SearchQuery = QueryTerm[][];
+
+/** How well a name matched. `accentMisses` counts typed diacritics the name lacks. */
+type NameMatch = { accentMisses: number; tier: MatchTier };
+
+/** A ranked search candidate; sort with `compareSearchMatches`. */
+export type SearchMatch<Item> = NameMatch & {
+  id: string;
+  item: Item;
+  label: string;
+  lastLoggedAt: string | null;
+};
+
 /** Search options; the app picker keeps fuzzy matching, agents turn it off to avoid noise. */
-type FilterFoodsOptions = { fuzzy?: boolean };
+type SearchOptions = { fuzzy?: boolean };
 
 /** Lowercases and drops diacritics, so "zolty" finds "żółty". `ł` has no decomposed form. */
 function normalizeSearchText(value: string) {
   return value.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ł', 'l');
 }
 
-/** Splits a query into `|` alternatives of space-separated terms; an empty query matches all. */
-function parseQuery(query: string) {
-  const alternatives = normalizeSearchText(query)
+export function parseSearchQuery(query: string): SearchQuery {
+  const alternatives = query
+    .toLocaleLowerCase()
+    .normalize('NFC')
     .split('|')
     .map((alternative) => alternative.trim())
     .filter(Boolean)
-    .map((alternative) => alternative.split(/\s+/));
+    .map((alternative) =>
+      alternative.split(/\s+/).map((term) => {
+        const normalized = normalizeSearchText(term);
+        return { accented: normalized === term ? null : term, normalized };
+      }),
+    );
   return alternatives.length ? alternatives : [[]];
 }
 
@@ -45,90 +76,124 @@ function fuzzyTermMatches(value: string, term: string) {
   return true;
 }
 
+function isWordCharacter(character: string | undefined) {
+  return character !== undefined && /[\p{L}\p{N}]/u.test(character);
+}
+
+/** Grades every occurrence of the term by its word boundaries and keeps the best one. */
 function termTier(value: string, term: string, fuzzy: boolean): MatchTier | null {
   if (value === term) return MatchTier.Exact;
-  if (value.startsWith(term)) return MatchTier.Prefix;
-  const index = value.indexOf(term);
-  if (index > 0) {
-    const previous = value[index - 1] ?? '';
-    return /[\p{L}\p{N}]/u.test(previous) ? MatchTier.Substring : MatchTier.WordPrefix;
+  let best: MatchTier | null = null;
+  for (let index = value.indexOf(term); index >= 0; index = value.indexOf(term, index + 1)) {
+    const startsWord = !isWordCharacter(value[index - 1]);
+    const endsWord = !isWordCharacter(value[index + term.length]);
+    let tier: MatchTier = MatchTier.Substring;
+    if (index === 0) tier = endsWord ? MatchTier.LeadingWord : MatchTier.Prefix;
+    else if (startsWord) tier = endsWord ? MatchTier.Word : MatchTier.WordPrefix;
+    if (best === null || tier < best) best = tier;
   }
+  if (best !== null) return best;
   return fuzzy && fuzzyTermMatches(value, term) ? MatchTier.Fuzzy : null;
 }
 
 /** Scores one name by its weakest term, so every term must match. */
-function nameTier(value: string, terms: string[], fuzzy: boolean): MatchTier | null {
-  let worst: MatchTier = MatchTier.Exact;
+function nameMatch(name: string, terms: QueryTerm[], fuzzy: boolean): NameMatch | null {
+  const value = normalizeSearchText(name);
+  const accentedValue = name.toLocaleLowerCase().normalize('NFC');
+  let tier: MatchTier = MatchTier.Exact;
+  let accentMisses = 0;
   for (const term of terms) {
-    const tier = termTier(value, term, fuzzy);
-    if (tier === null) return null;
-    if (tier > worst) worst = tier;
+    const termMatch = termTier(value, term.normalized, fuzzy);
+    if (termMatch === null) return null;
+    if (termMatch > tier) tier = termMatch;
+    if (term.accented && !accentedValue.includes(term.accented)) accentMisses += 1;
   }
-  return worst;
+  return { accentMisses, tier };
 }
 
-/** Returns the best match tier across the English and Polish names and all alternatives. */
-function foodTier(
-  food: SearchableFood,
-  alternatives: string[][],
-  fuzzy: boolean,
-): MatchTier | null {
-  let best: MatchTier | null = null;
-  for (const name of [food.name, food.namePl]) {
+function compareNameMatches(first: NameMatch, second: NameMatch) {
+  return first.accentMisses - second.accentMisses || first.tier - second.tier;
+}
+
+/** Returns the best match across an item's names and all query alternatives. */
+export function matchSearchNames(
+  names: readonly (string | null)[],
+  query: SearchQuery,
+  { fuzzy = true }: SearchOptions = {},
+): NameMatch | null {
+  let best: NameMatch | null = null;
+  for (const name of names) {
     if (!name) continue;
-    const value = normalizeSearchText(name);
-    for (const terms of alternatives) {
-      const tier = nameTier(value, terms, fuzzy);
-      if (tier !== null && (best === null || tier < best)) best = tier;
+    for (const terms of query) {
+      const match = nameMatch(name, terms, fuzzy);
+      if (match && (best === null || compareNameMatches(match, best) < 0)) best = match;
     }
   }
   return best;
 }
 
-function compareNames(first: SearchableFood, second: SearchableFood, locale: Locale) {
+/**
+ * Orders by typed diacritics first, so "mąk" puts "Mąka" above "Makaron"; then match tier. Recent
+ * use only breaks ties inside one tier, so a better match always wins over a recently logged one.
+ * Shared by the diary search so recipes and foods mix fairly.
+ */
+export function compareSearchMatches<Item>(
+  first: SearchMatch<Item>,
+  second: SearchMatch<Item>,
+  locale: Locale,
+) {
   return (
-    foodProductNames(first)[locale].localeCompare(foodProductNames(second)[locale], locale) ||
+    compareNameMatches(first, second) ||
+    (second.lastLoggedAt ?? '').localeCompare(first.lastLoggedAt ?? '') ||
+    first.label.localeCompare(second.label, locale) ||
     first.id.localeCompare(second.id)
   );
 }
 
+/** Finds matching foods with their match quality; sort them with `compareSearchMatches`. */
+export function matchFoods<Food extends SearchableFood>(
+  foods: Food[],
+  query: SearchQuery,
+  locale: Locale,
+  options: SearchOptions = {},
+): SearchMatch<Food>[] {
+  const matches: SearchMatch<Food>[] = [];
+  for (const food of foods) {
+    const match = matchSearchNames([food.name, food.namePl], query, options);
+    if (!match) continue;
+    matches.push({
+      ...match,
+      id: food.id,
+      item: food,
+      label: foodProductNames(food)[locale],
+      lastLoggedAt: food.lastLoggedAt ?? null,
+    });
+  }
+  return matches;
+}
+
 /**
- * Finds matching foods for the picker. Up to five recently logged foods come first, but only when
- * they match the query strongly (contiguous substring or better), so a loose fuzzy hit on a recent
- * food never pushes down a clearly better match. The rest is ordered by match quality, then name.
+ * Finds all matching foods, best first; see `compareSearchMatches`. Callers page the result.
  * `a|b` matches either alternative; letters match with or without diacritics.
  */
+export function searchFoods<Food extends SearchableFood>(
+  foods: Food[],
+  query: string,
+  locale: Locale = DEFAULT_LOCALE,
+  options: SearchOptions = {},
+) {
+  return matchFoods(foods, parseSearchQuery(query), locale, options)
+    .toSorted((first, second) => compareSearchMatches(first, second, locale))
+    .map((match) => match.item);
+}
+
+/** `searchFoods` capped at `limit` results. */
 export function filterFoods<Food extends SearchableFood>(
   foods: Food[],
   query: string,
   limit: number,
   locale: Locale = DEFAULT_LOCALE,
-  { fuzzy = true }: FilterFoodsOptions = {},
+  options: SearchOptions = {},
 ) {
-  if (limit <= 0) return [];
-
-  const alternatives = parseQuery(query);
-  const matches: { food: Food; tier: MatchTier }[] = [];
-
-  for (const food of foods) {
-    const tier = foodTier(food, alternatives, fuzzy);
-    if (tier !== null) matches.push({ food, tier });
-  }
-
-  const recent = matches
-    .filter((match) => match.food.lastLoggedAt && match.tier <= MatchTier.Substring)
-    .toSorted(
-      (first, second) =>
-        (second.food.lastLoggedAt ?? '').localeCompare(first.food.lastLoggedAt ?? '') ||
-        compareNames(first.food, second.food, locale),
-    )
-    .slice(0, MAX_RECENT_FOODS);
-  const recentIds = new Set(recent.map((match) => match.food.id));
-  const rest = matches
-    .filter((match) => !recentIds.has(match.food.id))
-    .toSorted(
-      (first, second) => first.tier - second.tier || compareNames(first.food, second.food, locale),
-    );
-
-  return [...recent, ...rest].slice(0, limit).map((match) => match.food);
+  return limit > 0 ? searchFoods(foods, query, locale, options).slice(0, limit) : [];
 }

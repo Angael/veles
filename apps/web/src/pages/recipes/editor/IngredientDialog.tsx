@@ -2,7 +2,7 @@ import { BarcodeIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { CalorieFood } from '@/pages/calories/calories.api';
 import { foodProductNames } from '@/pages/calories/calorieHelpers';
-import { filterFoods } from '@/pages/calories/add/filterFoods';
+import { searchFoods } from '@/pages/calories/add/filterFoods';
 import { AutocompleteInput } from '@/components/ui/autocomplete-input/AutocompleteInput';
 import { Btn } from '@/components/ui/btn/Btn';
 import {
@@ -18,7 +18,8 @@ import type { IngredientDraft } from './recipeDraft';
 import css from './IngredientDialog.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
-const MAX_SUGGESTIONS = 8;
+/** Suggestions shown at first and added by each "Show more". */
+const SUGGESTIONS_PAGE_SIZE = 8;
 /** Slow drags move by 1 g, faster ones by 5, 10 and 50 g. */
 const GRAM_TIERS = [
   { from: 0, step: 1 },
@@ -44,6 +45,9 @@ type Props = {
 export function IngredientDialog({ foods, ingredient, onChange, onClose }: Props) {
   const { formatWhole, locale, t } = useI18n();
   const [scanning, setScanning] = useState(false);
+  const [suggestionLimit, setSuggestionLimit] = useState(SUGGESTIONS_PAGE_SIZE);
+  const matches = ingredient ? searchFoods(foods, ingredient.name, locale) : [];
+  const remaining = matches.length - suggestionLimit;
   const productName = (food: CalorieFood) => t(foodProductNames(food));
 
   function link(food: CalorieFood) {
@@ -57,7 +61,14 @@ export function IngredientDialog({ foods, ingredient, onChange, onClose }: Props
   }
 
   return (
-    <DialogRoot onOpenChange={(open) => !open && onClose()} open={ingredient !== null}>
+    <DialogRoot
+      onOpenChange={(open) => {
+        if (open) return;
+        setSuggestionLimit(SUGGESTIONS_PAGE_SIZE);
+        onClose();
+      }}
+      open={ingredient !== null}
+    >
       <DialogPopup>
         <DialogTitle>{t({ en: 'Ingredient', pl: 'Składnik' })}</DialogTitle>
         {ingredient ? (
@@ -69,10 +80,13 @@ export function IngredientDialog({ foods, ingredient, onChange, onClose }: Props
                 pl: 'Nie znaleziono produktu. Tekst zostanie własnym składnikiem.',
               })}
               itemKey={(food) => food.id}
-              items={filterFoods(foods, ingredient.name, MAX_SUGGESTIONS, locale)}
+              items={matches.slice(0, suggestionLimit)}
               itemToString={productName}
               onSelect={link}
-              onValueChange={(name) => onChange({ ...ingredient, name, productId: null })}
+              onValueChange={(name) => {
+                setSuggestionLimit(SUGGESTIONS_PAGE_SIZE);
+                onChange({ ...ingredient, name, productId: null });
+              }}
               placeholder={t({ en: 'Search a product or type', pl: 'Szukaj produktu lub wpisz' })}
               renderItem={(food) => (
                 <span className={css.suggestion}>
@@ -80,6 +94,18 @@ export function IngredientDialog({ foods, ingredient, onChange, onClose }: Props
                   <small>{formatWhole(food.kcalPer100g)} kcal / 100 g</small>
                 </span>
               )}
+              showMore={
+                remaining > 0
+                  ? {
+                      label: t({
+                        en: `Show more products (${formatWhole(remaining)} left)`,
+                        pl: `Pokaż więcej produktów (pozostało: ${formatWhole(remaining)})`,
+                      }),
+                      onShowMore: () =>
+                        setSuggestionLimit((limit) => limit + SUGGESTIONS_PAGE_SIZE),
+                    }
+                  : undefined
+              }
               trailing={
                 <Btn
                   aria-label={t({ en: 'Scan barcode', pl: 'Skanuj kod kreskowy' })}

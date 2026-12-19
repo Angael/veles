@@ -4,6 +4,7 @@ import { useState, type ComponentProps, type Ref } from 'react';
 import { flushSync } from 'react-dom';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import type { InputSize } from '@/components/ui/text-input/TextInput';
+import { textFieldEnterKeyHint } from '@/components/ui/text-input/textFieldEnterKeyHint';
 import {
   evaluateArithmeticExpression,
   isArithmeticExpression,
@@ -104,6 +105,7 @@ export function NumberInput({
           onBlurCapture={(event) => commitExpression(event.currentTarget)}
           onFocus={(event) => {
             const input = event.currentTarget;
+            if (enterKeyHint === undefined) input.enterKeyHint = textFieldEnterKeyHint(input);
             // Base UI and mobile taps place the caret after focus, so select on the next task.
             if (selectOnFocus) setTimeout(() => input.select());
           }}
@@ -128,6 +130,9 @@ export function NumberInput({
               insertText(event.currentTarget, event.key);
             } else if (event.key === 'Enter') {
               commitExpression(event.currentTarget);
+            } else if (event.key === 'Escape') {
+              // Browsers clear search inputs on Escape; popups and dialogs still close.
+              event.preventDefault();
             }
           }}
           onPaste={(event) => {
@@ -141,6 +146,9 @@ export function NumberInput({
           }}
           placeholder={placeholder}
           ref={inputRef}
+          // Keeps Chrome's password/card/address bar off the Android keyboard, as `TextInput`'s
+          // `hideAutofillBar` does. Screen readers still hear the "Number field" role description.
+          type='search'
         />
 
         {suffix ? (

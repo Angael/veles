@@ -6,7 +6,11 @@ import { calorieFoodQueryOptions, calorieFoodsQueryOptions } from '../calories.q
 import { AddFoodDialog } from './AddFoodDialog';
 import { FoodSearchCombobox } from './FoodSearchCombobox';
 import { FoodSearchTakeover } from './FoodSearchTakeover';
-import { foodSearchResults, type FoodSearchResult } from './foodSearchResults';
+import {
+  FOOD_SEARCH_PAGE_SIZE,
+  foodSearchResults,
+  type FoodSearchResult,
+} from './foodSearchResults';
 import css from './FoodSearch.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import { recipeLibraryQueryOptions } from '@/pages/recipes/recipes.query';
@@ -35,6 +39,7 @@ export function FoodSearch({ date, disabled = false, linkedFoodId, searchOpen }:
   // True while the open sheet's history entry was pushed here, so closing can step back to it.
   const pushedSheet = useRef(false);
   const [query, setQuery] = useState('');
+  const [resultLimit, setResultLimit] = useState(FOOD_SEARCH_PAGE_SIZE);
   const filterQuery = useDeferredValue(query);
   const [pickedFood, setPickedFood] = useState<CalorieFood | null>(null);
   const foodsQuery = useQuery(calorieFoodsQueryOptions());
@@ -49,6 +54,7 @@ export function FoodSearch({ date, disabled = false, linkedFoodId, searchOpen }:
     recipesQuery.data ?? [],
     filterQuery,
     locale,
+    resultLimit,
   );
   const sheetOpen = searchOpen || linkedFoodId !== undefined;
   // A sheet closed by the back gesture already popped its entry.
@@ -80,8 +86,17 @@ export function FoodSearch({ date, disabled = false, linkedFoodId, searchOpen }:
     });
   }
 
+  function changeQuery(nextQuery: string) {
+    setQuery(nextQuery);
+    setResultLimit(FOOD_SEARCH_PAGE_SIZE);
+  }
+
   function openResult(result: FoodSearchResult) {
-    setQuery('');
+    if (result.kind === 'more') {
+      setResultLimit((limit) => limit + FOOD_SEARCH_PAGE_SIZE);
+      return;
+    }
+    changeQuery('');
     // From the takeover, replace its entry so back skips the closed search.
     const replace = searchOpen;
     if (!searchOpen) pushedSheet.current = true;
@@ -112,7 +127,7 @@ export function FoodSearch({ date, disabled = false, linkedFoodId, searchOpen }:
     fetching: foodsQuery.isFetching,
     loading: foodsQuery.isPending,
     onPick: openResult,
-    onQueryChange: setQuery,
+    onQueryChange: changeQuery,
     query,
     results,
   };
@@ -128,7 +143,7 @@ export function FoodSearch({ date, disabled = false, linkedFoodId, searchOpen }:
           if (open) {
             openTakeover();
           } else {
-            setQuery('');
+            changeQuery('');
             closeSheet();
           }
         }}

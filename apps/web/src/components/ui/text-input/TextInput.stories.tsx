@@ -43,4 +43,9 @@ export const WithTrailingControl: Story = {
   },
 };
 
+/** App data field without Chrome's password/card/address bar on the Android keyboard. */
+export const HideAutofillBar: Story = {
+  args: { defaultValue: 'Smoky bowl', hideAutofillBar: true },
+};
+
 export const Disabled: Story = { args: { defaultValue: 'Smoky bowl', disabled: true } };
