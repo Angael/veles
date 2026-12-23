@@ -3,7 +3,7 @@ FROM node:26.12.1-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 
-RUN npm install -g pnpm@12.3.4
+RUN npm install -g pnpm@12.10.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/preview/package.json apps/preview/package.json
 RUN pnpm install --frozen-lockfile --prod --filter @veles/preview --filter veles
