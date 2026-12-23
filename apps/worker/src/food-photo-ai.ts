@@ -1,3 +1,4 @@
+import type { FoodPhotoScanFailure } from '@veles/db/food-photo-scan-retry';
 import { type FoodProductUnit, foodProductUnits } from '@veles/db/seed/food-products';
 
 export type AiConfig = {
@@ -28,8 +29,22 @@ export type FoodPhotoResult = Nutrition & {
   coverPhotoIndex: number;
 };
 
-/** Thrown when retrying the same photos cannot help, e.g. the photo shows no food. */
-export class FoodPhotoRejectedError extends Error {}
+/** A failure with a reason the user can be told. */
+export class FoodPhotoScanError extends Error {
+  readonly failure: FoodPhotoScanFailure;
+
+  constructor(failure: FoodPhotoScanFailure, message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.failure = failure;
+  }
+}
+
+function requestFailure(status: number): FoodPhotoScanFailure {
+  if (status === 429) return 'busy';
+  // Bad key, no credit left, or no access to the model.
+  if (status === 401 || status === 402 || status === 403) return 'account';
+  return 'unavailable';
+}
 
 const requestTimeoutMs = 90_000;
 
@@ -64,7 +79,7 @@ async function chat(
   request: { messages: ChatMessage[]; webSearch?: boolean },
   signal: AbortSignal,
 ) {
-  const response = await fetch(`${config.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+  const response = await fetchAnswer(`${config.baseUrl.replace(/\/$/, '')}/chat/completions`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${config.apiKey}`,
@@ -74,7 +89,9 @@ async function chat(
     body: JSON.stringify({
       model: config.model,
       temperature: 0,
-      max_tokens: 500,
+      // Reasoning shares this budget with the answer; a tight one can leave the answer empty.
+      max_tokens: 4000,
+      reasoning: { effort: 'low' },
       response_format: { type: 'json_object' },
       ...(request.webSearch ? { plugins: [{ id: 'web', max_results: 3 }] } : {}),
       messages: request.messages,
@@ -83,15 +100,43 @@ async function chat(
   });
 
   if (!response.ok) {
-    throw new Error(
-      `AI request failed: ${response.status} ${(await response.text()).slice(0, 300)}`,
+    throw new FoodPhotoScanError(
+      requestFailure(response.status),
+      `AI request failed: ${response.status} ${response.text.slice(0, 300)}`,
     );
   }
 
-  const body = (await response.json()) as {
-    choices?: { message?: { content?: string | null } }[];
+  const body = parseJsonObject(response.text) as {
+    choices?: { finish_reason?: string | null; message?: { content?: string | null } }[];
+    error?: { code?: number; message?: string };
   };
-  return body.choices?.[0]?.message?.content ?? '';
+  // OpenRouter reports a provider that fails after the headers were sent as 200 with an error.
+  if (body.error) {
+    throw new FoodPhotoScanError(
+      requestFailure(body.error.code ?? 0),
+      `AI request failed: ${body.error.code} ${body.error.message}`,
+    );
+  }
+  const choice = body.choices?.[0];
+  const content = choice?.message?.content;
+  if (!content) {
+    throw new FoodPhotoScanError(
+      'unreadable',
+      `AI answer is empty (${choice?.finish_reason ?? 'no finish reason'})`,
+    );
+  }
+  return content;
+}
+
+/** Reads the whole answer; timeouts and network errors count as an unavailable AI. */
+async function fetchAnswer(url: string, init: RequestInit) {
+  try {
+    const response = await fetch(url, init);
+    return { ok: response.ok, status: response.status, text: await response.text() };
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'unknown error';
+    throw new FoodPhotoScanError('unavailable', `AI request failed: ${detail}`, { cause: error });
+  }
 }
 
 /**
@@ -134,7 +179,7 @@ export async function analyzeFoodPhotos(
     signal,
   );
   const lookedUp = parseNutrition(parseJsonObject(lookupAnswer));
-  if (!lookedUp) throw new Error('AI answer misses kcal');
+  if (!lookedUp) throw new FoodPhotoScanError('noNutrition', 'AI answer misses kcal');
   return { ...product, ...lookedUp };
 }
 
@@ -142,10 +187,18 @@ export async function analyzeFoodPhotos(
 function parseJsonObject(text: string) {
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
-  if (start === -1 || end <= start) throw new Error('AI answer has no JSON object');
+  if (start === -1 || end <= start)
+    throw new FoodPhotoScanError('unreadable', 'AI answer has no JSON object');
 
-  const raw: unknown = JSON.parse(text.slice(start, end + 1));
-  if (typeof raw !== 'object' || raw === null) throw new Error('AI answer is not an object');
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text.slice(start, end + 1));
+  } catch (error) {
+    throw new FoodPhotoScanError('unreadable', 'AI answer is not valid JSON', { cause: error });
+  }
+  if (typeof raw !== 'object' || raw === null) {
+    throw new FoodPhotoScanError('unreadable', 'AI answer is not an object');
+  }
   return raw as Record<string, unknown>;
 }
 
@@ -179,13 +232,14 @@ function parsePhotoAnswer(text: string, photoCount: number) {
   const data = parseJsonObject(text);
 
   if (data.food === false) {
-    throw new FoodPhotoRejectedError(
+    throw new FoodPhotoScanError(
+      'noFood',
       typeof data.reason === 'string' ? data.reason : 'No food found on the photos',
     );
   }
 
   const name = typeof data.name === 'string' ? data.name.trim().slice(0, 200) : '';
-  if (!name) throw new Error('AI answer misses the name');
+  if (!name) throw new FoodPhotoScanError('unreadable', 'AI answer misses the name');
 
   return {
     name,

@@ -208,6 +208,7 @@ export const foodPhotoScans = pgTable(
     /** `pending` → `processing` → `done` or `failed`. */
     status: text('status').notNull().default('pending'),
     attempts: integer('attempts').notNull().default(0),
+    /** Last failed attempt as `<failure>: <detail>`; kept after a later success. */
     error: text('error'),
     foodLogId: uuid('food_log_id').references(() => foodLogs.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at').notNull().defaultNow(),

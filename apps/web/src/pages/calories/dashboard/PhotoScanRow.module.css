@@ -43,6 +43,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  .row[data-failed] & {
+    white-space: normal;
+  }
 }
 
 .meta {

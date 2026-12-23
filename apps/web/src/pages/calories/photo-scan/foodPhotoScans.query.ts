@@ -13,12 +13,13 @@ export const foodPhotoScansKey = ['food-photo-scans'] as const;
 const enqueueMutationKey = ['enqueue-food-photo-scan'] as const;
 const pollIntervalMs = 2000;
 
-/** Polls while the worker still has scans of this day, then stops. */
+/** Polls while the worker still has scans of this day, and after a failed read, e.g. offline. */
 export function foodPhotoScansQueryOptions(date: string) {
   return queryOptions({
     queryKey: [...foodPhotoScansKey, date],
     queryFn: () => getFoodPhotoScans({ data: { date } }),
     refetchInterval: (query) =>
+      query.state.status === 'error' ||
       query.state.data?.some((scan) => scan.status === 'pending' || scan.status === 'processing')
         ? pollIntervalMs
         : false,
