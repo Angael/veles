@@ -1,4 +1,9 @@
 import { and, count, eq, gt, inArray, ne, or } from 'drizzle-orm';
+import {
+  type FoodPhotoScanFailure,
+  foodPhotoScanRetryDelaySeconds,
+  parseFoodPhotoScanFailure,
+} from '@veles/db/food-photo-scan-retry';
 import { foodPhotoScans, uploadObjects } from '@veles/db/schema';
 import { ClientSafeError } from '@/lib/errors/ClientSafeError';
 import { translate } from '@/lib/i18n/getLocale';
@@ -24,10 +29,17 @@ const SCAN_PHOTO_MAX_SIDE = 1600;
 
 export type FoodPhotoScan = {
   id: string;
+  /** Attempts started so far, the running one included. */
+  attempts: number;
+  barcode: string | null;
+  /** Why the last attempt failed; null when none did. */
+  failure: FoodPhotoScanFailure | null;
   foodLogId: string | null;
   /** Null when the scan only adds the product to the catalog. */
   grams: number | null;
   imageUrl: string | null;
+  /** Set while the scan waits for its next attempt. */
+  retryInSeconds: number | null;
   status: 'pending' | 'processing' | 'failed' | 'done';
 };
 
@@ -119,12 +131,22 @@ export async function getFoodPhotoScansRecord(userId: string, date: string) {
     const asset = coverId ? assets.get(coverId) : undefined;
     return {
       id: row.id,
+      attempts: row.attempts,
+      barcode: row.barcode,
+      failure: parseFoodPhotoScanFailure(row.error),
       foodLogId: row.foodLogId,
       grams: row.gramsHundredths === null ? null : row.gramsHundredths / 100,
       imageUrl: asset ? storagePathToUrl(asset.key) : null,
+      retryInSeconds: retryInSeconds(row),
       status: scanStatus(row.status),
     };
   });
+}
+
+function retryInSeconds(row: typeof foodPhotoScans.$inferSelect) {
+  if (row.status !== 'pending' || row.attempts === 0) return null;
+  const dueAt = row.updatedAt.getTime() + foodPhotoScanRetryDelaySeconds(row.attempts) * 1000;
+  return Math.max(0, Math.ceil((dueAt - Date.now()) / 1000));
 }
 
 function scanStatus(status: string): FoodPhotoScan['status'] {
