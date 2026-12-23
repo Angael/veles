@@ -109,7 +109,7 @@ export function CreateFoodForms({ barcode, date, log, manual, name, restored, us
             initialBarcode={barcode}
             initialName={name}
             onDirty={markDirty}
-            onDraftChange={(manual) => draft.save({ manual })}
+            onDraftChange={(changed) => draft.save({ manual: changed })}
             onSubmit={(value) => save(value)}
             pending={createMutation.isPending}
             submitLabel={t({ en: 'Create food', pl: 'Utwórz produkt' })}
