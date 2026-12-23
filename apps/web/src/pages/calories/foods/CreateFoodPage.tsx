@@ -1,96 +1,14 @@
-import { useNavigate } from '@tanstack/react-router';
-import { CameraIcon, PencilIcon } from 'lucide-react';
-import { useState } from 'react';
-import { useCreateFoodProductMutation } from '../calories.query';
-import type { CalorieFood } from '../calories.api';
-import { caloriesReturnState } from '../caloriesReturnScroll';
-import { PhotoScanForm } from '../photo-scan/PhotoScanForm';
-import { BarcodeTakenDialog, type BarcodeTakenChoice } from './BarcodeTakenDialog';
-import { FoodEditor, type FoodEditorValue } from './FoodEditor';
-import { TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/ui/tabs/Tabs';
-import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
-import { useI18n } from '@/lib/i18n/I18nProvider';
+import { CreateFoodForms } from './CreateFoodForms';
+import { useRestoredFoodDraft } from './useFoodDraft';
 
-type Props = { barcode?: string; date: string; log: boolean; name?: string };
+type Props = { barcode?: string; date: string; log: boolean; name?: string; userId: string };
 
-/** Creates a product from photos or by hand; a typed name means the user is already typing. */
-export function CreateFoodPage({ barcode, date, log, name }: Props) {
-  const { t } = useI18n();
-  const navigate = useNavigate();
-  const createMutation = useCreateFoodProductMutation();
-  const { markDirty, markSaved } = useUnsavedChangesGuard();
-  const [mode, setMode] = useState<'manual' | 'photos'>(name ? 'manual' : 'photos');
-
-  const [barcodeTaken, setBarcodeTaken] = useState<{
-    food: CalorieFood;
-    value: FoodEditorValue;
-  } | null>(null);
-
-  async function save(value: FoodEditorValue, choice?: BarcodeTakenChoice) {
-    const result = await createMutation.mutateAsync({
-      ...value,
-      barcode: choice === 'withoutBarcode' ? undefined : value.barcode,
-      barcodeOwnerAction: choice === 'withoutBarcode' ? undefined : choice,
-    });
-    if (result.status === 'barcodeTaken') {
-      setBarcodeTaken({ food: result.food, value });
-      return;
-    }
-    await openFood(result.food);
-  }
-
-  async function openFood(food: CalorieFood) {
-    markSaved();
-    await navigate({
-      replace: true,
-      search: { date, foodId: food.id },
-      state: caloriesReturnState(date),
-      to: '/calories',
-    });
-  }
-
+/** Continues the unfinished product saved on this device, or starts a new one. */
+export function CreateFoodPage({ barcode, name, userId, ...props }: Props) {
+  const restored = useRestoredFoodDraft(userId, { barcode, name });
+  // The forms read their first values once, so they wait for the draft (a few ms).
+  if (restored === undefined) return null;
   return (
-    <main>
-      <TabsRoot onValueChange={setMode} value={mode}>
-        <TabsList label={t({ en: 'How to add the product', pl: 'Sposób dodania produktu' })}>
-          <TabsTab icon={<CameraIcon aria-hidden='true' />} value='photos'>
-            {t({ en: 'Photos', pl: 'Zdjęcia' })}
-          </TabsTab>
-          <TabsTab icon={<PencilIcon aria-hidden='true' />} value='manual'>
-            {t({ en: 'Manual', pl: 'Ręcznie' })}
-          </TabsTab>
-        </TabsList>
-        <TabsPanel value='photos'>
-          <PhotoScanForm
-            date={date}
-            initialBarcode={barcode}
-            log={log}
-            onDirty={markDirty}
-            onLeaving={markSaved}
-          />
-        </TabsPanel>
-        <TabsPanel value='manual'>
-          <FoodEditor
-            errorMsg={createMutation.error?.message}
-            initialBarcode={barcode}
-            initialName={name}
-            onDirty={markDirty}
-            onSubmit={(value) => save(value)}
-            pending={createMutation.isPending}
-            submitLabel={t({ en: 'Create food', pl: 'Utwórz produkt' })}
-          />
-        </TabsPanel>
-      </TabsRoot>
-      <BarcodeTakenDialog
-        food={barcodeTaken?.food ?? null}
-        onChoose={(choice) => {
-          if (!barcodeTaken) return;
-          setBarcodeTaken(null);
-          void save(barcodeTaken.value, choice);
-        }}
-        onClose={() => setBarcodeTaken(null)}
-        onUseExisting={(food) => void openFood(food)}
-      />
-    </main>
+    <CreateFoodForms barcode={barcode} name={name} restored={restored} userId={userId} {...props} />
   );
 }

@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
+import { FoodDraftNotice } from '@/pages/calories/foods/FoodDraftNotice';
 import { getSafeRedirectPath } from '@/lib/auth/getSafeRedirectPath';
 
 export const Route = createFileRoute('/_authenticated')({
@@ -11,5 +12,15 @@ export const Route = createFileRoute('/_authenticated')({
       });
     }
   },
-  component: Outlet,
+  component: AuthenticatedLayout,
 });
+
+function AuthenticatedLayout() {
+  const { user } = Route.useRouteContext();
+  return (
+    <>
+      <Outlet />
+      {user ? <FoodDraftNotice userId={user.id} /> : null}
+    </>
+  );
+}

@@ -22,12 +22,15 @@ export const Route = createFileRoute('/_authenticated/calories_/foods_/new')({
 
 function Component() {
   const search = Route.useSearch();
+  const { user } = Route.useRouteContext();
+  if (!user) return null;
   return (
     <CreateFoodPage
       barcode={search.barcode}
       date={normalizeCalorieDate(search.date)}
       log={search.log ?? false}
       name={search.name}
+      userId={user.id}
     />
   );
 }

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { BarcodeIcon, SparklesIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { Btn } from '@/components/ui/btn/Btn';
 import { Card } from '@/components/ui/card/Card';
 import { Label } from '@/components/ui/label/Label';
@@ -13,6 +13,7 @@ import { calorieFoodQueryOptions, useLookupFoodByBarcodeMutation } from '../calo
 import { caloriesReturnState } from '../caloriesReturnScroll';
 import type { CalorieFood } from '../calories.api';
 import { BarcodeTakenDialog, type BarcodeTakenChoice } from '../foods/BarcodeTakenDialog';
+import type { PhotoFoodDraft } from '../foods/foodDraftStore';
 import { FoodBarcodeScanDialog } from '../foods/FoodBarcodeScanDialog';
 import { useEnqueueFoodPhotoScanMutation } from './foodPhotoScans.query';
 import { FOOD_PHOTO_SCAN_MAX_PHOTOS } from './foodPhotoScans.validation';
@@ -24,10 +25,16 @@ const barcodePattern = /^\d{6,14}$/;
 
 type Props = {
   date: string;
+  draft?: PhotoFoodDraft;
+  draftId: string;
   initialBarcode?: string;
   /** Asks for the eaten amount, because the user came here to log this product. */
   log: boolean;
   onDirty: () => void;
+  /** The user picked an existing product, so nothing here is needed any more. */
+  onDiscard: () => void;
+  onDraftChange: (draft: PhotoFoodDraft) => void;
+  /** The photos are being sent; their draft stays until the server has them. */
   onLeaving: () => void;
 };
 
@@ -35,18 +42,36 @@ type Props = {
  * Photos, barcode, amount, done. The page leaves at once: the log shows a pending row while
  * the upload and the worker's AI finish in the background.
  */
-export function PhotoScanForm({ date, initialBarcode, log, onDirty, onLeaving }: Props) {
+export function PhotoScanForm({
+  date,
+  draft,
+  draftId,
+  initialBarcode,
+  log,
+  onDirty,
+  onDiscard,
+  onDraftChange,
+  onLeaving,
+}: Props) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const enqueueMutation = useEnqueueFoodPhotoScanMutation();
   const lookupMutation = useLookupFoodByBarcodeMutation();
-  const { add, processing, remove, shots } = usePhotoShots(FOOD_PHOTO_SCAN_MAX_PHOTOS);
-  const [barcode, setBarcode] = useState(initialBarcode ?? '');
-  const [grams, setGrams] = useState<number | null>(null);
+  const { add, processing, remove, shots } = usePhotoShots(
+    FOOD_PHOTO_SCAN_MAX_PHOTOS,
+    draft?.photos ?? [],
+  );
+  const [barcode, setBarcode] = useState(draft?.barcode ?? initialBarcode ?? '');
+  const [grams, setGrams] = useState<number | null>(draft?.grams ?? null);
   const [scanning, setScanning] = useState(false);
   const [checking, setChecking] = useState(false);
   const [barcodeOwner, setBarcodeOwner] = useState<CalorieFood | null>(null);
+
+  const saveDraft = useEffectEvent(onDraftChange);
+  useEffect(() => {
+    saveDraft({ barcode, grams, photos: shots.map((shot) => shot.file) });
+  }, [barcode, grams, shots]);
 
   const knownFood =
     lookupMutation.data?.status === 'found' && lookupMutation.variables?.data.barcode === barcode
@@ -73,7 +98,7 @@ export function PhotoScanForm({ date, initialBarcode, log, onDirty, onLeaving }:
 
   function openFood(food: CalorieFood) {
     // With photos taken, the unsaved-changes guard asks before they are dropped.
-    if (shots.length === 0) onLeaving();
+    if (shots.length === 0) onDiscard();
     queryClient.setQueryData(calorieFoodQueryOptions(food.id).queryKey, food);
     leave({ date, foodId: food.id });
   }
@@ -109,6 +134,7 @@ export function PhotoScanForm({ date, initialBarcode, log, onDirty, onLeaving }:
       barcode: withoutBarcode ? undefined : barcodeOwner?.barcode || barcode || undefined,
       barcodeOwnerAction: withoutBarcode ? undefined : choice,
       date,
+      draftId,
       grams: log && grams ? Math.round(grams) : undefined,
       photos: shots.map((shot) => shot.file),
       // A separate URL, because this form releases its own previews when it unmounts.
