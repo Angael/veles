@@ -97,7 +97,7 @@ export function registerFoodCatalogTools(server: McpServer, userId: string) {
   server.registerTool(
     'save_food_product',
     {
-      description: `Create (no id) or replace all fields (id) of a shared catalog product that all accounts use. Search food_products by name first to avoid duplicates. ${per100g}. Barcodes must be unique. On update, today is the user's local date (YYYY-MM-DD): entries of that product logged today by any account are recalculated; the image stays. Returns the product.`,
+      description: `Create (no id) or replace all fields (id) of a shared catalog product that all accounts use. Search food_products by name first to avoid duplicates. ${per100g}. Barcodes are unique. On create, if another product has the barcode, nothing is saved and the result is { status: "barcodeTaken", food }: ask the user, then create again without the barcode, or with barcodeOwnerAction "detach" (the old product loses its barcode) or "delete" (the old product is deleted for all accounts and its recipe ingredients move to the new one). On update, today is the user's local date (YYYY-MM-DD): entries of that product logged today by any account are recalculated; the image stays. Returns { status: "created" | "updated", food }.`,
       inputSchema: agentInput(saveFoodProductInputType),
       annotations: writeAnnotations({ destructive: true, idempotent: false, openWorld: true }),
     },

@@ -331,13 +331,14 @@ Find a catalog product by barcode (EAN/UPC/GTIN, or GS1 data such as "(01)059013
 
 _write, destructive, shared_
 
-Create (no id) or replace all fields (id) of a shared catalog product that all accounts use. Search food_products by name first to avoid duplicates. kcalPer100g and optional proteinPer100g, fatPer100g, carbsPer100g, saturatedFatPer100g, saltPer100g (salt, not sodium), fiberPer100g (grams per 100 g); omit a value the label does not show; productSizeGrams is the weight of one unit (package, piece, slice or serving; null unit means package, or the seed default for seeded foods). Barcodes must be unique. On update, today is the user's local date (YYYY-MM-DD): entries of that product logged today by any account are recalculated; the image stays. Returns the product.
+Create (no id) or replace all fields (id) of a shared catalog product that all accounts use. Search food_products by name first to avoid duplicates. kcalPer100g and optional proteinPer100g, fatPer100g, carbsPer100g, saturatedFatPer100g, saltPer100g (salt, not sodium), fiberPer100g (grams per 100 g); omit a value the label does not show; productSizeGrams is the weight of one unit (package, piece, slice or serving; null unit means package, or the seed default for seeded foods). Barcodes are unique. On create, if another product has the barcode, nothing is saved and the result is { status: "barcodeTaken", food }: ask the user, then create again without the barcode, or with barcodeOwnerAction "detach" (the old product loses its barcode) or "delete" (the old product is deleted for all accounts and its recipe ingredients move to the new one). On update, today is the user's local date (YYYY-MM-DD): entries of that product logged today by any account are recalculated; the image stays. Returns { status: "created" | "updated", food }.
 
 | Input                 | Type                                                 | Required | Notes |
 | --------------------- | ---------------------------------------------------- | -------- | ----- |
 | `kcalPer100g`         | number ≥ 0                                           | yes      |       |
 | `name`                | string                                               | yes      |       |
 | `barcode`             | string \| null                                       |          |       |
+| `barcodeOwnerAction`  | "delete" \| "detach"                                 |          |       |
 | `carbsPer100g`        | number ≥ 0 \| null                                   |          |       |
 | `fatPer100g`          | number ≥ 0 \| null                                   |          |       |
 | `fiberPer100g`        | number ≥ 0 \| null                                   |          |       |

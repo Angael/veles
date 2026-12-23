@@ -16,8 +16,6 @@ import {
   prepareFoodImage,
   rollbackImage,
 } from '../foodImages.server';
-import { recordFoodRecord } from '../foodLogs.server';
-import { lookupFoodByBarcodeRecord } from '../foodProducts.server';
 import type { foodPhotoScanValuesType } from './foodPhotoScans.validation';
 
 /** Each scan is one paid AI call; the cap keeps a bug or a busy user from draining the budget. */
@@ -44,29 +42,14 @@ export type FoodPhotoScan = {
 };
 
 /**
- * Uses a known barcode at once; otherwise stores the photos and queues them for the worker's AI.
- * The status tells the page whether the product was logged, already exists, or was queued.
+ * Stores the photos and queues them for the worker's AI. The form resolves a taken barcode before
+ * it sends; if one is still taken without a chosen action, the new product gets no barcode.
  */
 export async function enqueueFoodPhotoScanRecord(
   userId: string,
   values: typeof foodPhotoScanValuesType.infer,
   photos: File[],
 ) {
-  if (values.barcode) {
-    const lookup = await lookupFoodByBarcodeRecord(userId, { barcode: values.barcode });
-    if (lookup.status === 'found') {
-      if (values.grams === undefined) {
-        return { name: lookup.food.name, status: 'exists' as const };
-      }
-      await recordFoodRecord(userId, {
-        date: values.date,
-        grams: values.grams,
-        productId: lookup.food.id,
-      });
-      return { name: lookup.food.name, status: 'logged' as const };
-    }
-  }
-
   const [recent] = await db
     .select({ total: count() })
     .from(foodPhotoScans)
@@ -98,6 +81,7 @@ export async function enqueueFoodPhotoScanRecord(
         logDate: values.date,
         gramsHundredths: values.grams === undefined ? null : toHundredths(values.grams),
         barcode: values.barcode ?? null,
+        barcodeOwnerAction: values.barcodeOwnerAction ?? null,
         photoUploadObjectIds: images.map((image) => image.asset.id),
       });
     });
@@ -105,7 +89,6 @@ export async function enqueueFoodPhotoScanRecord(
     await Promise.all(images.map(rollbackImage));
     throw error;
   }
-  return { status: 'queued' as const };
 }
 
 /** Scans of the day still analyzing or failed, plus just-finished ones for the swap animation. */

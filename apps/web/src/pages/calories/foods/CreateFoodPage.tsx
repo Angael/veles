@@ -2,8 +2,10 @@ import { useNavigate } from '@tanstack/react-router';
 import { CameraIcon, PencilIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useCreateFoodProductMutation } from '../calories.query';
+import type { CalorieFood } from '../calories.api';
 import { caloriesReturnState } from '../caloriesReturnScroll';
 import { PhotoScanForm } from '../photo-scan/PhotoScanForm';
+import { BarcodeTakenDialog, type BarcodeTakenChoice } from './BarcodeTakenDialog';
 import { FoodEditor, type FoodEditorValue } from './FoodEditor';
 import { TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/ui/tabs/Tabs';
 import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
@@ -19,12 +21,29 @@ export function CreateFoodPage({ barcode, date, log, manual, name }: Props) {
   const { markDirty, markSaved } = useUnsavedChangesGuard();
   const [mode, setMode] = useState<'manual' | 'photos'>(manual || name ? 'manual' : 'photos');
 
-  async function save(value: FoodEditorValue) {
-    const product = await createMutation.mutateAsync(value);
+  const [barcodeTaken, setBarcodeTaken] = useState<{
+    food: CalorieFood;
+    value: FoodEditorValue;
+  } | null>(null);
+
+  async function save(value: FoodEditorValue, choice?: BarcodeTakenChoice) {
+    const result = await createMutation.mutateAsync({
+      ...value,
+      barcode: choice === 'withoutBarcode' ? undefined : value.barcode,
+      barcodeOwnerAction: choice === 'withoutBarcode' ? undefined : choice,
+    });
+    if (result.status === 'barcodeTaken') {
+      setBarcodeTaken({ food: result.food, value });
+      return;
+    }
+    await openFood(result.food);
+  }
+
+  async function openFood(food: CalorieFood) {
     markSaved();
     await navigate({
       replace: true,
-      search: { date, foodId: product.id },
+      search: { date, foodId: food.id },
       state: caloriesReturnState(date),
       to: '/calories',
     });
@@ -56,12 +75,22 @@ export function CreateFoodPage({ barcode, date, log, manual, name }: Props) {
             initialBarcode={barcode}
             initialName={name}
             onDirty={markDirty}
-            onSubmit={save}
+            onSubmit={(value) => save(value)}
             pending={createMutation.isPending}
             submitLabel={t({ en: 'Create food', pl: 'Utwórz produkt' })}
           />
         </TabsPanel>
       </TabsRoot>
+      <BarcodeTakenDialog
+        food={barcodeTaken?.food ?? null}
+        onChoose={(choice) => {
+          if (!barcodeTaken) return;
+          setBarcodeTaken(null);
+          void save(barcodeTaken.value, choice);
+        }}
+        onClose={() => setBarcodeTaken(null)}
+        onUseExisting={(food) => void openFood(food)}
+      />
     </main>
   );
 }

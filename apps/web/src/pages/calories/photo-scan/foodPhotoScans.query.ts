@@ -1,12 +1,11 @@
 import { queryOptions, useMutation, useMutationState } from '@tanstack/react-query';
-import { calorieDashboardKey } from '../calories.query';
+import type { BarcodeOwnerAction } from '@veles/db/food-barcode-owner';
 import {
   deleteFoodPhotoScan,
   enqueueFoodPhotoScan,
   getFoodPhotoScans,
   retryFoodPhotoScan,
 } from './foodPhotoScans.api';
-import { toastManager } from '@/components/ui/toast/toastManager';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
 export const foodPhotoScansKey = ['food-photo-scans'] as const;
@@ -28,6 +27,7 @@ export function foodPhotoScansQueryOptions(date: string) {
 
 type EnqueueVariables = {
   barcode?: string;
+  barcodeOwnerAction?: BarcodeOwnerAction;
   date: string;
   grams?: number;
   photos: File[];
@@ -45,33 +45,15 @@ export function useEnqueueFoodPhotoScanMutation() {
       },
     },
     mutationKey: enqueueMutationKey,
-    mutationFn: ({ barcode, date, grams, photos }: EnqueueVariables) => {
+    mutationFn: ({ barcode, barcodeOwnerAction, date, grams, photos }: EnqueueVariables) => {
       const formData = new FormData();
-      formData.set('values', JSON.stringify({ barcode, date, grams }));
+      formData.set('values', JSON.stringify({ barcode, barcodeOwnerAction, date, grams }));
       for (const photo of photos) formData.append('photos', photo);
       return enqueueFoodPhotoScan({ data: formData });
     },
-    // A barcode match is logged at once, so the dashboard changes too. Waiting for the refetch
-    // keeps the optimistic row until the server row replaces it.
-    onSuccess: async (result, _variables, _onMutateResult, context) => {
-      await Promise.all([
-        context.client.invalidateQueries({ queryKey: foodPhotoScansKey }),
-        context.client.invalidateQueries({ queryKey: calorieDashboardKey }),
-      ]);
-      if (result.status === 'logged') {
-        toastManager.add({
-          title: t({ en: `Logged ${result.name}`, pl: `Dodano ${result.name}` }),
-          type: 'success',
-        });
-      } else if (result.status === 'exists') {
-        toastManager.add({
-          title: t({
-            en: `Already in products: ${result.name}`,
-            pl: `Już w produktach: ${result.name}`,
-          }),
-        });
-      }
-    },
+    // Waiting for the refetch keeps the optimistic row until the server row replaces it.
+    onSuccess: (_data, _variables, _onMutateResult, context) =>
+      context.client.invalidateQueries({ queryKey: foodPhotoScansKey }),
     onSettled: (_data, _error, variables) => URL.revokeObjectURL(variables.previewUrl),
   });
 }

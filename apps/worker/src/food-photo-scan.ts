@@ -1,5 +1,6 @@
 import { GetObjectCommand, type S3Client } from '@aws-sdk/client-s3';
 import type { createDatabaseConnection } from '@veles/db';
+import { deleteReplacedFoodProduct, detachFoodBarcode } from '@veles/db/food-barcode-owner';
 import {
   type FoodPhotoScanFailure,
   foodPhotoScanMaxAttempts,
@@ -116,12 +117,14 @@ export function createFoodPhotoScanner(db: Database, s3: S3Client, ai: AiConfig)
             .where(eq(foodProducts.barcode, scan.barcode))
             .limit(1)
         : [];
+      const takesBarcode = !barcodeOwner || scan.barcodeOwnerAction !== null;
+      if (barcodeOwner && takesBarcode) await detachFoodBarcode(tx, barcodeOwner.id);
 
       const [product] = await tx
         .insert(foodProducts)
         .values({
           name: result.name,
-          barcode: barcodeOwner ? null : scan.barcode,
+          barcode: takesBarcode ? scan.barcode : null,
           imageUploadObjectId: coverPhotoId,
           productSizeGramsHundredths: optionalHundredths(result.productSizeGrams),
           unit: result.unit,
@@ -135,6 +138,9 @@ export function createFoodPhotoScanner(db: Database, s3: S3Client, ai: AiConfig)
         })
         .returning({ id: foodProducts.id });
       if (!product) throw new Error('Food product could not be created');
+      if (barcodeOwner && scan.barcodeOwnerAction === 'delete') {
+        await deleteReplacedFoodProduct(tx, barcodeOwner.id, product.id);
+      }
 
       let foodLogId: string | null = null;
       if (scan.gramsHundredths !== null) {

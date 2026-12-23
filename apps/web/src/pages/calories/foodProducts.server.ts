@@ -1,4 +1,5 @@
 import { and, eq, inArray, isNotNull, max, sql } from 'drizzle-orm';
+import { deleteReplacedFoodProduct, detachFoodBarcode } from '@veles/db/food-barcode-owner';
 import { foodLogs, foodProducts, uploadObjects } from '@veles/db/schema';
 import { foodProductCategory, foodProductUnit } from '@veles/db/seed/food-products';
 import { ClientSafeError } from '@/lib/errors/ClientSafeError';
@@ -25,7 +26,9 @@ import {
 import { getOpenFoodFactsProduct, type OpenFoodFactsProduct } from './openFoodFacts';
 import { translate } from '@/lib/i18n/getLocale';
 
-function productValues(data: typeof createFoodProductValuesType.infer) {
+function productValues(
+  data: Omit<typeof createFoodProductValuesType.infer, 'barcodeOwnerAction' | 'imageAction'>,
+) {
   return {
     name: data.name.trim(),
     barcode: data.barcode?.trim() ?? null,
@@ -167,38 +170,42 @@ function withFoodBarcode<T extends { barcode?: string | null }>(
   return { ...values, barcode };
 }
 
-/** Adds a shared catalog product; barcodes stay unique across GTIN padding. */
+/**
+ * Adds a shared catalog product; barcodes stay unique across GTIN padding. When another product
+ * has the barcode, nothing is saved until `barcodeOwnerAction` says what happens to that product.
+ */
 export async function createFoodProductRecord(
   userId: string,
   input: typeof createFoodProductValuesType.infer,
   photo: File | null = null,
 ) {
   const values = withFoodBarcode(input);
-  if (values.barcode && (await findFoodProductByBarcode(values.barcode))) {
-    throw new ClientSafeError(
-      translate({
-        en: 'A food product with this barcode already exists.',
-        pl: 'Produkt z tym kodem kreskowym już istnieje.',
-      }),
-    );
+  const barcodeOwner = values.barcode ? await findFoodProductByBarcode(values.barcode) : undefined;
+  if (barcodeOwner && !values.barcodeOwnerAction) {
+    return { food: await withImage(barcodeOwner), status: 'barcodeTaken' as const };
   }
   const action = values.imageAction ?? 'keep';
   const image = await prepareImageAction(action, photo, userId);
 
   try {
-    const [product] = await db.transaction(async (tx) => {
+    const product = await db.transaction(async (tx) => {
       if (image) await tx.insert(uploadObjects).values(image.asset);
-      return tx
+      if (barcodeOwner) await detachFoodBarcode(tx, barcodeOwner.id);
+      const [created] = await tx
         .insert(foodProducts)
         .values({
           ...productValues(values),
           imageUploadObjectId: image?.asset.id ?? null,
         })
         .returning();
+      if (!created) throw new Error('A food product could not be created.');
+      if (barcodeOwner && values.barcodeOwnerAction === 'delete') {
+        await deleteReplacedFoodProduct(tx, barcodeOwner.id, created.id);
+      }
+      return created;
     });
-    if (!product) throw new Error('A food product could not be created.');
 
-    return await withImage(product);
+    return { food: await withImage(product), status: 'created' as const };
   } catch (error) {
     await rollbackImage(image);
     throw error;
@@ -297,9 +304,12 @@ export async function updateFoodProductRecord(
 /** Creates a product without id, or replaces the product's fields with id (needs `today`). */
 export async function saveFoodProductRecord(
   userId: string,
-  { id, today, ...values }: typeof saveFoodProductInputType.infer,
+  { barcodeOwnerAction, id, today, ...values }: typeof saveFoodProductInputType.infer,
 ) {
-  if (!id) return createFoodProductRecord(userId, values);
+  if (!id) return createFoodProductRecord(userId, { ...values, barcodeOwnerAction });
   if (!today) throw new ClientSafeError('Updating a product needs today.');
-  return updateFoodProductRecord(userId, { ...values, id, today });
+  return {
+    food: await updateFoodProductRecord(userId, { ...values, id, today }),
+    status: 'updated' as const,
+  };
 }

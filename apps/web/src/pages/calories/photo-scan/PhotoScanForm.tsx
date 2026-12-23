@@ -11,6 +11,8 @@ import { useI18n } from '@/lib/i18n/I18nProvider';
 import { getFoodBarcode } from '@/lib/foodBarcode';
 import { calorieFoodQueryOptions, useLookupFoodByBarcodeMutation } from '../calories.query';
 import { caloriesReturnState } from '../caloriesReturnScroll';
+import type { CalorieFood } from '../calories.api';
+import { BarcodeTakenDialog, type BarcodeTakenChoice } from '../foods/BarcodeTakenDialog';
 import { FoodBarcodeScanDialog } from '../foods/FoodBarcodeScanDialog';
 import { useEnqueueFoodPhotoScanMutation } from './foodPhotoScans.query';
 import { FOOD_PHOTO_SCAN_MAX_PHOTOS } from './foodPhotoScans.validation';
@@ -43,6 +45,8 @@ export function PhotoScanForm({ date, initialBarcode, log, onDirty, onLeaving }:
   const [barcode, setBarcode] = useState(initialBarcode ?? '');
   const [grams, setGrams] = useState<number | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [barcodeOwner, setBarcodeOwner] = useState<CalorieFood | null>(null);
 
   const knownFood =
     lookupMutation.data?.status === 'found' && lookupMutation.variables?.data.barcode === barcode
@@ -59,7 +63,6 @@ export function PhotoScanForm({ date, initialBarcode, log, onDirty, onLeaving }:
   }
 
   function leave(search: { date: string; foodId?: string }) {
-    onLeaving();
     void navigate({
       replace: true,
       search,
@@ -68,30 +71,56 @@ export function PhotoScanForm({ date, initialBarcode, log, onDirty, onLeaving }:
     });
   }
 
-  function openKnownFood() {
-    if (!knownFood) return;
-    queryClient.setQueryData(calorieFoodQueryOptions(knownFood.id).queryKey, knownFood);
-    leave({ date, foodId: knownFood.id });
+  function openFood(food: CalorieFood) {
+    // With photos taken, the unsaved-changes guard asks before they are dropped.
+    if (shots.length === 0) onLeaving();
+    queryClient.setQueryData(calorieFoodQueryOptions(food.id).queryKey, food);
+    leave({ date, foodId: food.id });
   }
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  /** The page leaves right after sending, so a taken barcode must be resolved before that. */
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!ready || checking) return;
+    const owner = barcode ? (knownFood ?? (await findBarcodeOwner(barcode))) : null;
+    if (owner) setBarcodeOwner(owner);
+    else send();
+  }
+
+  async function findBarcodeOwner(value: string) {
+    setChecking(true);
+    try {
+      const result = await lookupMutation.mutateAsync({ data: { barcode: value } });
+      return result.status === 'found' ? result.food : null;
+    } catch {
+      // A failed check must not block sending: a taken barcode is then left with its product.
+      return null;
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  function send(choice?: BarcodeTakenChoice) {
     const [cover] = shots;
-    if (!ready || !cover) return;
+    if (!cover) return;
+    const withoutBarcode = choice === 'withoutBarcode';
     enqueueMutation.mutate({
-      barcode: barcode || undefined,
+      // The owner's own spelling, so the worker finds it despite different GTIN padding.
+      barcode: withoutBarcode ? undefined : barcodeOwner?.barcode || barcode || undefined,
+      barcodeOwnerAction: withoutBarcode ? undefined : choice,
       date,
       grams: log && grams ? Math.round(grams) : undefined,
       photos: shots.map((shot) => shot.file),
       // A separate URL, because this form releases its own previews when it unmounts.
       previewUrl: URL.createObjectURL(cover.file),
     });
+    onLeaving();
     leave({ date });
   }
 
   return (
     <Card as='section'>
-      <form className={css.form} onSubmit={submit}>
+      <form className={css.form} onSubmit={(event) => void submit(event)}>
         <PhotoShots
           maxCount={FOOD_PHOTO_SCAN_MAX_PHOTOS}
           onAdd={(files) => {
@@ -126,11 +155,11 @@ export function PhotoScanForm({ date, initialBarcode, log, onDirty, onLeaving }:
           <div aria-live='polite' className={css.known}>
             <span>
               {t({
-                en: `Already in products: ${knownFood.name}`,
-                pl: `Już w produktach: ${knownFood.name}`,
+                en: `This barcode has: ${knownFood.name}`,
+                pl: `Ten kod ma już: ${knownFood.name}`,
               })}
             </span>
-            <Btn onClick={openKnownFood} size='sm' type='button' variant='white'>
+            <Btn onClick={() => openFood(knownFood)} size='sm' type='button' variant='white'>
               {t({ en: 'Use it', pl: 'Użyj' })}
             </Btn>
           </div>
@@ -151,6 +180,7 @@ export function PhotoScanForm({ date, initialBarcode, log, onDirty, onLeaving }:
         <Btn
           className={css.submit}
           disabled={!ready}
+          loading={checking}
           icon={<SparklesIcon aria-hidden='true' />}
           type='submit'
         >
@@ -168,6 +198,12 @@ export function PhotoScanForm({ date, initialBarcode, log, onDirty, onLeaving }:
           lookup(scanned);
         }}
         open={scanning}
+      />
+      <BarcodeTakenDialog
+        food={barcodeOwner}
+        onChoose={send}
+        onClose={() => setBarcodeOwner(null)}
+        onUseExisting={openFood}
       />
     </Card>
   );

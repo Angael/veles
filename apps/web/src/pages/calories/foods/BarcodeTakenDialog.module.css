@@ -1,0 +1,28 @@
+.food {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  align-items: center;
+  column-gap: var(--space-md);
+
+  & > strong {
+    align-self: end;
+    color: var(--c-text-strong);
+  }
+
+  & > span {
+    align-self: start;
+  }
+}
+
+.image {
+  grid-row: span 2;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.choices {
+  display: grid;
+  gap: var(--space-sm);
+}
