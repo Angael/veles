@@ -1,0 +1,1 @@
+ALTER TABLE "food_photo_scan" ADD COLUMN "barcode_owner_action" text;
