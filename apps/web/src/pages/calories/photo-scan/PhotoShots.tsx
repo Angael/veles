@@ -17,7 +17,7 @@ type Props = {
 /** A big camera/gallery prompt at first, then a grid of the added photos with a tile for one more. */
 export function PhotoShots({ maxCount, onAdd, onRemove, processing, shots }: Props) {
   const { t } = useI18n();
-  const photoSource = usePhotoSource({ multiple: true, onFiles: onAdd });
+  const photoSource = usePhotoSource({ inAppCamera: true, multiple: true, onFiles: onAdd });
   const empty = shots.length === 0 && processing === 0;
 
   return (

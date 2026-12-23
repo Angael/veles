@@ -1,9 +1,12 @@
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
+import { CameraCapture } from '@/components/ui/camera/CameraCapture';
 import css from './usePhotoSource.module.css';
 
 type PhotoSourceOptions = {
+  /** Takes photos inside the page instead of the system camera app. */
+  inAppCamera?: boolean;
   multiple?: boolean;
-  onFiles: (files: File[]) => void;
+  onFiles: (files: File[]) => void | Promise<void>;
 };
 
 type PhotoSource = {
@@ -20,9 +23,19 @@ type PhotoSource = {
  * with `capture`, the browser opens only the camera; without it, Android opens the system photo
  * picker, which has no camera. So every photo UI shows a camera button and a gallery button.
  */
-export function usePhotoSource({ multiple = false, onFiles }: PhotoSourceOptions): PhotoSource {
+export function usePhotoSource({
+  inAppCamera = false,
+  multiple = false,
+  onFiles,
+}: PhotoSourceOptions): PhotoSource {
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
+  const [capturing, setCapturing] = useState(false);
+
+  function openSystemCamera() {
+    setCapturing(false);
+    cameraRef.current?.click();
+  }
 
   function input(ref: typeof cameraRef, capture?: 'environment') {
     return (
@@ -35,7 +48,7 @@ export function usePhotoSource({ multiple = false, onFiles }: PhotoSourceOptions
         onChange={(event) => {
           const files = Array.from(event.currentTarget.files ?? []);
           event.currentTarget.value = '';
-          if (files.length > 0) onFiles(files);
+          if (files.length > 0) void onFiles(files);
         }}
         ref={ref}
         tabIndex={-1}
@@ -50,9 +63,18 @@ export function usePhotoSource({ multiple = false, onFiles }: PhotoSourceOptions
       <>
         {input(cameraRef, 'environment')}
         {input(galleryRef)}
+        {inAppCamera ? (
+          <CameraCapture
+            multiple={multiple}
+            onOpenChange={setCapturing}
+            onPhoto={(photo) => void onFiles([photo])}
+            onSystemCamera={openSystemCamera}
+            open={capturing}
+          />
+        ) : null}
       </>
     ),
-    openCamera: () => cameraRef.current?.click(),
+    openCamera: inAppCamera ? () => setCapturing(true) : openSystemCamera,
     openGallery: () => galleryRef.current?.click(),
   };
 }

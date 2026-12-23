@@ -53,6 +53,7 @@ The default is `z-ai/glm-5.3-flash` on OpenRouter. It accepts image input and is
 ### Pipeline
 
 1. **Browser:** makes each photo smaller (max 1600 px JPEG) right after it is taken. The upload runs in the background, and mutation state drives the first pending row.
+   The camera button opens a camera inside the page with the scanner's saved camera, because Android can kill the browser while the system camera app is in front. Unfinished products (photos, barcode, amount, manual fields) stay in IndexedDB for 24 hours, until the server accepts them or the user discards them. After a restart or a failed upload, a toast leads back to the form (`foodDraftStore.ts`, `FoodDraftNotice.tsx`).
 2. **Server (`enqueueFoodPhotoScan`):**
    - The form resolves a taken barcode before it sends, so the server always queues the photos. It checks the daily limit, stores the photos in R2 (max 1600 px WebP), and inserts a `food_photo_scan` row with status `pending`.
 3. **Worker (`food-photo-scan.ts`, every 2 s):**
@@ -101,7 +102,7 @@ Worker env (also in `compose.yaml` and `.env.example`):
 - There is no review step: a misread label (per serving vs per 100 g) goes straight into the log. The user must fix it by hand.
 - AI-created products are shared with all users.
 - Photos are stored as 1600 px WebP. Very small label text may be hard to read, and not every model accepts WebP.
-- Locking the phone or closing the tab during the upload can lose that product.
+- If the app dies during the upload after the server accepted the photos, the draft is offered again. Sending it twice creates two products.
 - A product without a barcode cannot be matched, so scanning it twice creates two catalog products.
 - No MCP tool: agents cannot send photos. Finished scans are normal food logs, so MCP reads them already.
 

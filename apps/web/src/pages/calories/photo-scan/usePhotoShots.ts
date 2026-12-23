@@ -1,20 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
-import { shrinkPhoto } from './photoScanFiles';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { shrinkPhoto } from '@/lib/shrinkPhoto';
 
 export type PhotoShot = { file: File; id: number; url: string };
 
 /**
- * Keeps the photos taken so far. Each one is shrunk right away, so many camera files do not
- * fill the phone's memory; previews are released when the form goes away.
+ * Keeps the photos taken so far, starting with a draft's. Each one is shrunk right away, one at a
+ * time, so camera files do not fill the phone's memory; previews are released with the form.
  */
-export function usePhotoShots(maxCount: number) {
+export function usePhotoShots(maxCount: number, initialFiles: File[]) {
   const [shots, setShots] = useState<PhotoShot[]>([]);
   const [processing, setProcessing] = useState(0);
   const nextId = useRef(0);
   const urls = useRef(new Set<string>());
 
+  const queue = useRef(Promise.resolve());
+
+  function toShot(file: File): PhotoShot {
+    const url = URL.createObjectURL(file);
+    urls.current.add(url);
+    return { file, id: nextId.current++, url };
+  }
+
+  const restore = useEffectEvent(() => {
+    if (initialFiles.length > 0) setShots(initialFiles.map(toShot));
+  });
+
   useEffect(() => {
     const ownedUrls = urls.current;
+    restore();
     return () => {
       for (const url of ownedUrls) URL.revokeObjectURL(url);
       ownedUrls.clear();
@@ -24,16 +37,16 @@ export function usePhotoShots(maxCount: number) {
   async function add(files: File[]) {
     const accepted = files.slice(0, Math.max(0, maxCount - shots.length - processing));
     setProcessing((count) => count + accepted.length);
-    await Promise.all(
-      accepted.map(async (original) => {
+    // A photo can arrive while earlier ones are still being shrunk, so all calls share one queue.
+    queue.current = queue.current.then(async () => {
+      for (const original of accepted) {
         const file = await shrinkPhoto(original);
-        const url = URL.createObjectURL(file);
-        urls.current.add(url);
-        const id = nextId.current++;
-        setShots((current) => [...current, { file, id, url }]);
+        const shot = toShot(file);
+        setShots((current) => [...current, shot]);
         setProcessing((count) => count - 1);
-      }),
-    );
+      }
+    });
+    await queue.current;
   }
 
   function remove(shot: PhotoShot) {

@@ -1,5 +1,7 @@
 import { queryOptions, useMutation, useMutationState } from '@tanstack/react-query';
 import type { BarcodeOwnerAction } from '@veles/db/food-barcode-owner';
+import { deleteFoodDraft, setFoodDraftSending } from '../foods/foodDraftStore';
+import { foodDraftKey } from '../foods/foodDraft.query';
 import {
   deleteFoodPhotoScan,
   enqueueFoodPhotoScan,
@@ -29,6 +31,8 @@ type EnqueueVariables = {
   barcode?: string;
   barcodeOwnerAction?: BarcodeOwnerAction;
   date: string;
+  /** Draft kept on the device until the server has the photos. */
+  draftId: string;
   grams?: number;
   photos: File[];
   /** Object URL for the pending row; released when the upload ends. */
@@ -51,9 +55,21 @@ export function useEnqueueFoodPhotoScanMutation() {
       for (const photo of photos) formData.append('photos', photo);
       return enqueueFoodPhotoScan({ data: formData });
     },
+    onMutate: ({ draftId }, context) => {
+      setFoodDraftSending(draftId, true);
+      // A draft restored earlier is still cached, and would be offered while it uploads.
+      context.client.setQueriesData({ queryKey: foodDraftKey }, null);
+    },
+    // Offers the draft again, because the form is already closed.
+    onError: (_error, { draftId }, _onMutateResult, context) => {
+      setFoodDraftSending(draftId, false);
+      return context.client.invalidateQueries({ queryKey: foodDraftKey });
+    },
     // Waiting for the refetch keeps the optimistic row until the server row replaces it.
-    onSuccess: (_data, _variables, _onMutateResult, context) =>
-      context.client.invalidateQueries({ queryKey: foodPhotoScansKey }),
+    onSuccess: (_data, { draftId }, _onMutateResult, context) => {
+      deleteFoodDraft(draftId);
+      return context.client.invalidateQueries({ queryKey: foodPhotoScansKey });
+    },
     onSettled: (_data, _error, variables) => URL.revokeObjectURL(variables.previewUrl),
   });
 }

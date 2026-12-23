@@ -3,6 +3,7 @@ import { CameraIcon, ImageIcon, ImagesIcon, Trash2Icon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Btn } from '@/components/ui/btn/Btn';
 import { usePhotoSource } from '@/components/ui/photo-source/usePhotoSource';
+import { shrinkPhoto } from '@/lib/shrinkPhoto';
 import css from './PhotoPicker.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
@@ -21,35 +22,6 @@ type PhotoPickerProps = {
   value: PhotoPickerValue;
 };
 
-/** Decode away from the image element and display only a small preview of the camera file. */
-async function preparePreview(photo: File, signal: AbortSignal, onReady: (url: string) => void) {
-  try {
-    const bitmap = await createImageBitmap(photo, {
-      resizeWidth: 640,
-      resizeQuality: 'medium',
-    });
-    try {
-      if (signal.aborted) return;
-      const canvas = document.createElement('canvas');
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
-      const context = canvas.getContext('2d');
-      if (!context) return;
-      context.drawImage(bitmap, 0, 0);
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, 'image/webp', 0.8),
-      );
-      if (!blob) return;
-      signal.throwIfAborted();
-      onReady(URL.createObjectURL(blob));
-    } finally {
-      bitmap.close();
-    }
-  } catch {
-    // A failed preview must not prevent uploading the original photo.
-  }
-}
-
 /** Keeps a single image local until its owner submits the surrounding form. */
 export function PhotoPicker({
   allowUpload = true,
@@ -61,8 +33,10 @@ export function PhotoPicker({
 }: PhotoPickerProps) {
   const { t } = useI18n();
   const photoSource = usePhotoSource({
-    onFiles: ([photo]) => {
-      if (photo) onChange({ imageAction: 'replace', photo });
+    inAppCamera: true,
+    onFiles: async ([photo]) => {
+      // A full camera file as a preview would take 50+ MB of the phone's memory.
+      if (photo) onChange({ imageAction: 'replace', photo: await shrinkPhoto(photo) });
     },
   });
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -74,18 +48,9 @@ export function PhotoPicker({
       return;
     }
 
-    const controller = new AbortController();
-    let objectUrl: string | null = null;
-    setPreviewUrl(null);
-
-    void preparePreview(value.photo, controller.signal, (url) => {
-      objectUrl = url;
-      setPreviewUrl(url);
-    });
-    return () => {
-      controller.abort();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
+    const url = URL.createObjectURL(value.photo);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
   }, [value.imageAction, value.photo]);
 
   return (
@@ -106,10 +71,9 @@ export function PhotoPicker({
           </div>
         )}
         <div aria-live='polite' className={css.status}>
-          {value.photo?.name ??
-            (visibleUrl
-              ? t({ en: 'Photo added', pl: 'Dodano zdjęcie' })
-              : t({ en: 'Ready for a photo', pl: 'Gotowe na zdjęcie' }))}
+          {visibleUrl
+            ? t({ en: 'Photo added', pl: 'Dodano zdjęcie' })
+            : t({ en: 'Ready for a photo', pl: 'Gotowe na zdjęcie' })}
         </div>
         <div className={css.actions}>
           {allowUpload ? (

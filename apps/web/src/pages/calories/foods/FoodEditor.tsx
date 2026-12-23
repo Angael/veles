@@ -14,7 +14,8 @@ import { TextInput } from '@/components/ui/text-input/TextInput';
 import { TypedForm } from '@/components/ui/typed-form/TypedForm';
 import { TypedFormData } from '@/components/ui/typed-form/TypedFormData';
 import { BarcodeIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { ManualFoodDraft } from './foodDraftStore';
 import { FoodBarcodeScanDialog } from './FoodBarcodeScanDialog';
 import css from '../CalorieFlows.module.css';
 import { getFoodBarcode } from '@/lib/foodBarcode';
@@ -36,39 +37,66 @@ export type FoodEditorValue = {
 } & ImageFields;
 
 type Props = {
+  /** Unfinished input to continue with; only for new products. */
+  draft?: ManualFoodDraft;
   food?: CalorieFood;
   errorMsg?: string;
   initialBarcode?: string;
   initialName?: string;
   /** Called on every edit, for unsaved-changes guards. */
   onDirty: () => void;
+  onDraftChange?: (draft: ManualFoodDraft) => void;
   pending: boolean;
   submitLabel: string;
   onSubmit: (value: FoodEditorValue) => Promise<void>;
 };
 
 export function FoodEditor({
+  draft,
   errorMsg,
   food,
   initialBarcode,
   initialName,
   onDirty,
+  onDraftChange,
   onSubmit,
   pending,
   submitLabel,
 }: Props) {
   const { t } = useI18n();
   const showExtraNutrients = useShowExtraNutrients();
-  const [photo, setPhoto] = useState<PhotoPickerValue>({ imageAction: 'keep' });
-  const [unit, setUnit] = useState<FoodProductUnit>(food?.unit ?? 'package');
-  const [barcode, setBarcode] = useState(food?.barcode ?? initialBarcode ?? '');
+  const [photo, setPhoto] = useState<PhotoPickerValue>(
+    draft?.photo ? { imageAction: 'replace', photo: draft.photo } : { imageAction: 'keep' },
+  );
+  const [unit, setUnit] = useState<FoodProductUnit>(food?.unit ?? draft?.unit ?? 'package');
+  const [barcode, setBarcode] = useState(
+    food?.barcode ?? draft?.fields.barcode ?? initialBarcode ?? '',
+  );
   const [scanning, setScanning] = useState(false);
+
+  const formRef = useRef<HTMLFormElement>(null);
+
+  /** Waits for React to write the new values into the form's hidden number inputs. */
+  function reportChange(changes: Partial<Pick<ManualFoodDraft, 'photo' | 'unit'>> = {}) {
+    onDirty();
+    setTimeout(() => {
+      if (!formRef.current || !onDraftChange) return;
+      const fields: ManualFoodDraft['fields'] = {};
+      for (const [name, value] of new FormData(formRef.current)) {
+        if (typeof value === 'string') fields[name] = value;
+      }
+      onDraftChange({ fields, photo: photo.photo, unit, ...changes });
+    });
+  }
+
+  const draftNumber = (name: string) =>
+    draft?.fields[name] ? Number(draft.fields[name]) : undefined;
 
   function handleScan(scanned: string) {
     setBarcode(scanned);
     setScanning(false);
     // A value set from code fires no change event on the form.
-    onDirty();
+    reportChange();
   }
 
   async function handleSubmit(formData: TypedFormData) {
@@ -93,11 +121,16 @@ export function FoodEditor({
       <TypedForm
         className={css.form}
         errorMsg={errorMsg}
-        onChange={onDirty}
+        onChange={() => reportChange()}
         onSubmit={handleSubmit}
+        ref={formRef}
       >
         <Label text={t({ en: 'Food name', pl: 'Nazwa produktu' })}>
-          <TextInput defaultValue={food?.name ?? initialName} name='name' required />
+          <TextInput
+            defaultValue={food?.name ?? draft?.fields.name ?? initialName}
+            name='name'
+            required
+          />
         </Label>
         <div className={css.grid}>
           <Label text={t({ en: 'Unit', pl: 'Jednostka' })}>
@@ -106,13 +139,17 @@ export function FoodEditor({
               onValueChange={(value) => {
                 if (!value) return;
                 setUnit(value);
-                onDirty();
+                reportChange({ unit: value });
               }}
               value={unit}
             />
           </Label>
           <Label text={t(foodUnitSizeLabel(unit))}>
-            <NumberInput defaultValue={food?.productSizeGrams ?? undefined} min={1} name='size' />
+            <NumberInput
+              defaultValue={food?.productSizeGrams ?? draftNumber('size')}
+              min={1}
+              name='size'
+            />
           </Label>
         </div>
         <Label text={t({ en: 'Barcode', pl: 'Kod kreskowy' })}>
@@ -139,13 +176,13 @@ export function FoodEditor({
         </Label>
         <KcalMacrosForm
           defaultValues={{
-            kcal: food?.kcalPer100g,
-            protein: food?.proteinPer100g,
-            fat: food?.fatPer100g,
-            carbs: food?.carbsPer100g,
-            saturatedFat: food?.saturatedFatPer100g,
-            salt: food?.saltPer100g,
-            fiber: food?.fiberPer100g,
+            kcal: food ? food.kcalPer100g : draftNumber('kcal'),
+            protein: food ? food.proteinPer100g : draftNumber('protein'),
+            fat: food ? food.fatPer100g : draftNumber('fat'),
+            carbs: food ? food.carbsPer100g : draftNumber('carbs'),
+            saturatedFat: food ? food.saturatedFatPer100g : draftNumber('saturatedFat'),
+            salt: food ? food.saltPer100g : draftNumber('salt'),
+            fiber: food ? food.fiberPer100g : draftNumber('fiber'),
           }}
           extraNutrients={showExtraNutrients ? 'shown' : 'hidden'}
           isPer100
@@ -156,7 +193,7 @@ export function FoodEditor({
           existingUrl={food?.imageUrl}
           onChange={(next) => {
             setPhoto(next);
-            onDirty();
+            reportChange({ photo: next.photo });
           }}
           value={photo}
         />
