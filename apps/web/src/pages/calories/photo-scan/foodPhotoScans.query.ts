@@ -54,7 +54,11 @@ export function useEnqueueFoodPhotoScanMutation() {
       for (const photo of photos) formData.append('photos', photo);
       return enqueueFoodPhotoScan({ data: formData });
     },
-    onMutate: ({ draftId }) => setFoodDraftSending(draftId, true),
+    onMutate: ({ draftId }, context) => {
+      setFoodDraftSending(draftId, true);
+      // A draft restored earlier is still cached, and would be offered while it uploads.
+      context.client.setQueriesData({ queryKey: foodDraftKey }, null);
+    },
     // Offers the draft again, because the form is already closed.
     onError: (_error, { draftId }, _onMutateResult, context) => {
       setFoodDraftSending(draftId, false);
