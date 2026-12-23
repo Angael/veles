@@ -17,18 +17,22 @@ type Props = {
   barcode?: string;
   date: string;
   log: boolean;
+  manual: boolean;
   name?: string;
   restored: FoodDraft | null;
   userId: string;
 };
 
 /** Creates a product from photos or by hand; a typed name means the user is already typing. */
-export function CreateFoodForms({ barcode, date, log, name, restored, userId }: Props) {
+export function CreateFoodForms({ barcode, date, log, manual, name, restored, userId }: Props) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const createMutation = useCreateFoodProductMutation();
-  const [mode, setMode] = useState(restored?.mode ?? (name ? 'manual' : 'photos'));
-  const draft = useFoodDraftWriter({ date, entry: { barcode, name }, log, mode, userId }, restored);
+  const [mode, setMode] = useState(restored?.mode ?? (manual || name ? 'manual' : 'photos'));
+  const draft = useFoodDraftWriter(
+    { date, entry: { barcode, manual, name }, log, mode, userId },
+    restored,
+  );
   const { markDirty, markSaved } = useUnsavedChangesGuard({ onDiscard: draft.discard });
 
   useEffect(() => {

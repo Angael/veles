@@ -47,7 +47,7 @@ The default is `z-ai/glm-5.3-flash` on OpenRouter. It accepts image input and is
 2. The user takes up to 6 photos of anything readable. The phone camera opens directly (`capture="environment"`).
 3. The user scans or types a barcode (optional). A known barcode offers the existing product. If the user sends the photos anyway, a dialog asks: use the existing product, add the new one without the barcode, move the barcode to the new one, or replace and delete the old one.
 4. On the logging path only (`log=true`), the user types the eaten grams.
-5. The page returns to the log at once. A pending row with the user's photo appears and animates. When the AI finishes, the row becomes a normal log entry and the kcal total counts up. If it fails, the row shows Retry and Delete.
+5. The page returns to the log at once. A pending row with the user's photo appears and animates. When the AI finishes, the row becomes a normal log entry and the kcal total counts up. If it fails, the row shows the reason, Retry, Enter by hand, and Delete.
 6. Without an amount, the row says "Adding product" and ends with a toast.
 
 ### Pipeline
@@ -66,14 +66,16 @@ The default is `z-ai/glm-5.3-flash` on OpenRouter. It accepts image input and is
 ### Cost control
 
 - Barcode match first in the form, so a known product costs nothing unless the user adds a new one.
-- Smaller photos, max 6 per product, one request per product (two with web search), `max_tokens: 400`.
+- Smaller photos, max 6 per product, one request per product (two with web search), low reasoning effort.
 - Web search only when the photos show no readable nutrition table.
 - Each result becomes a catalog product, so the same barcode never needs AI again.
 - Limit: 30 scans per user per 24 h (`FOOD_PHOTO_SCANS_PER_DAY`).
 
 ### Failures
 
-- The worker tries a scan up to 3 times. If the model says the photos show no food, it stops at once.
+- The worker tries a scan up to 5 times and waits 5 s, 15 s, 45 s, and 135 s between attempts. It stops at once when a retry cannot help: no food in the photos, missing photos, or a refused AI account.
+- The log row shows the reason, the attempt number, and the time to the next attempt. A failed row offers Retry, Enter by hand, and Delete.
+- The `error` column stores `<failure>: <detail>`. It stays after a later success, so you can see why a scan needed more attempts.
 - A scan left in `processing` for 5 minutes (worker crash) goes back to `pending`.
 - On shutdown, the active scan goes back to `pending` without using an attempt.
 - The model answer is parsed leniently (JSON inside text or code fences), because not all models follow JSON mode.

@@ -64,6 +64,8 @@ overrides:
   cross-spawn: 7.1.2
   engine.io: 6.6.13
   ws: 8.23.1
+  domutils: 4.1.0
+  es-toolkit: 1.53.1
 
 auditConfig:
   ignoreGhsas:

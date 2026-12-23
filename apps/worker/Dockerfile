@@ -2,7 +2,7 @@ FROM node:26.12.1-alpine
 
 ENV NODE_ENV=production
 
-RUN npm install -g pnpm@12.3.4
+RUN npm install -g pnpm@12.10.0
 
 WORKDIR /app
 

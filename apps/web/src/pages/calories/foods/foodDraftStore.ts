@@ -16,7 +16,7 @@ export type FoodDraft = {
   savedAt: number;
   date: string;
   /** What the page was opened with, so a reload of the same page finds its draft. */
-  entry: { barcode?: string; name?: string };
+  entry: { barcode?: string; manual: boolean; name?: string };
   log: boolean;
   manual?: ManualFoodDraft;
   mode: 'manual' | 'photos';

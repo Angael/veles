@@ -1,14 +1,20 @@
 import { GetObjectCommand, type S3Client } from '@aws-sdk/client-s3';
 import type { createDatabaseConnection } from '@veles/db';
 import { deleteReplacedFoodProduct, detachFoodBarcode } from '@veles/db/food-barcode-owner';
+import {
+  type FoodPhotoScanFailure,
+  foodPhotoScanMaxAttempts,
+  foodPhotoScanRetryDelaySeconds,
+  formatFoodPhotoScanError,
+} from '@veles/db/food-photo-scan-retry';
 import { foodLogs, foodPhotoScans, foodProducts, uploadObjects } from '@veles/db/schema';
-import { and, asc, eq, inArray, lt, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, lt, lte, or, sql } from 'drizzle-orm';
 import {
   type AiConfig,
   analyzeFoodPhotos,
   type FoodPhotoImage,
-  FoodPhotoRejectedError,
   type FoodPhotoResult,
+  FoodPhotoScanError,
 } from './food-photo-ai.ts';
 import { errorMessage } from './job.ts';
 
@@ -16,7 +22,8 @@ type Database = ReturnType<typeof createDatabaseConnection>['db'];
 type Scan = typeof foodPhotoScans.$inferSelect;
 type ScanPhoto = FoodPhotoImage & { id: string };
 
-const maxAttempts = 3;
+/** Retrying the same photos cannot help with these. */
+const finalFailures = new Set<FoodPhotoScanFailure>(['noFood', 'noPhotos', 'account']);
 /** A scan stuck in `processing` this long belongs to a worker that died; it is retried. */
 const staleProcessingMs = 5 * 60 * 1000;
 
@@ -25,22 +32,39 @@ const optionalHundredths = (value: number | null) => (value === null ? null : hu
 
 /** Processes queued photo scans one by one until the queue is empty or the worker stops. */
 export function createFoodPhotoScanner(db: Database, s3: S3Client, ai: AiConfig) {
-  /** Locks the oldest pending scan, so two workers never analyze the same photos. */
+  /** Locks the oldest pending scan that is due, so two workers never analyze the same photos. */
   async function claimNextScan() {
     return db.transaction(async (tx) => {
+      const now = Date.now();
       await tx
         .update(foodPhotoScans)
         .set({ status: 'pending', updatedAt: new Date() })
         .where(
           and(
             eq(foodPhotoScans.status, 'processing'),
-            lt(foodPhotoScans.updatedAt, new Date(Date.now() - staleProcessingMs)),
+            lt(foodPhotoScans.updatedAt, new Date(now - staleProcessingMs)),
           ),
         );
       const [scan] = await tx
         .select()
         .from(foodPhotoScans)
-        .where(eq(foodPhotoScans.status, 'pending'))
+        .where(
+          and(
+            eq(foodPhotoScans.status, 'pending'),
+            or(
+              ...Array.from({ length: foodPhotoScanMaxAttempts }, (_, attempts) =>
+                and(
+                  eq(foodPhotoScans.attempts, attempts),
+                  lte(
+                    foodPhotoScans.updatedAt,
+                    new Date(now - foodPhotoScanRetryDelaySeconds(attempts) * 1000),
+                  ),
+                ),
+              ),
+              gte(foodPhotoScans.attempts, foodPhotoScanMaxAttempts),
+            ),
+          ),
+        )
         .orderBy(asc(foodPhotoScans.createdAt))
         .limit(1)
         .for('update', { skipLocked: true });
@@ -79,7 +103,7 @@ export function createFoodPhotoScanner(db: Database, s3: S3Client, ai: AiConfig)
       photos.push({ dataUrl: `data:${asset.mimeType ?? 'image/webp'};base64,${base64}`, id });
     }
 
-    if (photos.length === 0) throw new FoodPhotoRejectedError('Photos are missing');
+    if (photos.length === 0) throw new FoodPhotoScanError('noPhotos', 'Photos are missing');
     return photos;
   }
 
@@ -150,7 +174,6 @@ export function createFoodPhotoScanner(db: Database, s3: S3Client, ai: AiConfig)
         .update(foodPhotoScans)
         .set({
           status: 'done',
-          error: null,
           foodLogId,
           photoUploadObjectIds: [coverPhotoId],
           updatedAt: new Date(),
@@ -164,9 +187,9 @@ export function createFoodPhotoScanner(db: Database, s3: S3Client, ai: AiConfig)
       const photos = await loadImages(scan, signal);
       const result = await analyzeFoodPhotos(ai, photos, signal);
       const cover = photos[result.coverPhotoIndex] ?? photos[0];
-      if (!cover) throw new FoodPhotoRejectedError('Photos are missing');
+      if (!cover) throw new FoodPhotoScanError('noPhotos', 'Photos are missing');
       await saveResult(scan, result, cover.id);
-      console.info('food photo scan done', { id: scan.id });
+      console.info('food photo scan done', { id: scan.id, attempts: scan.attempts });
     } catch (error) {
       if (signal.aborted) {
         // Shutdown: give the attempt back so the next start retries it.
@@ -176,13 +199,20 @@ export function createFoodPhotoScanner(db: Database, s3: S3Client, ai: AiConfig)
           .where(eq(foodPhotoScans.id, scan.id));
         return;
       }
-      const final = error instanceof FoodPhotoRejectedError || scan.attempts >= maxAttempts;
-      console.error('food photo scan failed', { id: scan.id, error: errorMessage(error), final });
+      const failure = error instanceof FoodPhotoScanError ? error.failure : 'other';
+      const final = finalFailures.has(failure) || scan.attempts >= foodPhotoScanMaxAttempts;
+      console.error('food photo scan failed', {
+        id: scan.id,
+        attempts: scan.attempts,
+        error: errorMessage(error),
+        failure,
+        final,
+      });
       await db
         .update(foodPhotoScans)
         .set({
           status: final ? 'failed' : 'pending',
-          error: errorMessage(error).slice(0, 500),
+          error: formatFoodPhotoScanError(failure, errorMessage(error)),
           updatedAt: new Date(),
         })
         .where(eq(foodPhotoScans.id, scan.id));

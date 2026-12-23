@@ -8,6 +8,7 @@ export const Route = createFileRoute('/_authenticated/calories_/foods_/new')({
     'barcode?': 'string',
     'date?': 'string',
     'log?': 'boolean',
+    'manual?': 'boolean',
     'name?': 'string',
   }),
   component: Component,
@@ -29,6 +30,7 @@ function Component() {
       barcode={search.barcode}
       date={normalizeCalorieDate(search.date)}
       log={search.log ?? false}
+      manual={search.manual ?? false}
       name={search.name}
       userId={user.id}
     />

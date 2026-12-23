@@ -5,25 +5,30 @@ import { foodDraftKey } from './foodDraft.query';
 
 type Entry = FoodDraft['entry'];
 
-/** A plain visit continues any draft; one opened for a barcode or name continues only its own. */
+/** A plain visit continues any draft; one opened for a barcode, a name or by hand only its own. */
 function belongsToEntry(draft: FoodDraft, entry: Entry) {
-  if (!entry.barcode && !entry.name) return true;
-  return draft.entry.barcode === entry.barcode && draft.entry.name === entry.name;
+  if (!entry.barcode && !entry.name && !entry.manual) return true;
+  return (
+    draft.entry.barcode === entry.barcode &&
+    draft.entry.manual === entry.manual &&
+    draft.entry.name === entry.name
+  );
 }
 
 /** Loads the draft this visit continues: `undefined` while reading, `null` when there is none. */
-export function useRestoredFoodDraft(userId: string, { barcode, name }: Entry) {
+export function useRestoredFoodDraft(userId: string, { barcode, manual, name }: Entry) {
   const [draft, setDraft] = useState<FoodDraft | null>();
 
   useEffect(() => {
     let cancelled = false;
     void loadFoodDraft(userId).then((loaded) => {
-      if (!cancelled) setDraft(loaded && belongsToEntry(loaded, { barcode, name }) ? loaded : null);
+      if (!cancelled)
+        setDraft(loaded && belongsToEntry(loaded, { barcode, manual, name }) ? loaded : null);
     });
     return () => {
       cancelled = true;
     };
-  }, [barcode, name, userId]);
+  }, [barcode, manual, name, userId]);
 
   return draft;
 }
