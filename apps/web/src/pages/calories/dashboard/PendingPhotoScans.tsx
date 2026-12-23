@@ -54,19 +54,19 @@ export function PendingPhotoScans({ date, logIds }: Props) {
     <List aria-label={t({ en: 'Products from photos', pl: 'Produkty ze zdjęć' })} as='ol'>
       {visibleScans.map((scan) => (
         <PhotoScanRow
+          date={date}
           grams={scan.grams}
           imageUrl={scan.imageUrl}
           key={scan.id}
-          scanId={scan.id}
-          status={scan.status}
+          scan={scan}
         />
       ))}
       {uploads.map((upload) => (
         <PhotoScanRow
+          date={date}
           grams={upload.grams ?? null}
           imageUrl={upload.previewUrl}
           key={`upload-${upload.id}`}
-          status='uploading'
         />
       ))}
     </List>

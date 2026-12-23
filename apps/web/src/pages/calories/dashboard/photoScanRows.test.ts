@@ -10,10 +10,14 @@ import {
 
 const logId = 'log-1';
 const working = (status: 'pending' | 'processing' = 'pending'): FoodPhotoScan => ({
+  attempts: 0,
+  barcode: null,
+  failure: null,
   foodLogId: null,
   grams: 50,
   id: 'scan-1',
   imageUrl: null,
+  retryInSeconds: null,
   status,
 });
 const done = (foodLogId: string | null = logId): FoodPhotoScan => ({

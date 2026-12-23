@@ -11,15 +11,15 @@ import { TabsList, TabsPanel, TabsRoot, TabsTab } from '@/components/ui/tabs/Tab
 import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
-type Props = { barcode?: string; date: string; log: boolean; name?: string };
+type Props = { barcode?: string; date: string; log: boolean; manual: boolean; name?: string };
 
 /** Creates a product from photos or by hand; a typed name means the user is already typing. */
-export function CreateFoodPage({ barcode, date, log, name }: Props) {
+export function CreateFoodPage({ barcode, date, log, manual, name }: Props) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const createMutation = useCreateFoodProductMutation();
   const { markDirty, markSaved } = useUnsavedChangesGuard();
-  const [mode, setMode] = useState<'manual' | 'photos'>(name ? 'manual' : 'photos');
+  const [mode, setMode] = useState<'manual' | 'photos'>(manual || name ? 'manual' : 'photos');
 
   const [barcodeTaken, setBarcodeTaken] = useState<{
     food: CalorieFood;
