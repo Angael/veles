@@ -1,4 +1,5 @@
 import { type } from 'arktype';
+import { barcodeOwnerActions } from '@veles/db/food-barcode-owner';
 import { foodProductUnits } from '@veles/db/seed/food-products';
 import { dateOnlyType } from '@/lib/dateOnly';
 import { HUNDREDTHS } from '@/lib/nutrition';
@@ -22,9 +23,12 @@ const optionalFoodUnitType = type
   .or('null')
   .or('undefined');
 
+export const barcodeOwnerActionType = type.enumerated(...barcodeOwnerActions).or('undefined');
+
 export const createFoodProductValuesType = type({
   name: nonEmptyTextType,
   'barcode?': optionalNonEmptyTextType,
+  'barcodeOwnerAction?': barcodeOwnerActionType,
   'productSizeGrams?': optionalPositiveAmountType,
   'unit?': optionalFoodUnitType,
   kcalPer100g: nonNegativeAmountType,
@@ -37,10 +41,12 @@ export const createFoodProductValuesType = type({
   'imageAction?': imageActionType,
 });
 
-export const updateFoodProductValuesType = createFoodProductValuesType.merge({
-  id: 'string.uuid',
-  today: dateOnlyType,
-});
+export const updateFoodProductValuesType = createFoodProductValuesType
+  .omit('barcodeOwnerAction')
+  .merge({
+    id: 'string.uuid',
+    today: dateOnlyType,
+  });
 
 export const barcodeInputType = type({ barcode: nonEmptyTextType });
 

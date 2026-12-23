@@ -203,6 +203,8 @@ export const foodPhotoScans = pgTable(
     gramsHundredths: integer('grams_hundredths'),
     /** Barcode the user scanned or typed; the AI product gets it when it is still free. */
     barcode: text('barcode'),
+    /** `BarcodeOwnerAction` for the product that has the barcode; null leaves it alone. */
+    barcodeOwnerAction: text('barcode_owner_action'),
     /** Uploaded photos in shooting order. After success only the product's cover photo stays. */
     photoUploadObjectIds: text('photo_upload_object_ids').array().notNull(),
     /** `pending` → `processing` → `done` or `failed`. */

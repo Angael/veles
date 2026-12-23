@@ -1,5 +1,6 @@
 import { queryOptions, useMutation } from '@tanstack/react-query';
 import { toastManager } from '@/components/ui/toast/toastManager';
+import type { BarcodeOwnerAction } from '@veles/db/food-barcode-owner';
 import type { FoodProductUnit } from '@veles/db/seed/food-products';
 import { todayLocalDate } from '@/lib/dateOnly';
 import {
@@ -76,6 +77,7 @@ type RecordFoodVariables = {
 
 type FoodProductVariables = ImageFields & {
   barcode?: string;
+  barcodeOwnerAction?: BarcodeOwnerAction;
   name: string;
   productSizeGrams?: number;
   unit?: FoodProductUnit;
@@ -88,7 +90,7 @@ type FoodProductVariables = ImageFields & {
   fiberPer100g?: number;
 };
 
-type UpdateFoodProductVariables = FoodProductVariables & {
+type UpdateFoodProductVariables = Omit<FoodProductVariables, 'barcodeOwnerAction'> & {
   id: string;
 };
 

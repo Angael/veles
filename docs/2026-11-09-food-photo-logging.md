@@ -45,7 +45,7 @@ The default is `z-ai/glm-5.3-flash` on OpenRouter. It accepts image input and is
 
 1. Log food menu → **Log from photos**, or **Create a new food**. Both open `/calories/foods/new`, which has **Photos** and **Manual** tabs. Photos is the default unless the user already typed a name.
 2. The user takes up to 6 photos of anything readable. The phone camera opens directly (`capture="environment"`).
-3. The user scans or types a barcode (optional). A known barcode offers the existing product.
+3. The user scans or types a barcode (optional). A known barcode offers the existing product. If the user sends the photos anyway, a dialog asks: use the existing product, add the new one without the barcode, move the barcode to the new one, or replace and delete the old one.
 4. On the logging path only (`log=true`), the user types the eaten grams.
 5. The page returns to the log at once. A pending row with the user's photo appears and animates. When the AI finishes, the row becomes a normal log entry and the kcal total counts up. If it fails, the row shows Retry and Delete.
 6. Without an amount, the row says "Adding product" and ends with a toast.
@@ -54,18 +54,17 @@ The default is `z-ai/glm-5.3-flash` on OpenRouter. It accepts image input and is
 
 1. **Browser:** makes each photo smaller (max 1600 px JPEG) right after it is taken. The upload runs in the background, and mutation state drives the first pending row.
 2. **Server (`enqueueFoodPhotoScan`):**
-   - If the barcode is in the catalog or in Open Food Facts, the server logs it at once, or reports that it exists. No AI call.
-   - Otherwise it checks the daily limit, stores the photos in R2 (max 1600 px WebP), and inserts a `food_photo_scan` row with status `pending`.
+   - The form resolves a taken barcode before it sends, so the server always queues the photos. It checks the daily limit, stores the photos in R2 (max 1600 px WebP), and inserts a `food_photo_scan` row with status `pending`.
 3. **Worker (`food-photo-scan.ts`, every 2 s):**
    - Locks the oldest `pending` scan (`FOR UPDATE SKIP LOCKED`) and sets it to `processing`.
    - Sends all photos in one chat request. The model returns the name, unit, unit weight, nutrition per 100 g, and the best cover photo.
    - If no nutrition table is readable, a second text-only request uses OpenRouter web search to find typical values.
-   - In one transaction: creates a shared catalog product, creates the food log when grams exist, and sets the scan to `done`.
+   - In one transaction: applies the chosen action to the product that has the barcode, creates a shared catalog product, creates the food log when grams exist, and sets the scan to `done`.
 4. **Browser:** the pending list polls every 2 s while something is in progress. A finished scan stays visible until its log entry has loaded, so the swap has no gap.
 
 ### Cost control
 
-- Barcode match first, so known products cost nothing.
+- Barcode match first in the form, so a known product costs nothing unless the user adds a new one.
 - Smaller photos, max 6 per product, one request per product (two with web search), `max_tokens: 400`.
 - Web search only when the photos show no readable nutrition table.
 - Each result becomes a catalog product, so the same barcode never needs AI again.
@@ -80,7 +79,7 @@ The default is `z-ai/glm-5.3-flash` on OpenRouter. It accepts image input and is
 
 ### Data and storage
 
-- `food_photo_scan` stores the user, log date, optional grams, barcode, the list of photos, status, attempts, error, and the created log.
+- `food_photo_scan` stores the user, log date, optional grams, barcode, the action for the product that has it, the list of photos, status, attempts, error, and the created log.
 - Rows stay after success, so the daily limit can count them.
 - On success, only the cover photo stays referenced, so upload cleanup deletes the others. The cover photo is the product image.
 - Upload cleanup treats photos referenced by a scan as used.
