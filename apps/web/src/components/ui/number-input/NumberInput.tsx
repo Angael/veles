@@ -27,17 +27,15 @@ type NumberInputProps = Omit<NumberFieldRootProps, 'className' | 'step'> & {
   suffix?: string;
   /** Hides the −/+ buttons for compact fields where values are typed, e.g. a list of rows. */
   steppers?: boolean;
-  /** Selects the whole value on focus, so typing replaces a prefilled number. */
-  selectOnFocus?: boolean;
 };
 
+/** Number field that selects its whole value on focus, so typing replaces it. Tap again to place the caret. */
 export function NumberInput({
   className,
   inputClassName,
   inputRef,
   enterKeyHint,
   placeholder,
-  selectOnFocus = false,
   size = 'md',
   stepperStep,
   steppers = true,
@@ -107,7 +105,7 @@ export function NumberInput({
             const input = event.currentTarget;
             if (enterKeyHint === undefined) input.enterKeyHint = textFieldEnterKeyHint(input);
             // Base UI and mobile taps place the caret after focus, so select on the next task.
-            if (selectOnFocus) setTimeout(() => input.select());
+            setTimeout(() => input.select());
           }}
           onChange={(event) => {
             const input = event.currentTarget;

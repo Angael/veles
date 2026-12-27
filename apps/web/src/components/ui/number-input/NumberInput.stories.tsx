@@ -11,7 +11,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Also accepts arithmetic such as `10*2`. */
+/** Focus selects the whole value. Also accepts arithmetic such as `10*2`. */
 export const Default: Story = {};
 
 export const WithSuffix: Story = { args: { defaultValue: 78.4, stepperStep: 0.1, suffix: 'kg' } };
