@@ -41,13 +41,7 @@ export function AddFoodDialog({ date, finalFocus, food, onClose, onSaved }: Prop
         className={css.popup}
         style={viewportStyle}
         finalFocus={() => (hasCoarsePointer() ? false : finalFocus.current)}
-        initialFocus={() => {
-          const input = amountInputRef.current;
-          // Base UI puts the caret at the end on first focus; select after it so typing replaces
-          // the suggested amount.
-          input?.addEventListener('focus', () => setTimeout(() => input.select()), { once: true });
-          return input;
-        }}
+        initialFocus={amountInputRef}
       >
         <header className={css.header}>
           <DialogTitle>{t({ en: 'Add food', pl: 'Dodaj jedzenie' })}</DialogTitle>

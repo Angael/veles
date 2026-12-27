@@ -106,7 +106,6 @@ export function BodyLogForm(props: BodyLogFormProps) {
             log.setWeight(value);
           }}
           placeholder={t({ en: '0.0', pl: '0,0' })}
-          selectOnFocus
           size='lg'
           stepperStep={0.1}
           suffix='kg'

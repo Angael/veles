@@ -116,7 +116,6 @@ export function BodyEntryForm({ date, initial, previous }: BodyEntryFormProps) {
                   ? t({ en: 'e.g. 78.4', pl: 'np. 78,4' })
                   : formatNumber(previous.weightKg, { minimumFractionDigits: 1 })
               }
-              selectOnFocus
               size='lg'
               stepperStep={0.1}
               value={weightKg}

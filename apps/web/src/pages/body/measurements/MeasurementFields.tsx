@@ -70,7 +70,6 @@ export function MeasurementFields({
                 min={MIN_MEASUREMENT_CM}
                 onValueChange={(cm) => onChange(site, cm)}
                 placeholder={placeholder === undefined ? '' : formatNumber(placeholder, CM_DIGITS)}
-                selectOnFocus
                 stepperStep={0.1}
                 suffix='cm'
                 value={values[site] ?? null}
