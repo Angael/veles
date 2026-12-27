@@ -2,7 +2,7 @@
 - This is a solo hobby app; prefer low-friction solutions
 - Run `pnpm check:fix` before finishing
 - Always use exact pinned package versions
-- skip "computer use"/"browser smoke tests" checks and launching dev server.
+- Skip "computer use"/"browser smoke tests" checks and launching the dev server, except to capture PR screenshots.
 - Show and accept kcal, macros, and food grams as whole numbers; decimals are insignificant there.
 - Display kcal as a distinct energy metric, never grouped on the same row with macros; group macros together in this order: protein, fat, carbs.
 - Generated files are exempt and must not be hand-edited.
@@ -21,10 +21,9 @@
 - Before push: if both `main` and the branch added migrations (conflict or same number), save the branch SQL, delete the branch's `packages/db/drizzle` SQL and snapshot files, take main's `meta/_journal.json`, and run `pnpm db:generate`. Stop and ask if the new SQL differs in meaning or drizzle-kit prompts. Then run `pnpm db:reset`.
 - Before merge to `main`: show the SQL of migrations this branch adds. Stop and ask if any is destructive (`DROP`, `TRUNCATE`, `ALTER ... TYPE`, `NOT NULL` without default, data-deleting `DELETE`/`UPDATE`). Then run `pnpm db:migrate:prod`; do not merge if it fails.
 - Worktrees: symlink missing `.env` / `.env.prod` from the main checkout.
-- Static branch `pr-assets` hosts images for PRs and issues. Clean it periodically (ensure assets are unused).
 
 ## Pull Requests
-- Include screenshots in PRs for visual changes and animated WebP files for motion.
+- Any visible UI change, even one button, needs current screenshots (WebP) in the PR description, and a WebM or animated WebP for motion. Reference local files in the body and upload them with `gh pr edit <PR> --body-file body.md --attach shot.webp`. Don't commit PR media.
 - Start each PR description with a `# TL;DR` section.
 - When writing PRs, follow ASD-STE100 (Simplified Technical English) and keep it short.
 
