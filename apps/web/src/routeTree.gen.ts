@@ -42,6 +42,7 @@ import { Route as AuthenticatedWorkoutsIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedWorkoutsExercisesRouteImport } from './routes/_authenticated/workouts/exercises'
 import { Route as AuthenticatedWorkoutsHistoryRouteImport } from './routes/_authenticated/workouts/history'
 import { Route as AuthenticatedWorkoutsStatsRouteImport } from './routes/_authenticated/workouts/stats'
+import { Route as ApiAppNameRouteImport } from './routes/api/app.$name'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiDemoPingRouteImport } from './routes/api/demo/ping'
 import { Route as RecipesViewIdRouteImport } from './routes/recipes.view.$id'
@@ -225,6 +226,11 @@ const AuthenticatedWorkoutsStatsRoute =
     path: '/workouts/stats',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const ApiAppNameRoute = ApiAppNameRouteImport.update({
+  id: '/api/app/$name',
+  path: '/api/app/$name',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -307,6 +313,7 @@ export interface FileRoutesByFullPath {
   '/workouts/exercises': typeof AuthenticatedWorkoutsExercisesRoute
   '/workouts/history': typeof AuthenticatedWorkoutsHistoryRoute
   '/workouts/stats': typeof AuthenticatedWorkoutsStatsRoute
+  '/api/app/$name': typeof ApiAppNameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/demo/ping': typeof ApiDemoPingRoute
   '/recipes/view/$id': typeof RecipesViewIdRoute
@@ -350,6 +357,7 @@ export interface FileRoutesByTo {
   '/workouts/exercises': typeof AuthenticatedWorkoutsExercisesRoute
   '/workouts/history': typeof AuthenticatedWorkoutsHistoryRoute
   '/workouts/stats': typeof AuthenticatedWorkoutsStatsRoute
+  '/api/app/$name': typeof ApiAppNameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/demo/ping': typeof ApiDemoPingRoute
   '/recipes/view/$id': typeof RecipesViewIdRoute
@@ -395,6 +403,7 @@ export interface FileRoutesById {
   '/_authenticated/workouts/exercises': typeof AuthenticatedWorkoutsExercisesRoute
   '/_authenticated/workouts/history': typeof AuthenticatedWorkoutsHistoryRoute
   '/_authenticated/workouts/stats': typeof AuthenticatedWorkoutsStatsRoute
+  '/api/app/$name': typeof ApiAppNameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/demo/ping': typeof ApiDemoPingRoute
   '/recipes/view/$id': typeof RecipesViewIdRoute
@@ -440,6 +449,7 @@ export interface FileRouteTypes {
     | '/workouts/exercises'
     | '/workouts/history'
     | '/workouts/stats'
+    | '/api/app/$name'
     | '/api/auth/$'
     | '/api/demo/ping'
     | '/recipes/view/$id'
@@ -483,6 +493,7 @@ export interface FileRouteTypes {
     | '/workouts/exercises'
     | '/workouts/history'
     | '/workouts/stats'
+    | '/api/app/$name'
     | '/api/auth/$'
     | '/api/demo/ping'
     | '/recipes/view/$id'
@@ -527,6 +538,7 @@ export interface FileRouteTypes {
     | '/_authenticated/workouts/exercises'
     | '/_authenticated/workouts/history'
     | '/_authenticated/workouts/stats'
+    | '/api/app/$name'
     | '/api/auth/$'
     | '/api/demo/ping'
     | '/recipes/view/$id'
@@ -555,6 +567,7 @@ export interface RootRouteChildren {
   InviteTokenRoute: typeof InviteTokenRoute
   WeightSplatRoute: typeof WeightSplatRoute
   WeightIndexRoute: typeof WeightIndexRoute
+  ApiAppNameRoute: typeof ApiAppNameRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiDemoPingRoute: typeof ApiDemoPingRoute
   RecipesViewIdRoute: typeof RecipesViewIdRoute
@@ -793,6 +806,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkoutsStatsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/app/$name': {
+      id: '/api/app/$name'
+      path: '/api/app/$name'
+      fullPath: '/api/app/$name'
+      preLoaderRoute: typeof ApiAppNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -935,6 +955,7 @@ const rootRouteChildren: RootRouteChildren = {
   InviteTokenRoute: InviteTokenRoute,
   WeightSplatRoute: WeightSplatRoute,
   WeightIndexRoute: WeightIndexRoute,
+  ApiAppNameRoute: ApiAppNameRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiDemoPingRoute: ApiDemoPingRoute,
   RecipesViewIdRoute: RecipesViewIdRoute,

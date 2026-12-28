@@ -1,5 +1,6 @@
 import { APIError, betterAuth } from 'better-auth';
 import { apiKey } from '@better-auth/api-key';
+import { expo } from '@better-auth/expo';
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { eq } from 'drizzle-orm';
@@ -33,7 +34,10 @@ export const auth = betterAuth({
       apikey: apiKeys,
     },
   }),
+  // Google sign-in returns to the Android app through its own link scheme.
+  trustedOrigins: ['veles://'],
   plugins: [
+    expo(),
     // MCP credentials; feature consent is managed in Account (see docs/agent-integration.md).
     apiKey({
       defaultPrefix: 'vls_',
