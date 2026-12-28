@@ -5,10 +5,18 @@
  * Java once per unusual letter.
  */
 
-const ASCII_ONLY = /^[\u0000-\u007f]*$/;
+const ASCII = 0x80;
 /** Below the first combining mark every character is already in its composed (NFC) form. */
-const COMPOSED_ONLY = /^[\u0000-\u02ff]*$/;
+const COMPOSED = 0x300;
 
+function allBelow(text: string, limit: number) {
+  for (let index = 0; index < text.length; index += 1) {
+    if (text.charCodeAt(index) >= limit) return false;
+  }
+  return true;
+}
+
+// oxlint-disable-next-line typescript/unbound-method -- Called below with the text as `this`.
 const nativeNormalize = String.prototype.normalize;
 
 /** Remembers the result for each character, because texts reuse the same few unusual ones. */
@@ -32,8 +40,8 @@ const decompose = perCharacter((character) => nativeNormalize.call(character, 'N
 const lowerCase = perCharacter((character) => character.toLowerCase());
 
 export function fastNormalize(text: string, form = 'NFC') {
-  if (ASCII_ONLY.test(text)) return text;
-  if (COMPOSED_ONLY.test(text)) {
+  if (allBelow(text, ASCII)) return text;
+  if (allBelow(text, COMPOSED)) {
     if (form === 'NFC') return text;
     if (form === 'NFD') return decompose(text);
   }
@@ -41,7 +49,7 @@ export function fastNormalize(text: string, form = 'NFC') {
 }
 
 export function fastLowerCase(text: string) {
-  return ASCII_ONLY.test(text) ? text.toLowerCase() : lowerCase(text);
+  return allBelow(text, ASCII) ? text.toLowerCase() : lowerCase(text);
 }
 
 const POLISH_ALPHABET = 'aąbcćdeęfghijklłmnńoópqrsśtuvwxyzźż';
