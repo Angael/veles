@@ -56,6 +56,7 @@ export function QuickAddScreen({ route }: ScreenProps<'QuickAdd'>) {
           />
         </Field>
         <NutritionFields
+          autoFocus
           onChange={(field, value) => {
             markDirty();
             setValues((current) => ({ ...current, [field]: value }));

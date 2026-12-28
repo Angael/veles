@@ -1,3 +1,5 @@
+import { fastCompare, fastLowerCase, fastNormalize } from './fastText';
+
 /** The app's JavaScript engine (Hermes) has no `toSorted` yet; shared web code uses it. */
 if (!('toSorted' in Array.prototype)) {
   Object.defineProperty(Array.prototype, 'toSorted', {
@@ -27,3 +29,28 @@ if (!('PluralRules' in Intl)) {
     writable: true,
   });
 }
+
+/** Shared web code uses these methods in loops; see `fastText.ts`. */
+Object.defineProperties(String.prototype, {
+  localeCompare: {
+    configurable: true,
+    value(this: string, other: string) {
+      return fastCompare(String(this), other);
+    },
+    writable: true,
+  },
+  normalize: {
+    configurable: true,
+    value(this: string, form?: string) {
+      return fastNormalize(String(this), form);
+    },
+    writable: true,
+  },
+  toLocaleLowerCase: {
+    configurable: true,
+    value(this: string) {
+      return fastLowerCase(String(this));
+    },
+    writable: true,
+  },
+});

@@ -39,6 +39,8 @@ export function toNutritionInput(values: NutritionValues): NutritionInput {
 }
 
 type NutritionFieldsProps = {
+  /** Opens the keyboard for kcal at once. */
+  autoFocus?: boolean;
   onChange: (field: NutritionField, value: number | null) => void;
   /** Values are for 100 g of the product, not for an eaten amount. */
   per100g?: boolean;
@@ -49,7 +51,12 @@ type NutritionFieldsProps = {
  * kcal, then protein, fat, and carbs, then the extra nutrients. "Next" on the keyboard goes through
  * all of them, so a nutrition label can be copied from top to bottom.
  */
-export function NutritionFields({ onChange, per100g = false, values }: NutritionFieldsProps) {
+export function NutritionFields({
+  autoFocus,
+  onChange,
+  per100g = false,
+  values,
+}: NutritionFieldsProps) {
   const showExtras = useShowExtraNutrients();
   const inputs = useRef(new Map<NutritionField, TextInputInstance>());
   const order: NutritionField[] = [
@@ -75,7 +82,13 @@ export function NutritionFields({ onChange, per100g = false, values }: Nutrition
   return (
     <View style={styles.root}>
       <Field label={kcalLabel} required>
-        <NumberField {...inputProps('kcal')} digits={0} label={kcalLabel} step={10} />
+        <NumberField
+          {...inputProps('kcal')}
+          autoFocus={autoFocus}
+          digits={0}
+          label={kcalLabel}
+          step={10}
+        />
       </Field>
       <View style={styles.row}>
         {MACROS.map(({ color, key, label }) => (

@@ -74,7 +74,7 @@ export function Dock({ descriptors, navigation, state }: BottomTabBarProps) {
 
 const styles = StyleSheet.create({
   dock: {
-    backgroundColor: 'rgba(17, 22, 28, 0.97)',
+    backgroundColor: colors.surfaceSolid,
     borderColor: 'rgba(148, 163, 184, 0.26)',
     borderRadius: radius.pill,
     borderWidth: 1,

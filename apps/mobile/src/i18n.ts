@@ -17,8 +17,11 @@ const numberFormats = new Map<string, Intl.NumberFormat>();
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
 export function formatNumber(value: number, options?: Intl.NumberFormatOptions) {
-  const key = JSON.stringify(options);
-  const format = numberFormats.get(key) ?? new Intl.NumberFormat(locale, options);
+  // Polish groups digits from 10 000 up: "1900", but "12 500". Android does not follow that rule.
+  const useGrouping = locale !== 'pl' || Math.abs(value) >= 10_000;
+  const key = JSON.stringify({ ...options, useGrouping });
+  const format =
+    numberFormats.get(key) ?? new Intl.NumberFormat(locale, { useGrouping, ...options });
   numberFormats.set(key, format);
   return format.format(value);
 }
