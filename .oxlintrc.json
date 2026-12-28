@@ -12,6 +12,7 @@
     "apps/web/src/routeTree.gen.ts",
     "node_modules/**",
     "**/.output/**",
+    "**/.expo/**",
     "**/storybook-static/**"
   ],
   "plugins": ["typescript", "unicorn", "oxc", "react"],
