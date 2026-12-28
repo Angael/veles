@@ -11,7 +11,8 @@ const functionsByName = new Map<string, AppFunction>(
 );
 
 /**
- * Runs one listed server function for the Android app: JSON in, `{ data }` or `{ error }` out.
+ * Runs one listed server function for the Android app: JSON or, for photos, multipart in;
+ * `{ data }` or `{ error }` out.
  * Browsers cannot send the `x-veles-app` header cross-site without a CORS preflight, which this
  * server never allows, so other websites cannot use a signed-in user's cookie here.
  */
@@ -25,16 +26,22 @@ export async function handleAppRequest(request: Request, name: string) {
   if (!session) return errorResponse('Not signed in', 401);
 
   try {
-    const body: unknown = await request.json();
-    const data =
-      typeof body === 'object' && body !== null && 'data' in body ? body.data : undefined;
-    return Response.json({ data: (await fn({ data })) ?? null });
+    return Response.json({ data: (await fn({ data: await readData(request) })) ?? null });
   } catch (error) {
     if (isNotFound(error)) return errorResponse('Not found', 404);
     // The server functions already log their own failures.
     if (error instanceof ClientSafeError) return errorResponse(error.message, 400);
     return errorResponse('The request could not be completed.', 500);
   }
+}
+
+/** Functions with photos take the whole form; all others take the `data` field of a JSON body. */
+async function readData(request: Request): Promise<unknown> {
+  if (request.headers.get('content-type')?.startsWith('multipart/form-data')) {
+    return request.formData();
+  }
+  const body: unknown = await request.json();
+  return typeof body === 'object' && body !== null && 'data' in body ? body.data : undefined;
 }
 
 function errorResponse(error: string, status: number) {
