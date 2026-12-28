@@ -12,6 +12,7 @@ import { RootNavigator } from './navigation/RootNavigator';
 import { SignInScreen } from './SignInScreen';
 import { colors } from './theme';
 import { SheetHost } from './ui/SheetHost';
+import { openKeyboardAfterStart } from './ui/openKeyboardAfterStart';
 import { ToastHost } from './ui/ToastHost';
 
 export function App() {
@@ -21,6 +22,8 @@ export function App() {
     // An offline phone keeps the session it has.
     if (signedIn) refreshSession().catch(() => undefined);
   }, [signedIn]);
+
+  useEffect(() => openKeyboardAfterStart(), []);
 
   return (
     <GestureHandlerRootView style={styles.app}>

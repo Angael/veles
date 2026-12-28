@@ -7,6 +7,7 @@ const stub = (/** @type {string} */ name) => path.resolve(__dirname, 'stubs', na
 /** @type {Record<string, string | undefined>} */
 const stubs = {
   './authClient': stub('authClient.ts'),
+  './ui/openKeyboardAfterStart': stub('openKeyboardAfterStart.ts'),
   './googleSignIn': stub('googleSignIn.ts'),
   './jsonFile': stub('jsonFile.ts'),
   '../api/jsonFile': stub('jsonFile.ts'),

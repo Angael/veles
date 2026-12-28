@@ -49,7 +49,8 @@ function SheetFrame({ entry }: { entry: SheetEntry }) {
       progress.set(withTiming(1, { duration: OPEN_MS, easing: Easing.out(Easing.cubic) }));
       return;
     }
-    Keyboard.dismiss();
+    // Not for a menu: the screen it opens may already have a focused field.
+    if (Keyboard.isVisible()) Keyboard.dismiss();
     progress.set(
       withTiming(0, { duration: CLOSE_MS, easing: Easing.in(Easing.cubic) }, () => {
         scheduleOnRN(sheetStore.remove, id);
