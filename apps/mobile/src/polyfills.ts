@@ -9,3 +9,21 @@ if (!('toSorted' in Array.prototype)) {
     writable: true,
   });
 }
+
+/** Hermes also has no `Intl.PluralRules`; the shared plural helper only asks for Polish. */
+if (!('PluralRules' in Intl)) {
+  Object.defineProperty(Intl, 'PluralRules', {
+    configurable: true,
+    value: class PolishPluralRules {
+      select(count: number) {
+        if (!Number.isInteger(count)) return 'other';
+        if (Math.abs(count) === 1) return 'one';
+        const lastDigit = Math.abs(count) % 10;
+        const lastTwo = Math.abs(count) % 100;
+        const few = lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14);
+        return few ? 'few' : 'many';
+      }
+    },
+    writable: true,
+  });
+}

@@ -1,13 +1,17 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient } from './api/queryClient';
 import { refreshSession, useSignedIn } from './api/session';
+import { RootNavigator } from './navigation/RootNavigator';
 import { SignInScreen } from './SignInScreen';
 import { colors } from './theme';
-import { WeightScreen } from './weight/WeightScreen';
+import { SheetHost } from './ui/SheetHost';
+import { ToastHost } from './ui/ToastHost';
 
 export function App() {
   const signedIn = useSignedIn();
@@ -18,12 +22,18 @@ export function App() {
   }, [signedIn]);
 
   return (
-    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <QueryClientProvider client={queryClient}>
-        <StatusBar style='light' />
-        <View style={styles.app}>{signedIn ? <WeightScreen /> : <SignInScreen />}</View>
-      </QueryClientProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.app}>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        <KeyboardProvider>
+          <QueryClientProvider client={queryClient}>
+            <StatusBar style='light' />
+            {signedIn ? <RootNavigator /> : <SignInScreen />}
+            <SheetHost />
+            <ToastHost />
+          </QueryClientProvider>
+        </KeyboardProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 

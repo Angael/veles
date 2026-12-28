@@ -1,13 +1,14 @@
 import { getLocales } from 'expo-localization';
+import type { I18n } from '@/lib/i18n/I18nProvider';
 
-type Localized = { en: string; pl: string };
+type Localized<T> = { en: T; pl: T };
 
 /** The app follows the phone language: Polish phones get Polish, all others get English. */
 export const locale = getLocales()[0].languageCode === 'pl' ? 'pl' : 'en';
 /** English dates stay day-first, as on the website. */
 const dateLocale = locale === 'pl' ? 'pl' : 'en-GB';
 
-export function t(text: Localized) {
+export function t<T = string>(text: Localized<T>): T {
   return text[locale];
 }
 
@@ -22,13 +23,24 @@ export function formatNumber(value: number, options?: Intl.NumberFormatOptions) 
   return format.format(value);
 }
 
-/** Formats a `YYYY-MM-DD` calendar date. */
-export function formatDate(date: string, options: Intl.DateTimeFormatOptions) {
+/** Rounds first: kcal, macros, and food grams show as whole numbers. */
+export function formatWhole(value: number, options?: Intl.NumberFormatOptions) {
+  return formatNumber(Math.round(value), options);
+}
+
+/** Formats a `Date` or a `YYYY-MM-DD` calendar date. */
+export function formatDate(date: Date | string, options: Intl.DateTimeFormatOptions) {
   const key = JSON.stringify(options);
   const format = dateFormats.get(key) ?? new Intl.DateTimeFormat(dateLocale, options);
   dateFormats.set(key, format);
-  return format.format(parseLocalDate(date));
+  return format.format(typeof date === 'string' ? parseLocalDate(date) : date);
 }
+
+/** The part of the web `I18n` object that shared web helpers use. */
+export const i18n = { formatDate, formatNumber, formatWhole, locale, t } satisfies Omit<
+  I18n,
+  'dateLocale'
+>;
 
 export function parseLocalDate(date: string) {
   return new Date(`${date}T00:00:00`);

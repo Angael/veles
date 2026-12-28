@@ -5,7 +5,7 @@ import type { SwiperSlide } from './PhotoSwiper';
 export type PhotoSlide = SwiperSlide & { day: PhotoDay };
 
 /** Every photo as one slide, oldest first, each knowing its day for captions and comparisons. */
-export function toPhotoSlides(days: PhotoDay[], { formatDate, t }: I18n): PhotoSlide[] {
+export function toPhotoSlides(days: PhotoDay[], { formatDate, t }: Pick<I18n, 'formatDate' | 't'>): PhotoSlide[] {
   return days.flatMap((day) => {
     const dateLabel = formatDate(day.date, { day: 'numeric', month: 'long', year: 'numeric' });
 

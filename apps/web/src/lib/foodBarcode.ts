@@ -1,15 +1,16 @@
-import { type } from 'arktype';
-
-const gtinType = type('/^[0-9]{14}$/').narrow((value, ctx) => {
+/** A 14-digit GTIN with a valid check digit. Plain code, because the Android app uses this file too. */
+function isGtin(value: string) {
+  if (!/^[0-9]{14}$/.test(value)) return false;
   const sum = value
     .slice(0, -1)
     .split('')
     .reduce((total, digit, index) => total + Number(digit) * (index % 2 === 0 ? 3 : 1), 0);
-  return (
-    (10 - (sum % 10)) % 10 === Number(value.at(-1)) || ctx.mustBe('a GTIN with a valid check digit')
-  );
-});
-const retailBarcodeType = type('/^(?:[0-9]{8}|[0-9]{12,14})$/');
+  return (10 - (sum % 10)) % 10 === Number(value.at(-1));
+}
+
+function isRetailBarcode(value: string) {
+  return /^(?:[0-9]{8}|[0-9]{12,14})$/.test(value);
+}
 
 /** Removes only GTIN padding, matching the EAN/UPC identifiers already used by food lookup. */
 function unpadGtin(gtin: string) {
@@ -50,20 +51,20 @@ export function getFoodBarcode(rawValue: string, format?: string): string | null
     }
   }
 
-  if (gtin) return gtinType.allows(gtin) ? unpadGtin(gtin) : null;
+  if (gtin) return isGtin(gtin) ? unpadGtin(gtin) : null;
   // Printed GS1 data without a usable `(01)` GTIN.
   if (/^\([0-9]{2,4}\)/.test(data)) return null;
-  if (format && dataBarFormats.has(format)) return gtinType.allows(data) ? unpadGtin(data) : null;
+  if (format && dataBarFormats.has(format)) return isGtin(data) ? unpadGtin(data) : null;
   if (format && matrixFormats.has(format)) {
-    if (!retailBarcodeType.allows(value)) return null;
-    if (value.length === 14) return gtinType.allows(value) ? unpadGtin(value) : null;
+    if (!isRetailBarcode(value)) return null;
+    if (value.length === 14) return isGtin(value) ? unpadGtin(value) : null;
   }
   return value;
 }
 
 /** Finds an existing product even when its EAN/UPC was saved with a different GTIN padding. */
 export function foodBarcodeAliases(barcode: string) {
-  if (!retailBarcodeType.allows(barcode)) return [barcode];
+  if (!isRetailBarcode(barcode)) return [barcode];
   const gtin = barcode.padStart(14, '0');
   const aliases = [barcode, gtin, unpadGtin(gtin)];
   if (gtin.startsWith('0')) aliases.push(gtin.slice(1));
