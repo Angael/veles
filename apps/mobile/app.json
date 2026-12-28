@@ -13,12 +13,19 @@
       "adaptiveIcon": {
         "backgroundColor": "#06122c",
         "foregroundImage": "./assets/icon-foreground.png"
+      },
+      "runtimeVersion": {
+        "policy": "appVersion"
       }
     },
     "plugins": [
       [
         "expo-splash-screen",
-        { "backgroundColor": "#07090c", "image": "./assets/splash.png", "imageWidth": 160 }
+        {
+          "backgroundColor": "#07090c",
+          "image": "./assets/splash.png",
+          "imageWidth": 160
+        }
       ],
       "expo-status-bar",
       [
@@ -31,6 +38,16 @@
           }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "da642657-9762-48a9-b34f-ef8028affc79"
+      }
+    },
+    "owner": "the-veles",
+    "updates": {
+      "url": "https://u.expo.dev/da642657-9762-48a9-b34f-ef8028affc79"
+    },
+    "ios": {}
   }
 }
