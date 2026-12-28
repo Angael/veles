@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { pickGoogleAccount } from './googleSignIn';
 import { jsonFile } from './jsonFile';
 import { clearSavedQueries } from './queryClient';
 
@@ -29,15 +30,13 @@ export function useSignedIn() {
   );
 }
 
-/** Opens Google sign-in in the system browser. Resolves to false when the user closes it. */
+/** Lets the user pick a Google account and exchanges its token for a Veles session. */
 export async function signIn() {
+  const idToken = await pickGoogleAccount();
   const { authClient } = await import('./authClient');
-  const result = await authClient.signIn.social({ callbackURL: '/', provider: 'google' });
-  if (result.error) throw new Error(result.error.message);
-  const session = await authClient.getSession();
-  if (session.error) throw new Error(session.error.message);
-  setSignedIn(session.data !== null);
-  return session.data !== null;
+  const { error } = await authClient.signIn.social({ idToken, provider: 'google' });
+  if (error) throw new Error(error.message ?? `HTTP ${error.status}`);
+  setSignedIn(true);
 }
 
 /** Ends the session here even when the phone is offline. */
