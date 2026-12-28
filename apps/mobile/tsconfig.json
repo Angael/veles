@@ -4,6 +4,10 @@
   "compilerOptions": {
     "strict": true,
     "noUncheckedIndexedAccess": true,
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@/*": ["../web/src/*"]
+    },
+    "allowImportingTsExtensions": true
   }
 }

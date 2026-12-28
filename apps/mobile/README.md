@@ -13,3 +13,12 @@ Run these commands in `apps/mobile`. Log in once with `npx eas-cli@28.5.0 login`
 - Phones download an update on one start and use it on the next one.
 - The free plan has 15 Android builds per month. Prefer updates.
 - Expo stores the signing key. Never commit `credentials.json` or a `.jks` file.
+
+## Code
+
+- `src/api`: sign-in, `callApi()`, and data saved on the phone for a fast start.
+- `src/<feature>`: screens of one feature. `src/ui`: shared controls.
+- `callApi()` calls a web server function by name through `/api/app/<name>`. Add the function to `apps/web/src/pages/mobile-app/appFunctions.ts` first and deploy the web app before the mobile update.
+- `@/` points to `apps/web/src`. Import types freely. Import code only from small pure files; React, `date-fns`, and `arktype` do not belong in the app bundle.
+- The JavaScript engine (Hermes) misses some new functions, such as `Array.prototype.toSorted` and `Intl.PluralRules`. See `src/polyfills.ts`.
+- To use a local server, start Expo with `EXPO_PUBLIC_API_URL=http://<PC address>:3000`.
