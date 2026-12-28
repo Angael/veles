@@ -7,6 +7,7 @@
 - Display kcal as a distinct energy metric, never grouped on the same row with macros; group macros together in this order: protein, fat, carbs.
 - Generated files are exempt and must not be hand-edited.
 - Skip adding tests unless user tells you to write them
+- Current major experiment: Veles as an Android app with Expo. Read and follow https://github.com/Angael/veles/issues/367 before any work on it.
 
 ## Commands
 - Fresh checkout or worktree: run `pnpm install --frozen-lockfile` first; `pnpm check:fix` fails without `node_modules`.
