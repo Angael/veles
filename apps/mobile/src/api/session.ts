@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { pickGoogleAccount } from './googleSignIn';
 import { jsonFile } from './jsonFile';
+import { clearFoodDrafts } from '../calories/foodDraft';
 import { clearSavedQueries } from './queryClient';
 
 const file = jsonFile('session.json');
@@ -16,6 +17,7 @@ function setSignedIn(next: boolean) {
   } else {
     file.remove();
     clearSavedQueries();
+    clearFoodDrafts();
   }
   for (const listener of listeners) listener();
 }

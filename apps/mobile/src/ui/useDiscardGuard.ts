@@ -4,9 +4,11 @@ import { t } from '../i18n';
 import { confirm } from './confirm';
 
 /** Asks before leaving a form with unsaved changes. Call `markSaved()` right before leaving. */
-export function useDiscardGuard() {
+export function useDiscardGuard({ onDiscard }: { onDiscard?: () => void } = {}) {
   const navigation = useNavigation();
   const dirty = useRef(false);
+  const latestDiscard = useRef(onDiscard);
+  latestDiscard.current = onDiscard;
 
   useEffect(
     () =>
@@ -20,6 +22,7 @@ export function useDiscardGuard() {
         }).then((leave) => {
           if (!leave) return;
           dirty.current = false;
+          latestDiscard.current?.();
           navigation.dispatch(event.data.action);
         });
       }),

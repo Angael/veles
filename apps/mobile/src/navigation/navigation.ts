@@ -38,7 +38,8 @@ export type RootParams = {
     | { barcode?: string; date?: string; log?: boolean; mode?: 'manual' | 'photos'; name?: string }
     | undefined;
   CreateRecipe: { logIds: string[] };
-  EditFood: { foodId: string };
+  /** `addToDate`: opened from Add food, so saving returns there. */
+  EditFood: { addToDate?: string; foodId: string };
   EditFoodLog: { logId: string };
   FoodSearch: { date?: string } | undefined;
   Goals: undefined;
@@ -67,6 +68,11 @@ export const nav = {
     if (navigationRef.isReady()) {
       navigationRef.dispatch(CommonActions.navigate({ name, params }));
     }
+  },
+  /** Closes every form above the diary and shows one day. */
+  toDiary(date: string) {
+    if (!navigationRef.isReady()) return;
+    navigationRef.dispatch(StackActions.popTo('Tabs', { params: { date }, screen: 'Calories' }));
   },
   /** Replaces the current screen, so Back does not return to a finished form. */
   replace<Name extends ScreenName>(name: Name, ...[params]: Params<Name>) {

@@ -4,7 +4,7 @@ const config = require('../metro.config.js');
 const stub = (/** @type {string} */ name) => path.resolve(__dirname, 'stubs', name);
 
 /** Native parts that a browser does not have. */
-/** @type {Record<string, string>} */
+/** @type {Record<string, string | undefined>} */
 const stubs = {
   './authClient': stub('authClient.ts'),
   './googleSignIn': stub('googleSignIn.ts'),
@@ -16,14 +16,13 @@ const stubs = {
   'react-native-android-widget': stub('androidWidget.tsx'),
 };
 
-const appResolve = config.resolver?.resolveRequest;
+const appResolve = config.resolver.resolveRequest;
 
 /** @type {NonNullable<typeof appResolve>} */
 const resolveRequest = (context, moduleName, platform) => {
   const target = stubs[moduleName];
-  if (target && path.isAbsolute(target)) return { filePath: target, type: 'sourceFile' };
-  const resolve = appResolve ?? context.resolveRequest;
-  return resolve(context, target ?? moduleName, platform);
+  if (target !== undefined && path.isAbsolute(target)) return { filePath: target, type: 'sourceFile' };
+  return appResolve(context, target ?? moduleName, platform);
 };
 
 module.exports = { ...config, resolver: { ...config.resolver, resolveRequest } };

@@ -20,8 +20,12 @@ const tabs: Record<keyof TabParams, { icon: LucideIcon; label: string }> = {
 };
 
 /** Floating bottom navigation, the same as on the website. */
-export function Dock({ navigation, state }: BottomTabBarProps) {
+export function Dock({ descriptors, navigation, state }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const activeKey = state.routes[state.index]?.key ?? '';
+  // A screen hides the dock while it shows its own bar there, e.g. for selected products.
+  const { tabBarStyle } = descriptors[activeKey]?.options ?? {};
+  if (tabBarStyle && 'display' in tabBarStyle && tabBarStyle.display === 'none') return null;
 
   return (
     <View

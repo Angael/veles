@@ -7,6 +7,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient } from './api/queryClient';
 import { refreshSession, useSignedIn } from './api/session';
+import { AddFoodSheet } from './calories/AddFoodSheet';
 import { RootNavigator } from './navigation/RootNavigator';
 import { SignInScreen } from './SignInScreen';
 import { colors } from './theme';
@@ -28,6 +29,7 @@ export function App() {
           <QueryClientProvider client={queryClient}>
             <StatusBar style='light' />
             {signedIn ? <RootNavigator /> : <SignInScreen />}
+            {signedIn ? <AddFoodSheet /> : null}
             <SheetHost />
             <ToastHost />
           </QueryClientProvider>
