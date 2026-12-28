@@ -1,6 +1,7 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { DarkTheme, type LinkingOptions, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { AccountScreen } from '../account/AccountScreen';
 import { BodyDayScreen } from '../body/BodyDayScreen';
 import { BodyEditScreen } from '../body/BodyEditScreen';
 import { BodyImportScreen } from '../body/BodyImportScreen';
@@ -18,11 +19,22 @@ import { LogRecipeScreen } from '../calories/LogRecipeScreen';
 import { QuickAddScreen } from '../calories/QuickAddScreen';
 import { ScanFoodScreen } from '../calories/ScanFoodScreen';
 import { SharedDiaryScreen } from '../calories/SharedDiaryScreen';
+import { DiaryEntryScreen } from '../diary/DiaryEntryScreen';
+import { DiaryScreen } from '../diary/DiaryScreen';
 import { MoreScreen } from '../more/MoreScreen';
 import { NewNoteScreen } from '../notes/NewNoteScreen';
 import { NoteScreen } from '../notes/NoteScreen';
 import { NotesScreen } from '../notes/NotesScreen';
+import { RecipeFormScreen } from '../recipes/RecipeFormScreen';
+import { RecipeScreen } from '../recipes/RecipeScreen';
+import { RecipesScreen } from '../recipes/RecipesScreen';
 import { colors } from '../theme';
+import { ExercisesScreen } from '../workouts/exercises/ExercisesScreen';
+import { RoutineScreen } from '../workouts/routines/RoutineScreen';
+import { WorkoutScreen } from '../workouts/session/WorkoutScreen';
+import { WorkoutStatsScreen } from '../workouts/stats/WorkoutStatsScreen';
+import { WorkoutHistoryScreen } from '../workouts/WorkoutHistoryScreen';
+import { WorkoutsScreen } from '../workouts/WorkoutsScreen';
 import { Dock } from './Dock';
 import { navigationRef, type RootParams, type TabParams } from './navigation';
 
@@ -31,7 +43,7 @@ const Tab = createBottomTabNavigator<TabParams>();
 
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.page } };
 
-/** Links from the home screen widgets, e.g. `veles://scan-food`. */
+/** Links from widgets and notifications, e.g. `veles://scan-food`. */
 const linking: LinkingOptions<RootParams> = {
   config: {
     // Back from a linked screen goes to the diary, not out of the app.
@@ -41,7 +53,18 @@ const linking: LinkingOptions<RootParams> = {
       FoodSearch: 'food-search',
       QuickAdd: 'quick-add',
       ScanFood: 'scan-food',
-      Tabs: { screens: { Body: 'body', Calories: 'calories', More: 'more', Notes: 'notes' } },
+      Tabs: {
+        screens: {
+          Body: 'body',
+          Calories: 'calories',
+          Diary: 'diary',
+          More: 'more',
+          Notes: 'notes',
+          Recipes: 'recipes',
+          Workouts: 'workouts',
+        },
+      },
+      Workout: 'workout/:id',
     },
   },
   prefixes: ['veles://'],
@@ -54,8 +77,11 @@ function Tabs() {
       screenOptions={{ headerShown: false }}
       tabBar={(props) => <Dock {...props} />}
     >
+      <Tab.Screen component={DiaryScreen} name='Diary' />
       <Tab.Screen component={NotesScreen} name='Notes' />
+      <Tab.Screen component={RecipesScreen} name='Recipes' />
       <Tab.Screen component={BodyScreen} name='Body' />
+      <Tab.Screen component={WorkoutsScreen} name='Workouts' />
       <Tab.Screen component={CaloriesScreen} name='Calories' />
       <Tab.Screen component={MoreScreen} name='More' />
     </Tab.Navigator>
@@ -96,6 +122,15 @@ export function RootNavigator() {
         <Stack.Screen component={QuickAddScreen} name='QuickAdd' />
         <Stack.Screen component={ScanFoodScreen} name='ScanFood' />
         <Stack.Screen component={SharedDiaryScreen} name='SharedDiary' />
+        <Stack.Screen component={ExercisesScreen} name='Exercises' />
+        <Stack.Screen component={RoutineScreen} name='Routine' />
+        <Stack.Screen component={WorkoutScreen} name='Workout' />
+        <Stack.Screen component={WorkoutHistoryScreen} name='WorkoutHistory' />
+        <Stack.Screen component={WorkoutStatsScreen} name='WorkoutStats' />
+        <Stack.Screen component={RecipeScreen} name='Recipe' />
+        <Stack.Screen component={RecipeFormScreen} name='RecipeForm' />
+        <Stack.Screen component={DiaryEntryScreen} name='DiaryEntry' />
+        <Stack.Screen component={AccountScreen} name='Account' />
       </Stack.Navigator>
     </NavigationContainer>
   );

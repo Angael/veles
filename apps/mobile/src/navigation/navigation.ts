@@ -7,8 +7,11 @@ import {
 } from '@react-navigation/native';
 
 export type TabParams = {
+  Diary: undefined;
   Notes: undefined;
+  Recipes: undefined;
   Body: undefined;
+  Workouts: undefined;
   Calories: { date?: string } | undefined;
   More: undefined;
 };
@@ -51,6 +54,20 @@ export type RootParams = {
   NewNote: undefined;
   /** `query`: words from the search, shown in the checklist rows. */
   Note: { id: string; query?: string };
+
+  Exercises: undefined;
+  Routine: { id: string };
+  Workout: { id: string };
+  WorkoutHistory: undefined;
+  WorkoutStats: undefined;
+
+  Recipe: { id: string };
+  /** Without `id` it creates a recipe. */
+  RecipeForm: { id: string } | undefined;
+
+  DiaryEntry: { id: string };
+
+  Account: undefined;
 };
 
 type ScreenName = keyof RootParams;

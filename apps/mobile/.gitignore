@@ -43,3 +43,4 @@ yarn-error.*
 # signing credentials
 credentials.json
 credentials/
+/modules/*/android/build/

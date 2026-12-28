@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { DEV_COOKIE } from './config';
 import { pickGoogleAccount } from './googleSignIn';
 import { jsonFile } from './jsonFile';
 import { clearFoodDrafts } from '../calories/foodDraft';
@@ -8,7 +9,7 @@ import { clearSavedQueries } from './queryClient';
 const file = jsonFile('session.json');
 const listeners = new Set<() => void>();
 /** Only a hint for the first screen; the server checks the real session on every request. */
-let signedIn = file.read() !== null;
+let signedIn = DEV_COOKIE !== undefined || file.read() !== null;
 
 function setSignedIn(next: boolean) {
   if (next === signedIn) return;
@@ -53,6 +54,7 @@ export async function signOut() {
 
 /** Extends the session while the app is in use. An offline phone stays signed in. */
 export async function refreshSession() {
+  if (DEV_COOKIE !== undefined) return;
   const { authClient } = await import('./authClient');
   const { data, error } = await authClient.getSession();
   if (!error && data === null) setSignedIn(false);
