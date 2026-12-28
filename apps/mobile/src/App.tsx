@@ -12,6 +12,7 @@ import { RootNavigator } from './navigation/RootNavigator';
 import { SignInScreen } from './SignInScreen';
 import { colors } from './theme';
 import { SheetHost } from './ui/SheetHost';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import { openKeyboardAfterStart } from './ui/openKeyboardAfterStart';
 import { ToastHost } from './ui/ToastHost';
 
@@ -31,9 +32,11 @@ export function App() {
         <KeyboardProvider>
           <QueryClientProvider client={queryClient}>
             <StatusBar style='light' />
-            {signedIn ? <RootNavigator /> : <SignInScreen />}
-            {signedIn ? <AddFoodSheet /> : null}
-            <SheetHost />
+            <ErrorBoundary>
+              {signedIn ? <RootNavigator /> : <SignInScreen />}
+              {signedIn ? <AddFoodSheet /> : null}
+              <SheetHost />
+            </ErrorBoundary>
             <ToastHost />
           </QueryClientProvider>
         </KeyboardProvider>

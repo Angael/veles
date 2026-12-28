@@ -58,9 +58,22 @@ export function NumberField({
 }: NumberFieldProps) {
   // The text being typed. Without it the field shows `value`.
   const [draft, setDraft] = useState<string | null>(null);
+  const input = useRef<TextInputInstance>(null);
   const repeat = useRef<ReturnType<typeof setInterval>>(undefined);
   const latest = useRef(value);
   latest.current = value;
+
+  function setInput(instance: TextInputInstance | null) {
+    input.current = instance;
+    if (typeof ref === 'function') ref(instance);
+    else if (ref) ref.current = instance;
+  }
+
+  // Not `selectTextOnFocus`: Android applies it late, so the next digit replaces the first ones.
+  function selectAll() {
+    const { length } = toText(value, digits);
+    if (length > 0) input.current?.setSelection(0, length);
+  }
 
   const clean = (next: number) => {
     const factor = 10 ** digits;
@@ -125,10 +138,10 @@ export function NumberField({
           onSubmitEditing={onSubmit}
           placeholder={placeholder}
           placeholderTextColor={colors.mutedStrong}
-          ref={ref}
+          onFocus={selectAll}
+          ref={setInput}
           returnKeyType={onSubmit ? 'done' : 'next'}
           selectionColor='rgba(125, 211, 252, 0.35)'
-          selectTextOnFocus
           style={[
             styles.input,
             suffix ? styles.inputWithSuffix : null,
