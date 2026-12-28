@@ -4,7 +4,7 @@ import logo from '../assets/splash.png';
 import { signIn } from './api/session';
 import { t } from './i18n';
 import { colors } from './theme';
-import { Button } from './ui/Button';
+import { Btn } from './ui/Btn';
 import { ErrorText } from './ui/ErrorText';
 import { UpdateBanner } from './ui/UpdateBanner';
 
@@ -28,9 +28,9 @@ export function SignInScreen() {
     <View style={styles.screen}>
       <Image source={logo} style={styles.logo} />
       <Text style={styles.title}>Veles</Text>
-      <Button busy={busy} onPress={() => void startSignIn()}>
+      <Btn size='lg' loading={busy} onPress={() => void startSignIn()}>
         {t({ en: 'Sign in with Google', pl: 'Zaloguj się przez Google' })}
-      </Button>
+      </Btn>
       {problem === null ? null : (
         <>
           <ErrorText>

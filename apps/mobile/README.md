@@ -21,5 +21,20 @@ Run these commands in `apps/mobile`. Log in once with `npx eas-cli@28.5.0 login`
 - `modules/google-sign-in`: Kotlin code for the Android account picker. A browser sign-in does not work when the Veles website is installed on the phone: the website opens the link and has no matching cookie.
 - `callApi()` calls a web server function by name through `/api/app/<name>`. Add the function to `apps/web/src/pages/mobile-app/appFunctions.ts` first and deploy the web app before the mobile update.
 - `@/` points to `apps/web/src`. Import types freely. Import code only from small pure files; React, `date-fns`, and `arktype` do not belong in the app bundle.
+- `src/widgets`: home screen widgets, drawn with `react-native-android-widget`. Their names in `app.json` must not change: a placed widget keeps its name. A calorie change in the app redraws them, and Android asks for new data about every 30 minutes.
+- `veles://` links open screens directly, for example from a widget. See `linking` in `src/navigation/RootNavigator.tsx`.
+- Confirm with `confirm()` and show menus with `Menu`, not with system dialogs.
+- Hermes asks Android's Java code for each `localeCompare` and `normalize`, which is very slow in loops. `src/fastText.ts` replaces them. Create `Intl` formatters once and reuse them (`src/i18n.ts`).
 - The JavaScript engine (Hermes) misses some new functions, such as `Array.prototype.toSorted` and `Intl.PluralRules`. See `src/polyfills.ts`.
 - To use a local server, start Expo with `EXPO_PUBLIC_API_URL=http://<PC address>:3000`.
+
+## Look at the app without a phone
+
+The app can run in a desktop browser with small stand-ins for the native parts (`preview`). It shows layout and logic, not the camera, keyboard, or speed.
+
+```sh
+EXPO_OVERRIDE_METRO_CONFIG=preview/metro.config.js npx expo start --port 8099
+```
+
+- App: `/apps/mobile/index.bundle?platform=web&dev=true`. All widgets on one page: `/apps/mobile/preview/widgets.bundle?platform=web&dev=true`. Load the bundle in an empty HTML page with a `<div id="root">`.
+- `assets/widget-*.png` are pictures of that widget page; the Android widget list shows them.

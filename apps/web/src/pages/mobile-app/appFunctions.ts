@@ -1,3 +1,4 @@
+import { updateNutritionSettings } from '@/pages/account/nutrition-settings.api';
 import { getSessionUser } from '@/lib/auth/session.api';
 import { getExtraNutrientLimits } from '@/lib/extraNutrientLimits.api';
 import {
@@ -66,6 +67,7 @@ import {
  */
 export const appFunctions = {
   getSessionUser,
+  updateNutritionSettings,
 
   // Body
   addBodyEntry,

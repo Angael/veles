@@ -1,6 +1,6 @@
 import { reloadAsync, useUpdates } from 'expo-updates';
 import { t } from '../i18n';
-import { Button } from './Button';
+import { Btn } from './Btn';
 
 /** Shows a button once a downloaded update is ready. Without a tap it starts on the next launch. */
 export function UpdateBanner() {
@@ -8,8 +8,8 @@ export function UpdateBanner() {
   if (!isUpdatePending) return null;
 
   return (
-    <Button onPress={() => void reloadAsync()}>
+    <Btn onPress={() => void reloadAsync()}>
       {t({ en: 'Use the new version', pl: 'Włącz nową wersję' })}
-    </Button>
+    </Btn>
   );
 }

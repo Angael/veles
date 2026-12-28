@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { pickGoogleAccount } from './googleSignIn';
 import { jsonFile } from './jsonFile';
+import { clearFoodDrafts } from '../calories/foodDraft';
+import { unsavedTexts } from '../notes/unsaved';
 import { clearSavedQueries } from './queryClient';
 
 const file = jsonFile('session.json');
@@ -16,18 +18,21 @@ function setSignedIn(next: boolean) {
   } else {
     file.remove();
     clearSavedQueries();
+    clearFoodDrafts();
+    unsavedTexts.clear();
   }
   for (const listener of listeners) listener();
 }
 
+export const isSignedIn = () => signedIn;
+
+export function onSessionChange(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
 export function useSignedIn() {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => signedIn,
-  );
+  return useSyncExternalStore(onSessionChange, isSignedIn);
 }
 
 /** Lets the user pick a Google account and exchanges its token for a Veles session. */
