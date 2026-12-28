@@ -49,7 +49,8 @@ export type RootParams = {
   SharedDiary: { date: string };
 
   NewNote: undefined;
-  Note: { id: string };
+  /** `query`: words from the search, shown in the checklist rows. */
+  Note: { id: string; query?: string };
 };
 
 type ScreenName = keyof RootParams;

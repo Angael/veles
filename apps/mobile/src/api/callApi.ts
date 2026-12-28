@@ -9,6 +9,9 @@ export type ApiInput<N extends Name> = Options<N> extends { data: infer Data } ?
 export type ApiOutput<N extends Name> = Awaited<ReturnType<AppFunctions[N]>>;
 type Reply<N extends Name> = { data: ApiOutput<N> } | { error: string };
 
+/** The server did not answer, so the same call can be sent again. */
+export class ConnectionError extends Error {}
+
 const TIMEOUT_MS = 15_000;
 /** Several photos on a slow mobile network. */
 const UPLOAD_TIMEOUT_MS = 90_000;
@@ -35,7 +38,7 @@ export async function callApi<N extends Name>(name: N, data: ApiInput<N>): Promi
       signal: AbortSignal.timeout(isUpload ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS),
     });
   } catch {
-    throw new Error(
+    throw new ConnectionError(
       t({
         en: 'No connection. Check the internet and try again.',
         pl: 'Brak połączenia. Sprawdź internet i spróbuj ponownie.',

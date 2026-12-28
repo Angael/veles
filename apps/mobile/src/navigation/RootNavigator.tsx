@@ -18,6 +18,9 @@ import { LogRecipeScreen } from '../calories/LogRecipeScreen';
 import { QuickAddScreen } from '../calories/QuickAddScreen';
 import { ScanFoodScreen } from '../calories/ScanFoodScreen';
 import { SharedDiaryScreen } from '../calories/SharedDiaryScreen';
+import { NewNoteScreen } from '../notes/NewNoteScreen';
+import { NoteScreen } from '../notes/NoteScreen';
+import { NotesScreen } from '../notes/NotesScreen';
 import { colors } from '../theme';
 import { Dock } from './Dock';
 import { navigationRef, type RootParams, type TabParams } from './navigation';
@@ -34,6 +37,7 @@ function Tabs() {
       screenOptions={{ headerShown: false }}
       tabBar={(props) => <Dock {...props} />}
     >
+      <Tab.Screen component={NotesScreen} name='Notes' />
       <Tab.Screen component={BodyScreen} name='Body' />
       <Tab.Screen component={CaloriesScreen} name='Calories' />
     </Tab.Navigator>
@@ -63,6 +67,12 @@ export function RootNavigator() {
           name='FoodSearch'
           options={{ animation: 'fade' }}
         />
+        <Stack.Screen
+          component={NewNoteScreen}
+          name='NewNote'
+          options={{ animation: 'slide_from_bottom' }}
+        />
+        <Stack.Screen component={NoteScreen} name='Note' />
         <Stack.Screen component={GoalsScreen} name='Goals' />
         <Stack.Screen component={LogRecipeScreen} name='LogRecipe' />
         <Stack.Screen component={QuickAddScreen} name='QuickAdd' />

@@ -21,7 +21,8 @@ const appResolve = config.resolver.resolveRequest;
 /** @type {NonNullable<typeof appResolve>} */
 const resolveRequest = (context, moduleName, platform) => {
   const target = stubs[moduleName];
-  if (target !== undefined && path.isAbsolute(target)) return { filePath: target, type: 'sourceFile' };
+  if (target !== undefined && path.isAbsolute(target))
+    return { filePath: target, type: 'sourceFile' };
   return appResolve(context, target ?? moduleName, platform);
 };
 
