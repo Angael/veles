@@ -1,8 +1,10 @@
 import type { ApiOutput } from '../api/callApi';
 import { newId } from '../newId';
 
-/** One line of a new recipe; without a product it has no kcal. */
+/** One line of the recipe form; without a product it has no kcal. */
 export type IngredientDraft = {
+  /** Came from a diary entry without a product; the form asks to find one. */
+  fromLog?: boolean;
   grams: number | null;
   key: string;
   name: string;
@@ -23,7 +25,7 @@ export function ingredientsFromLogs(logs: ApiOutput<'getRecipeSourceLogs'>) {
     const same = productId ? ingredients.find((item) => item.productId === productId) : undefined;
     if (same)
       same.grams = same.grams === null && grams === null ? null : (same.grams ?? 0) + (grams ?? 0);
-    else ingredients.push({ grams, key: newId(), name, productId });
+    else ingredients.push({ fromLog: !productId, grams, key: newId(), name, productId });
   }
   return ingredients;
 }

@@ -2,8 +2,8 @@ import type { CalorieFood } from '@/pages/calories/calories.api';
 import { searchFoods } from '@/pages/calories/add/filterFoods';
 import { foodProductNames } from '@/pages/calories/calorieHelpers';
 import BarcodeIcon from 'lucide-react-native/icons/barcode';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, type TextInputInstance, View } from 'react-native';
 import { locale, t } from '../i18n';
 import { colors, radius } from '../theme';
 import { Btn } from '../ui/Btn';
@@ -18,7 +18,7 @@ import { FoodRow } from './FoodRow';
 import { useLookupBarcodeMutation } from './foods.query';
 import type { IngredientDraft } from './ingredients';
 
-const MAX_MATCHES = 5;
+const MATCHES_PAGE = 5;
 
 type IngredientSheetProps = {
   foods: CalorieFood[];
@@ -31,12 +31,16 @@ type IngredientSheetProps = {
 /** Finds or scans the product of an ingredient, or keeps the typed text as a custom one. */
 export function IngredientSheet({ foods, ingredient, onChange, onClose }: IngredientSheetProps) {
   const [scanning, setScanning] = useState(false);
+  const grams = useRef<TextInputInstance>(null);
   const lookup = useLookupBarcodeMutation();
   const typed = ingredient?.name.trim() ?? '';
-  const matches =
-    ingredient && !ingredient.productId && typed
-      ? searchFoods(foods, typed, locale).slice(0, MAX_MATCHES)
-      : [];
+  // Each new text starts again with a short list.
+  const [shown, setShown] = useState({ count: MATCHES_PAGE, text: '' });
+  const count = shown.text === typed ? shown.count : MATCHES_PAGE;
+  const found =
+    ingredient && !ingredient.productId && typed ? searchFoods(foods, typed, locale) : [];
+  const matches = found.slice(0, count);
+  const hidden = found.length - matches.length;
 
   function link(food: CalorieFood) {
     if (!ingredient) return;
@@ -46,6 +50,8 @@ export function IngredientSheet({ foods, ingredient, onChange, onClose }: Ingred
       name: t(foodProductNames(food)),
       productId: food.id,
     });
+    // The next thing to enter; the frame lets the field show the suggested amount first.
+    requestAnimationFrame(() => grams.current?.focus());
   }
 
   function scan(barcode: string) {
@@ -74,8 +80,11 @@ export function IngredientSheet({ foods, ingredient, onChange, onClose }: Ingred
               accessibilityLabel={t({ en: 'Ingredient', pl: 'Składnik' })}
               autoFocus={!typed}
               onChangeText={(name) => onChange({ ...ingredient, name, productId: null })}
+              onSubmitEditing={() => grams.current?.focus()}
               placeholder={t({ en: 'Search a product or type', pl: 'Szukaj produktu lub wpisz' })}
+              returnKeyType='next'
               style={{ paddingRight: 5 }}
+              submitBehavior='submit'
               trailing={
                 <Btn
                   icon={BarcodeIcon}
@@ -104,6 +113,18 @@ export function IngredientSheet({ foods, ingredient, onChange, onClose }: Ingred
                 ))}
               </View>
             ) : null}
+            {hidden > 0 ? (
+              <Btn
+                onPress={() => setShown({ count: count + MATCHES_PAGE * 2, text: typed })}
+                size='sm'
+                variant='ghost'
+              >
+                {t({
+                  en: `Show more products (${hidden} left)`,
+                  pl: `Pokaż więcej produktów (zostało: ${hidden})`,
+                })}
+              </Btn>
+            ) : null}
             {typed && !ingredient.productId && matches.length === 0 ? (
               <Txt size={13} tone='muted'>
                 {t({
@@ -116,7 +137,9 @@ export function IngredientSheet({ foods, ingredient, onChange, onClose }: Ingred
               <NumberField
                 digits={0}
                 label={t({ en: 'Grams', pl: 'Gramy' })}
-                onChange={(grams) => onChange({ ...ingredient, grams: grams || null })}
+                onChange={(value) => onChange({ ...ingredient, grams: value || null })}
+                onSubmit={onClose}
+                ref={grams}
                 step={5}
                 value={ingredient.grams}
               />
