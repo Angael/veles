@@ -64,6 +64,7 @@ ${SHORTCUTS.map(
 /** @type {import('expo/config-plugins').ConfigPlugin} */
 module.exports = (config) => {
   const withManifest = withAndroidManifest(config, (mod) => {
+    /** @type {{ 'meta-data'?: { $: Record<string, string> }[] }} */
     const activity = AndroidConfig.Manifest.getMainActivityOrThrow(mod.modResults);
     const metaData = (activity['meta-data'] ?? []).filter(
       (item) => item.$['android:name'] !== 'android.app.shortcuts',
