@@ -13,11 +13,17 @@ const MAX_SIDE = 2048;
 type PickOptions = {
   /** How many more photos fit. The camera always gives one. */
   limit?: number;
+  /** Called when the user has chosen: the photos show at once, before they are ready to send. */
+  onPicked?: (uris: string[]) => void;
   source: 'camera' | 'gallery';
 };
 
 /** Takes or picks photos and makes them small enough to send. Cancelling gives an empty list. */
-export async function pickPhotos({ limit = 1, source }: PickOptions): Promise<PickedPhoto[]> {
+export async function pickPhotos({
+  limit = 1,
+  onPicked,
+  source,
+}: PickOptions): Promise<PickedPhoto[]> {
   try {
     if (source === 'camera') {
       const { granted } = await ImagePicker.requestCameraPermissionsAsync();
@@ -43,9 +49,11 @@ export async function pickPhotos({ limit = 1, source }: PickOptions): Promise<Pi
           });
     if (result.canceled) return [];
 
+    const assets = result.assets.slice(0, limit);
+    onPicked?.(assets.map(({ uri }) => uri));
     const photos: PickedPhoto[] = [];
     // One at a time: several full camera photos at once can fill the phone's memory.
-    for (const asset of result.assets.slice(0, limit)) photos.push(await shrink(asset));
+    for (const asset of assets) photos.push(await shrink(asset));
     return photos;
   } catch (error) {
     showError(t({ en: 'Could not open the photo', pl: 'Nie udało się otworzyć zdjęcia' }), error);

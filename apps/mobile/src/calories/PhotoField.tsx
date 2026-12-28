@@ -10,6 +10,7 @@ import { colors, radius, space } from '../theme';
 import { Btn } from '../ui/Btn';
 import { Field } from '../ui/Field';
 import { pickPhotos } from '../ui/photos';
+import { PreparingPhoto } from '../ui/PreparingPhoto';
 import type { ImageChange } from './foodLogs.query';
 
 type PhotoFieldProps = {
@@ -30,13 +31,18 @@ export function PhotoField({
   onChange,
   value,
 }: PhotoFieldProps) {
+  const [preparing, setPreparing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const shown = value.imageAction === 'remove' ? null : (value.photo?.uri ?? existingUrl);
 
   async function pick(source: 'camera' | 'gallery') {
     setBusy(true);
-    const [photo] = await pickPhotos({ source });
+    const [photo] = await pickPhotos({
+      onPicked: ([uri]) => setPreparing(uri ?? null),
+      source,
+    });
     setBusy(false);
+    setPreparing(null);
     if (photo) onChange({ imageAction: 'replace', photo });
   }
 
@@ -49,13 +55,14 @@ export function PhotoField({
           ) : (
             <ImageIcon color={colors.mutedStrong} size={26} strokeWidth={1.6} />
           )}
+          {preparing ? <PreparingPhoto uri={preparing} /> : null}
         </View>
         <View style={styles.actions}>
           {allowUpload || !shown ? (
             <>
               <Btn
+                disabled={busy}
                 icon={CameraIcon}
-                loading={busy}
                 onPress={() => void pick('camera')}
                 size='sm'
                 variant='outline'

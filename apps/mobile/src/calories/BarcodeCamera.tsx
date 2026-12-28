@@ -1,50 +1,87 @@
 import { getFoodBarcode } from '@/lib/foodBarcode';
 import { useIsFocused } from '@react-navigation/native';
-import { type BarcodeType, CameraView, useCameraPermissions } from 'expo-camera';
+import { requireNativeView } from 'expo';
+import { useCameraPermissions } from 'expo-image-picker';
 import CameraOffIcon from 'lucide-react-native/icons/camera-off';
 import FlashlightIcon from 'lucide-react-native/icons/flashlight';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View, type ViewProps } from 'react-native';
 import { t } from '../i18n';
 import { colors, radius, space } from '../theme';
 import { Btn } from '../ui/Btn';
 import { longPressFeedback } from '../ui/haptics';
 import { Txt } from '../ui/Txt';
+import { BarcodeOutline, type Point, ScanGuide } from './ScanOverlay';
 
-const TYPES: BarcodeType[] = [
-  'ean13',
-  'ean8',
-  'upc_a',
-  'upc_e',
-  'itf14',
-  'code128',
-  'datamatrix',
-  'qr',
-];
-/** `getFoodBarcode` uses the browser's names. */
-const browserFormats: Record<string, string> = { datamatrix: 'data_matrix', qr: 'qr_code' };
+type ReadEvent = {
+  nativeEvent: { corners?: Point[]; data: string | null; format?: string };
+};
+
+/** Kotlin code: `modules/barcode-camera`. */
+const NativeCamera = requireNativeView<
+  ViewProps & { onRead: (event: ReadEvent) => void; reading: boolean; torch: boolean }
+>('VelesBarcodeCamera');
+
 /** One wrong read must not open a wrong product. */
 const READS_NEEDED = 2;
+/** A barcode out of view for this long is forgotten, so showing it again counts as a new scan. */
+const FORGET_MS = 750;
 
 type BarcodeCameraProps = {
   /** Shown over the bottom of the picture. */
   notice?: ReactNode;
   onScan: (barcode: string) => void;
+  /** Something covers the camera, so it does not read at all. */
+  covered?: boolean;
+  /** Reports nothing new, but still outlines the barcode, e.g. during a lookup. */
   paused?: boolean;
 };
 
-/** Camera picture that reads food barcodes; it stops after a read until `paused` changes. */
-export function BarcodeCamera({ notice, onScan, paused = false }: BarcodeCameraProps) {
+type Seen = { at: number; barcode: string; reads: number };
+
+/** Camera picture that reads food barcodes, outlines the one in view, and reports it once. */
+export function BarcodeCamera({
+  covered = false,
+  notice,
+  onScan,
+  paused = false,
+}: BarcodeCameraProps) {
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
-  const reads = useRef({ barcode: '', count: 0 });
+  const [corners, setCorners] = useState<Point[] | null>(null);
+  const [accepted, setAccepted] = useState(false);
+  const seen = useRef<Seen | null>(null);
 
   useEffect(() => {
     if (permission?.canAskAgain && !permission.granted) void requestPermission();
   }, [permission, requestPermission]);
   useEffect(() => {
-    if (!paused) reads.current = { barcode: '', count: 0 };
+    if (paused) return;
+    setCorners(null);
+    setAccepted(false);
+    // The product that was just scanned may still be in view.
+    if (seen.current) seen.current.at = Date.now();
   }, [paused]);
+
+  function read({ nativeEvent }: ReadEvent) {
+    const { corners: found, data, format } = nativeEvent;
+    const barcode = data === null ? null : getFoodBarcode(data, format);
+    if (!barcode) {
+      setCorners(null);
+      return;
+    }
+    if (paused && barcode !== seen.current?.barcode) return;
+    const now = Date.now();
+    const last = seen.current;
+    const isSame = last?.barcode === barcode && now - last.at < FORGET_MS;
+    const reads = isSame ? last.reads + 1 : 1;
+    seen.current = { at: now, barcode, reads };
+    setCorners(found ?? null);
+    if (paused || reads !== READS_NEEDED) return;
+    longPressFeedback();
+    setAccepted(true);
+    onScan(barcode);
+  }
 
   // Typed barcodes still work without the camera, so the notice shows in both cases.
   const bottomNotice = notice ? <View style={styles.notice}>{notice}</View> : null;
@@ -60,27 +97,15 @@ export function BarcodeCamera({ notice, onScan, paused = false }: BarcodeCameraP
   return (
     <View style={styles.root}>
       {permission ? (
-        <CameraView
-          barcodeScannerSettings={{ barcodeTypes: TYPES }}
-          enableTorch={torch}
-          facing='back'
-          onBarcodeScanned={
-            paused
-              ? undefined
-              : ({ data, type }) => {
-                  const barcode = getFoodBarcode(data, browserFormats[type] ?? type);
-                  if (!barcode) return;
-                  const same = reads.current.barcode === barcode;
-                  reads.current = { barcode, count: same ? reads.current.count + 1 : 1 };
-                  if (reads.current.count !== READS_NEEDED) return;
-                  longPressFeedback();
-                  onScan(barcode);
-                }
-          }
+        <NativeCamera
+          onRead={read}
+          reading={!covered}
           style={StyleSheet.absoluteFill}
+          torch={torch && !covered}
         />
       ) : null}
-      <View pointerEvents='none' style={styles.guide} />
+      <ScanGuide visible={corners === null} />
+      <BarcodeOutline accepted={accepted} corners={corners} />
       <View style={styles.torch}>
         <Btn
           icon={FlashlightIcon}
@@ -118,15 +143,6 @@ function NoPermission() {
 
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },
-  guide: {
-    alignSelf: 'center',
-    aspectRatio: 1.7,
-    borderColor: 'rgba(255, 255, 255, 0.75)',
-    borderRadius: radius.md,
-    borderWidth: 2,
-    maxWidth: 320,
-    width: '78%',
-  },
   notice: { bottom: space.sm, left: space.sm, position: 'absolute', right: space.sm },
   permission: { alignItems: 'center', gap: space.md, padding: space.xl },
   root: {

@@ -3,12 +3,13 @@ import CameraIcon from 'lucide-react-native/icons/camera';
 import ImagesIcon from 'lucide-react-native/icons/images';
 import XIcon from 'lucide-react-native/icons/x';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
 import { colors, radius, space } from '../theme';
 import { Btn } from './Btn';
 import { Field } from './Field';
 import { type PickedPhoto, pickPhotos } from './photos';
+import { PreparingPhoto } from './PreparingPhoto';
 
 /** A new photo, or one that the server already has (`id`). */
 export type FormPhoto = PickedPhoto & { id?: string };
@@ -28,13 +29,16 @@ export function PhotosField({
   onChange,
   photos,
 }: PhotosFieldProps) {
+  /** Photos that were just chosen and are still being made smaller. */
+  const [preparing, setPreparing] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const left = max - photos.length;
 
   async function add(source: 'camera' | 'gallery') {
     setBusy(true);
-    const picked = await pickPhotos({ limit: left, source });
+    const picked = await pickPhotos({ limit: left, onPicked: setPreparing, source });
     setBusy(false);
+    setPreparing([]);
     if (picked.length > 0) onChange([...photos, ...picked]);
   }
 
@@ -44,7 +48,7 @@ export function PhotosField({
       label={label}
     >
       <View style={styles.box}>
-        {photos.length > 0 || busy ? (
+        {photos.length + preparing.length > 0 ? (
           <View style={styles.grid}>
             {photos.map((photo, index) => (
               <View key={photo.uri} style={styles.thumb}>
@@ -68,11 +72,11 @@ export function PhotosField({
                 </Pressable>
               </View>
             ))}
-            {busy ? (
-              <View style={[styles.thumb, styles.busy]}>
-                <ActivityIndicator color={colors.accent} />
+            {preparing.map((uri) => (
+              <View key={uri} style={[styles.thumb, styles.preparing]}>
+                <PreparingPhoto uri={uri} />
               </View>
-            ) : null}
+            ))}
           </View>
         ) : null}
         <View style={styles.actions}>
@@ -111,9 +115,9 @@ const styles = StyleSheet.create({
     gap: space.sm,
     padding: space.sm,
   },
-  busy: { alignItems: 'center', backgroundColor: colors.inset, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   image: { height: '100%', width: '100%' },
+  preparing: { backgroundColor: colors.inset },
   remove: {
     alignItems: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.66)',

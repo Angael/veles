@@ -14,7 +14,7 @@ adb() { command adb -s "$DEVICE" "$@"; }
 if ! command adb devices | grep -q "^$DEVICE"; then
   setsid nohup emulator -avd "$AVD" -port "$PORT" -no-window -no-audio -no-boot-anim -no-snapshot \
     -gpu "${EMULATOR_GPU:-swiftshader_indirect}" -memory 3072 -cores 4 -change-locale pl-PL \
-    -camera-back virtualscene > "/tmp/veles-$AVD.log" 2>&1 < /dev/null &
+    -camera-back virtualscene -camera-front emulated > "/tmp/veles-$AVD.log" 2>&1 < /dev/null &
 fi
 adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do sleep 1; done
