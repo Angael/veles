@@ -1,5 +1,5 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, type LinkingOptions, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { BodyDayScreen } from '../body/BodyDayScreen';
 import { BodyEditScreen } from '../body/BodyEditScreen';
@@ -18,6 +18,7 @@ import { LogRecipeScreen } from '../calories/LogRecipeScreen';
 import { QuickAddScreen } from '../calories/QuickAddScreen';
 import { ScanFoodScreen } from '../calories/ScanFoodScreen';
 import { SharedDiaryScreen } from '../calories/SharedDiaryScreen';
+import { MoreScreen } from '../more/MoreScreen';
 import { NewNoteScreen } from '../notes/NewNoteScreen';
 import { NoteScreen } from '../notes/NoteScreen';
 import { NotesScreen } from '../notes/NotesScreen';
@@ -30,6 +31,22 @@ const Tab = createBottomTabNavigator<TabParams>();
 
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.page } };
 
+/** Links from the home screen widgets, e.g. `veles://scan-food`. */
+const linking: LinkingOptions<RootParams> = {
+  config: {
+    // Back from a linked screen goes to the diary, not out of the app.
+    initialRouteName: 'Tabs',
+    screens: {
+      CreateFood: { parse: { log: (value) => value === 'true' }, path: 'create-food' },
+      FoodSearch: 'food-search',
+      QuickAdd: 'quick-add',
+      ScanFood: 'scan-food',
+      Tabs: { screens: { Body: 'body', Calories: 'calories', More: 'more', Notes: 'notes' } },
+    },
+  },
+  prefixes: ['veles://'],
+};
+
 function Tabs() {
   return (
     <Tab.Navigator
@@ -40,13 +57,14 @@ function Tabs() {
       <Tab.Screen component={NotesScreen} name='Notes' />
       <Tab.Screen component={BodyScreen} name='Body' />
       <Tab.Screen component={CaloriesScreen} name='Calories' />
+      <Tab.Screen component={MoreScreen} name='More' />
     </Tab.Navigator>
   );
 }
 
 export function RootNavigator() {
   return (
-    <NavigationContainer ref={navigationRef} theme={theme}>
+    <NavigationContainer linking={linking} ref={navigationRef} theme={theme}>
       <Stack.Navigator screenOptions={{ animation: 'slide_from_right', headerShown: false }}>
         <Stack.Screen component={Tabs} name='Tabs' />
         <Stack.Screen component={BodyDayScreen} name='BodyDay' />

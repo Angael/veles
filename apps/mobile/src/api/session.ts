@@ -24,14 +24,15 @@ function setSignedIn(next: boolean) {
   for (const listener of listeners) listener();
 }
 
+export const isSignedIn = () => signedIn;
+
+export function onSessionChange(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
 export function useSignedIn() {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => signedIn,
-  );
+  return useSyncExternalStore(onSessionChange, isSignedIn);
 }
 
 /** Lets the user pick a Google account and exchanges its token for a Veles session. */
