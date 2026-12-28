@@ -23,6 +23,7 @@ import {
 import { DayLogs } from './DayLogs';
 import { DayNote } from './DayNote';
 import { DaySummary } from './DaySummary';
+import { DaySwipe } from './DaySwipe';
 import { useDeleteLogsMutation } from './foodLogs.query';
 import { type LogAction, LogActionSheets } from './LogActionSheets';
 import { photoScansKey } from './photoScans.query';
@@ -151,13 +152,15 @@ export function CaloriesScreen({ navigation, route }: BottomTabScreenProps<TabPa
       />
       {day ? (
         <>
-          <DaySummary
-            goal={day.goal}
-            onMacrosBottom={(y) => {
-              macrosBottom.current = y;
-            }}
-            totals={day.totals}
-          />
+          <DaySwipe onSwipe={(direction) => selectDay(addDays(date, direction))}>
+            <DaySummary
+              goal={day.goal}
+              onMacrosBottom={(y) => {
+                macrosBottom.current = y;
+              }}
+              totals={day.totals}
+            />
+          </DaySwipe>
           <DayNote date={date} key={date} note={day.note} offPlan={day.offPlan} />
           <DayLogs
             day={day}

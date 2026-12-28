@@ -1,53 +1,72 @@
+import { useFocusEffect } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import CookingPotIcon from 'lucide-react-native/icons/cooking-pot';
-import DumbbellIcon from 'lucide-react-native/icons/dumbbell';
-import LogOutIcon from 'lucide-react-native/icons/log-out';
-import NotebookPenIcon from 'lucide-react-native/icons/notebook-pen';
-import UserCogIcon from 'lucide-react-native/icons/user-cog';
+import ChevronRightIcon from 'lucide-react-native/icons/chevron-right';
+import PanelBottomIcon from 'lucide-react-native/icons/panel-bottom';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { API_URL } from '../api/config';
-import { signOut } from '../api/session';
-import { sessionUserQueryOptions, useSetShowExtraNutrientsMutation } from '../api/user.query';
-import { t } from '../i18n';
+import { getInitials } from '@/lib/getInitials';
+import { pluralEn, pluralPl } from '@/lib/i18n/locale';
+import { formatDaysAgo } from '@/lib/relativeDay';
+import { sessionUserQueryOptions } from '../api/user.query';
+import { i18n, t } from '../i18n';
+import { DockEditor } from '../navigation/DockEditor';
+import { nav } from '../navigation/navigation';
 import { colors, radius, space } from '../theme';
 import { Btn } from '../ui/Btn';
-import { Card } from '../ui/Card';
-import { confirm } from '../ui/confirm';
+import { PressableScale } from '../ui/PressableScale';
 import { Screen } from '../ui/Screen';
-import { Toggle } from '../ui/Toggle';
 import { Txt } from '../ui/Txt';
 import { UpdateBanner } from '../ui/UpdateBanner';
 import { useRefresh } from '../ui/useRefresh';
 import { VersionInfo } from '../ui/VersionInfo';
-import { LinkRow } from './LinkRow';
+import { useToday } from '../useToday';
+import { BodyTile } from './BodyTile';
+import { homeQueryOptions } from './home.query';
+import { Tile, TileValue } from './Tile';
+import { TodayTile } from './TodayTile';
 import { WidgetsCard } from './WidgetsCard';
 
-/** Account, settings, home screen widgets, and the parts of Veles that are still only online. */
+/** Everything at a glance: each section with its newest value, then the account and settings. */
 export function MoreScreen() {
-  const { data: user, refetch } = useQuery(sessionUserQueryOptions);
+  const { data: user } = useQuery(sessionUserQueryOptions);
+  const { data, refetch } = useQuery(homeQueryOptions(useToday()));
   const refresh = useRefresh(refetch);
-  const setShowExtras = useSetShowExtraNutrientsMutation();
-  const extrasLabel = t({
-    en: 'Show salt, saturated fat, and fiber',
-    pl: 'Pokazuj sól, tłuszcze nasycone i błonnik',
-  });
+  const [editingDock, setEditingDock] = useState(false);
 
-  async function confirmSignOut() {
-    const ok = await confirm({
-      action: t({ en: 'Sign out', pl: 'Wyloguj' }),
-      title: t({ en: 'Sign out of Veles?', pl: 'Wylogować się z Veles?' }),
-    });
-    if (ok) await signOut();
-  }
+  // The tab stays mounted, and other tabs change what it shows.
+  useFocusEffect(
+    useCallback(() => {
+      void refetch();
+    }, [refetch]),
+  );
+
+  const { lastDiaryEntryDate, lastWorkout } = data ?? {};
+  const recipeCount = data?.recipes.length ?? 0;
 
   return (
-    <Screen {...refresh} kind='section' title={t({ en: 'More', pl: 'Więcej' })}>
+    <Screen
+      {...refresh}
+      actions={
+        <Btn
+          icon={PanelBottomIcon}
+          label={t({ en: 'Change the bottom bar', pl: 'Zmień dolny pasek' })}
+          onPress={() => setEditingDock(true)}
+          variant='outline'
+        />
+      }
+      kind='section'
+      title={t({ en: 'More', pl: 'Więcej' })}
+    >
       <UpdateBanner />
-      <Card style={styles.account}>
+      <PressableScale
+        label={t({ en: 'Account and settings', pl: 'Konto i ustawienia' })}
+        onPress={() => nav.open('Account')}
+        style={styles.account}
+      >
         <View style={styles.avatar}>
-          <Txt size={18} tone='strong' weight='600'>
-            {initials(user?.name ?? '')}
+          <Txt size={17} tone='strong' weight='600'>
+            {getInitials(user?.name ?? '')}
           </Txt>
           {user?.image ? (
             <Image contentFit='cover' source={user.image} style={StyleSheet.absoluteFill} />
@@ -58,78 +77,73 @@ export function MoreScreen() {
             {user?.name ?? ''}
           </Txt>
           <Txt numberOfLines={1} size={13} tone='muted'>
-            {user?.email ?? ''}
+            {t({ en: 'Account, friends, settings', pl: 'Konto, znajomi, ustawienia' })}
           </Txt>
         </View>
-        <Btn
-          icon={LogOutIcon}
-          label={t({ en: 'Sign out', pl: 'Wyloguj' })}
-          onPress={() => void confirmSignOut()}
-          variant='outline'
-        />
-      </Card>
-      <WidgetsCard />
-      <Card title={t({ en: 'Calories', pl: 'Kalorie' })}>
-        <View style={styles.setting}>
-          <Txt style={styles.name}>{extrasLabel}</Txt>
-          <Toggle
-            label={extrasLabel}
-            onChange={(checked) => setShowExtras.mutate(checked)}
-            value={user?.showExtraNutrients ?? true}
+        <ChevronRightIcon color={colors.muted} size={20} />
+      </PressableScale>
+      <View style={styles.tiles}>
+        <TodayTile nutrition={data?.nutrition} />
+        <Tile index={1} section='Workouts'>
+          <TileValue
+            note={lastWorkout ? formatDaysAgo(lastWorkout.date, i18n) : undefined}
+            value={lastWorkout?.name ?? t({ en: 'No workouts yet', pl: 'Brak treningów' })}
           />
-        </View>
-      </Card>
-      <Card title={t({ en: 'On the website', pl: 'Na stronie Veles' })}>
-        <LinkRow
-          description={t({ en: 'Training sessions and sets', pl: 'Sesje treningowe i serie' })}
-          icon={DumbbellIcon}
-          label={t({ en: 'Workouts', pl: 'Treningi' })}
-          url={`${API_URL}/workouts`}
-        />
-        <LinkRow
-          description={t({ en: 'Saved meals and ingredients', pl: 'Zapisane dania i składniki' })}
-          icon={CookingPotIcon}
-          label={t({ en: 'Recipes', pl: 'Przepisy' })}
-          url={`${API_URL}/recipes`}
-        />
-        <LinkRow
-          description={t({ en: 'Private, encrypted journal', pl: 'Prywatny, szyfrowany dziennik' })}
-          icon={NotebookPenIcon}
-          label={t({ en: 'Diary', pl: 'Dziennik' })}
-          url={`${API_URL}/diary`}
-        />
-        <LinkRow
-          description={t({ en: 'Friends, data, and access', pl: 'Znajomi, dane i dostęp' })}
-          icon={UserCogIcon}
-          label={t({ en: 'Account', pl: 'Konto' })}
-          url={`${API_URL}/account`}
-        />
-      </Card>
+        </Tile>
+        <BodyTile entries={data?.weightEntries} index={2} />
+        <Tile index={3} section='Recipes'>
+          <TileValue
+            value={
+              data
+                ? t({
+                    en: `${recipeCount} ${pluralEn(recipeCount, 'recipe', 'recipes')}`,
+                    pl: `${recipeCount} ${pluralPl(recipeCount, 'przepis', 'przepisy', 'przepisów')}`,
+                  })
+                : ''
+            }
+          />
+        </Tile>
+        <Tile index={4} section='Notes'>
+          <TileValue value={t({ en: 'Lists and notes', pl: 'Listy i notatki' })} />
+        </Tile>
+        <Tile index={5} section='Diary' wide>
+          <TileValue
+            note={lastDiaryEntryDate ? t({ en: 'Last entry', pl: 'Ostatni wpis' }) : undefined}
+            value={
+              lastDiaryEntryDate
+                ? formatDaysAgo(lastDiaryEntryDate, i18n)
+                : t({ en: 'No entries yet', pl: 'Brak wpisów' })
+            }
+          />
+        </Tile>
+      </View>
+      <WidgetsCard />
       <VersionInfo />
+      <DockEditor onClose={() => setEditingDock(false)} open={editingDock} />
     </Screen>
   );
 }
 
-function initials(name: string) {
-  return name
-    .split(' ')
-    .map((part) => part.charAt(0))
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-}
-
 const styles = StyleSheet.create({
-  account: { alignItems: 'center', flexDirection: 'row' },
+  account: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: space.sm,
+    padding: space.sm,
+  },
   avatar: {
     alignItems: 'center',
     backgroundColor: colors.inset,
     borderRadius: radius.pill,
-    height: 48,
+    height: 46,
     justifyContent: 'center',
     overflow: 'hidden',
-    width: 48,
+    width: 46,
   },
   name: { flex: 1 },
-  setting: { alignItems: 'center', flexDirection: 'row', gap: space.sm },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
 });

@@ -43,12 +43,13 @@ const Tab = createBottomTabNavigator<TabParams>();
 
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.page } };
 
-/** Links from widgets and notifications, e.g. `veles://scan-food`. */
+/** Links from widgets, notifications, and app icon shortcuts, e.g. `veles://scan-food`. */
 const linking: LinkingOptions<RootParams> = {
   config: {
     // Back from a linked screen goes to the diary, not out of the app.
     initialRouteName: 'Tabs',
     screens: {
+      BodyLog: 'body-log',
       CreateFood: { parse: { log: (value) => value === 'true' }, path: 'create-food' },
       FoodSearch: 'food-search',
       QuickAdd: 'quick-add',
@@ -73,6 +74,7 @@ const linking: LinkingOptions<RootParams> = {
 function Tabs() {
   return (
     <Tab.Navigator
+      backBehavior='history'
       initialRouteName='Calories'
       screenOptions={{ headerShown: false }}
       tabBar={(props) => <Dock {...props} />}

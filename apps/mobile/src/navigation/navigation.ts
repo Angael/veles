@@ -87,6 +87,10 @@ export const nav = {
       navigationRef.dispatch(CommonActions.navigate({ name, params }));
     }
   },
+  /** Opens a main section from any screen. */
+  toSection(screen: keyof TabParams) {
+    if (navigationRef.isReady()) navigationRef.dispatch(StackActions.popTo('Tabs', { screen }));
+  },
   /** Closes every form above the diary and shows one day. */
   toDiary(date: string) {
     if (!navigationRef.isReady()) return;

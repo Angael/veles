@@ -155,7 +155,8 @@
           ]
         }
       ],
-      "./plugins/withDarkCalendar"
+      "./plugins/withDarkCalendar",
+      "./plugins/withShortcuts"
     ],
     "extra": {
       "eas": {
