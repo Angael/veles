@@ -1,8 +1,6 @@
 import { filterAndRankBySearch, type RankedSearchFields } from '@/lib/search/filterAndRankBySearch';
 import { useQuery } from '@tanstack/react-query';
 import PlusIcon from 'lucide-react-native/icons/plus';
-import SearchIcon from 'lucide-react-native/icons/search';
-import XIcon from 'lucide-react-native/icons/x';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,13 +8,12 @@ import { recipesQueryOptions } from '../calories/foods.query';
 import { t } from '../i18n';
 import { nav } from '../navigation/navigation';
 import { colors, space } from '../theme';
-import { Btn } from '../ui/Btn';
 import { Chip } from '../ui/Chip';
 import { DOCK_CLEARANCE } from '../ui/dockMetrics';
 import { Fab } from '../ui/Fab';
 import { Screen } from '../ui/Screen';
+import { SearchField } from '../ui/SearchField';
 import { EmptyState, LoadState } from '../ui/States';
-import { TextField } from '../ui/TextField';
 import { Txt } from '../ui/Txt';
 import { useRefresh } from '../ui/useRefresh';
 import { RecipeCard } from './RecipeCard';
@@ -90,28 +87,13 @@ export function RecipesScreen() {
         ListHeaderComponent={
           recipes && recipes.length > 0 ? (
             <View style={styles.controls}>
-              <TextField
-                accessibilityLabel={t({ en: 'Search recipes', pl: 'Szukaj przepisów' })}
-                autoCorrect={false}
-                leading={<SearchIcon color={colors.muted} size={19} />}
-                onChangeText={setSearch}
+              <SearchField
+                label={t({ en: 'Search recipes', pl: 'Szukaj przepisów' })}
+                onChange={setSearch}
                 placeholder={t({
                   en: 'Search by name or description',
                   pl: 'Szukaj po nazwie lub opisie',
                 })}
-                returnKeyType='search'
-                style={styles.search}
-                trailing={
-                  search ? (
-                    <Btn
-                      icon={XIcon}
-                      label={t({ en: 'Clear', pl: 'Wyczyść' })}
-                      onPress={() => setSearch('')}
-                      size='sm'
-                      variant='ghost'
-                    />
-                  ) : null
-                }
                 value={search}
               />
               <View style={styles.filters}>
@@ -149,5 +131,4 @@ const styles = StyleSheet.create({
   count: { flex: 1, paddingRight: 4, textAlign: 'right' },
   filters: { alignItems: 'center', flexDirection: 'row', gap: space.xs },
   list: { gap: space.sm, paddingHorizontal: space.sm, paddingTop: space.xs },
-  search: { paddingRight: 5 },
 });
