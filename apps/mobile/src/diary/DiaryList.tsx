@@ -4,7 +4,6 @@ import PlusIcon from 'lucide-react-native/icons/plus';
 import Trash2Icon from 'lucide-react-native/icons/trash-2';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '../i18n';
 import { nav } from '../navigation/navigation';
@@ -105,7 +104,8 @@ export function DiaryList({ diaryKey }: { diaryKey: string }) {
       scroll={false}
       title={t({ en: 'Diary', pl: 'Dziennik' })}
     >
-      <Animated.View entering={FadeIn.duration(260)} style={styles.fill}>
+      {/* No `entering` here: in a release build it can stay invisible after the passphrase form. */}
+      <View style={styles.fill}>
         <FlatList
           contentContainerStyle={[
             styles.list,
@@ -154,7 +154,7 @@ export function DiaryList({ diaryKey }: { diaryKey: string }) {
           )}
           windowSize={9}
         />
-      </Animated.View>
+      </View>
       <Menu
         items={[
           {
