@@ -1,9 +1,8 @@
 import { Image } from 'expo-image';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
   Easing,
-  FadeIn,
   FadeOut,
   useAnimatedStyle,
   useReducedMotion,
@@ -12,6 +11,28 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { t } from '../i18n';
+import { colors } from '../theme';
+import type { PickedPhoto } from './photos';
+
+/** A chosen photo. The preparing look stays until the small photo (`uri`) is on the screen. */
+export function PickedImage({ label, photo }: { label?: string; photo: Partial<PickedPhoto> }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <>
+      {photo.uri ? (
+        <Image
+          accessibilityLabel={label}
+          contentFit='cover'
+          onDisplay={() => setLoaded(true)}
+          onError={() => setLoaded(true)}
+          source={photo.uri}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
+      {photo.preview && !loaded ? <PreparingPhoto uri={photo.preview} /> : null}
+    </>
+  );
+}
 
 /** A chosen photo while the phone makes it smaller: the photo itself, with light passing over it. */
 export function PreparingPhoto({ uri }: { uri: string }) {
@@ -24,18 +45,21 @@ export function PreparingPhoto({ uri }: { uri: string }) {
   }, [reduceMotion, sweep]);
 
   const lightStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: `${-120 + sweep.get() * 240}%` }, { rotate: '14deg' }],
+    transform: [{ translateX: -160 + sweep.get() * 320 }, { rotate: '14deg' }],
   }));
 
   return (
     <Animated.View
       accessibilityLabel={t({ en: 'Preparing the photo', pl: 'Przygotowywanie zdjęcia' })}
       accessibilityRole='progressbar'
-      entering={FadeIn.duration(180)}
-      exiting={FadeOut.duration(180)}
       style={[StyleSheet.absoluteFill, styles.root]}
     >
-      <Image contentFit='cover' source={uri} style={[StyleSheet.absoluteFill, styles.photo]} />
+      <Image
+        contentFit='cover'
+        source={uri}
+        style={[StyleSheet.absoluteFill, styles.photo]}
+        transition={150}
+      />
       <Animated.View style={[styles.light, lightStyle]} />
     </Animated.View>
   );
@@ -51,5 +75,5 @@ const styles = StyleSheet.create({
     width: '50%',
   },
   photo: { opacity: 0.55 },
-  root: { overflow: 'hidden' },
+  root: { backgroundColor: colors.surfaceRaised, overflow: 'hidden' },
 });

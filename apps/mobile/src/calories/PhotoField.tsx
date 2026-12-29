@@ -10,7 +10,7 @@ import { colors, radius, space } from '../theme';
 import { Btn } from '../ui/Btn';
 import { Field } from '../ui/Field';
 import { pickPhotos } from '../ui/photos';
-import { PreparingPhoto } from '../ui/PreparingPhoto';
+import { PickedImage, PreparingPhoto } from '../ui/PreparingPhoto';
 import type { ImageChange } from './foodLogs.query';
 
 type PhotoFieldProps = {
@@ -50,7 +50,9 @@ export function PhotoField({
     <Field hint={hint} label={t({ en: 'Photo', pl: 'Zdjęcie' })}>
       <View style={styles.box}>
         <View style={styles.preview}>
-          {shown ? (
+          {shown && value.photo ? (
+            <PickedImage key={shown} photo={value.photo} />
+          ) : shown ? (
             <Image contentFit='cover' source={shown} style={StyleSheet.absoluteFill} />
           ) : (
             <ImageIcon color={colors.mutedStrong} size={26} strokeWidth={1.6} />

@@ -5,7 +5,11 @@ import { t } from '../i18n';
 import { showError } from './toast';
 
 /** A photo that is ready to send: already made smaller and saved in the app's cache. */
-export type PickedPhoto = { uri: string };
+export type PickedPhoto = {
+  /** The original file, shown until the small one has loaded. */
+  preview?: string;
+  uri: string;
+};
 
 /** Longest side in pixels; more only makes the upload slower. */
 const MAX_SIDE = 2048;
@@ -68,7 +72,7 @@ async function shrink({ height, uri, width }: ImagePicker.ImagePickerAsset) {
   }
   const image = await context.renderAsync();
   const saved = await image.saveAsync({ compress: 0.85, format: SaveFormat.WEBP });
-  return { uri: saved.uri };
+  return { preview: uri, uri: saved.uri };
 }
 
 /** Adds a picked photo to a form as a file. */
