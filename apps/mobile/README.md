@@ -2,16 +2,19 @@
 
 Native Expo app. Plan, rules, and decisions: https://github.com/Angael/veles/issues/367
 
-Run these commands in `apps/mobile`. Log in once with `npx eas-cli@28.5.0 login`.
+Run these commands in `apps/mobile` on an up-to-date `main`. Log in once with `npx eas-cli@28.5.0 login`.
 
 | Change                                                  | Command                                                                                                                 |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Screens, logic, images                                  | `npx eas-cli@28.5.0 update --channel production --environment production --platform android --message "<what changed>"` |
-| Native library, permission, Expo version, or `app.json` | Raise `version` in `app.json`, then `npx eas-cli@28.5.0 build --platform android --profile production`                  |
+| Native library, permission, Expo version, or `app.json` | Raise `version` in `app.json`, merge, then `scripts/release.sh "<what changed>"`                                        |
 
+Both kinds reach the phone without the owner:
+
+- **Code update (Expo).** The app looks for it at each start, and once an hour when it comes to the front. It runs after the next start.
+- **New APK (GitHub release `android-v<version>`).** The app downloads it on Wi-Fi and installs it when it goes to the background, but not during a rest or with an open form (`src/updates`, `modules/app-installer`). The phone must allow Veles to install apps; the More tab asks for it.
 - An update reaches only APKs with the same `version`. If native code changed and `version` did not, an update can crash the installed app.
-- Phones download an update on one start and use it on the next one.
-- The free plan has 15 Android builds per month. Prefer updates.
+- `scripts/release.sh` builds on this PC. Expo cloud builds are the last resort: the free plan has 15 per month.
 - Expo stores the signing key. Never commit `credentials.json` or a `.jks` file.
 
 ## Code
@@ -22,6 +25,7 @@ Run these commands in `apps/mobile`. Log in once with `npx eas-cli@28.5.0 login`
 - `callApi()` calls a web server function by name through `/api/app/<name>`. Add the function to `apps/web/src/pages/mobile-app/appFunctions.ts` first and deploy the web app before the mobile update.
 - `@/` points to `apps/web/src`. Import types freely. Import code only from small pure files; React, `date-fns`, and `arktype` do not belong in the app bundle.
 - `src/widgets`: home screen widgets, drawn with `react-native-android-widget`. Their names in `app.json` must not change: a placed widget keeps its name. A calorie change in the app redraws them, and Android asks for new data about every 30 minutes.
+- `src/ui/Pager.tsx`: pages that follow the finger, for calendars.
 - `veles://` links open screens directly, for example from a widget. See `linking` in `src/navigation/RootNavigator.tsx`.
 - Confirm with `confirm()` and show menus with `Menu`, not with system dialogs.
 - Hermes asks Android's Java code for each `localeCompare` and `normalize`, which is very slow in loops. `src/fastText.ts` replaces them. Create `Intl` formatters once and reuse them (`src/i18n.ts`).
@@ -40,6 +44,7 @@ apps/mobile/scripts/emulator.sh        # emulator, app, live reload, signed in a
 - JavaScript changes show at once. After a native change (library, Kotlin, `app.json`) run it with `REBUILD=1`.
 - A second checkout can run its own emulator: `scripts/emulator.sh veles2 8082 5556`. One emulator uses about 4 GB of memory; stop it with `adb -s emulator-5556 emu kill`.
 - Before a new APK for the phone, run `scripts/test-release.sh` and open the changed screens. A release build removes unused code, so it can fail where a debug build works.
+- To test an app update, build two versions with `EXPO_PUBLIC_RELEASE_URL=http://10.0.2.2:<port>/latest.json scripts/test-release.sh` and serve the newer APK with a small copy of GitHub's answer (`tag_name`, `assets[].browser_download_url`).
 - Screenshot: `adb exec-out screencap -p > shot.png`. Texts and positions on the screen: `adb shell uiautomator dump`.
 - The emulator is slow and draws without a graphics card. Judge speed and gestures on the phone.
 

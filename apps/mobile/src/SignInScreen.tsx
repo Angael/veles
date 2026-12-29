@@ -6,7 +6,7 @@ import { t } from './i18n';
 import { colors } from './theme';
 import { Btn } from './ui/Btn';
 import { ErrorText } from './ui/ErrorText';
-import { UpdateBanner } from './ui/UpdateBanner';
+import { UpdateBanner } from './updates/UpdateBanner';
 
 export function SignInScreen() {
   const [busy, setBusy] = useState(false);

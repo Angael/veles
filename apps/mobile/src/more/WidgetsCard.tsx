@@ -24,6 +24,14 @@ const WIDGETS: { description: string; label: string; name: WidgetName }[] = [
     name: 'CaloriesDay',
   },
   {
+    description: t({
+      en: 'Also salt, saturated fat, and fiber',
+      pl: 'Także sól, tłuszcze nasycone i błonnik',
+    }),
+    label: t({ en: 'Whole day, details', pl: 'Cały dzień, szczegóły' }),
+    name: 'CaloriesDetails',
+  },
+  {
     description: t({ en: 'One row with kcal and macros', pl: 'Jeden rząd z kcal i makro' }),
     label: t({ en: 'Narrow strip', pl: 'Wąski pasek' }),
     name: 'CaloriesStrip',

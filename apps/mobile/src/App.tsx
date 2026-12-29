@@ -15,6 +15,7 @@ import { SheetHost } from './ui/SheetHost';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { openKeyboardAfterStart } from './ui/openKeyboardAfterStart';
 import { ToastHost } from './ui/ToastHost';
+import { useAutoUpdates } from './updates/appUpdate';
 
 export function App() {
   const signedIn = useSignedIn();
@@ -25,6 +26,7 @@ export function App() {
   }, [signedIn]);
 
   useEffect(() => openKeyboardAfterStart(), []);
+  useAutoUpdates();
 
   return (
     <GestureHandlerRootView style={styles.app}>

@@ -7,7 +7,7 @@ import type { WidgetState } from '../src/widgets/widgetDay';
 const day = (kcal: number, protein: number, fat: number, carbs: number): WidgetState => ({
   day: {
     goal: { carbs: 180, fat: 60, fiber: 27, kcal: 1900, protein: 160, salt: 5, saturatedFat: 21 },
-    totals: { carbs, fat, fiber: 0, kcal, protein, salt: 0, saturatedFat: 0 },
+    totals: { carbs, fat, fiber: 22, kcal, protein, salt: fat / 14, saturatedFat: fat / 3 },
   },
   status: 'ready',
 });
@@ -21,6 +21,8 @@ const samples: [name: string, width: number, height: number, state: WidgetState]
   ['CaloriesRing', 150, 150, over],
   ['CaloriesDay', 360, 192, good],
   ['CaloriesDay', 320, 150, over],
+  ['CaloriesDetails', 360, 292, good],
+  ['CaloriesDetails', 320, 200, over],
   ['CaloriesStrip', 360, 84, good],
   ['CaloriesStrip', 320, 76, over],
   ['AddFood', 360, 84, good],

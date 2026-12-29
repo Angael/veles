@@ -7,6 +7,7 @@ import {
   ActionButtons,
   Bar,
   describeDay,
+  ExtraColumns,
   Frame,
   Label,
   leftText,
@@ -109,23 +110,35 @@ function Energy({ barHeight, day: { goal, totals }, size, width }: EnergyProps) 
   );
 }
 
-/** Wide: kcal, macros with goals, and buttons to add food. */
-function DayWidget({ day, height, width }: DayProps) {
+type FullDayProps = DayProps & { extras?: boolean };
+
+/** Wide: kcal, macros with goals, then buttons to add food, and the other nutrients. */
+function DayWidget({ day, extras = false, height, width }: FullDayProps) {
   const padding = 16;
   const inner = width - padding * 2;
-  const buttons = height >= 165;
+  const buttons = height >= (extras ? 236 : 165);
+  const roomy = extras && height >= 272;
+  const compactGap = buttons ? 12 : 9;
+  const gap = roomy ? 16 : compactGap;
 
   return (
     <Frame
-      label={describeDay(day)}
+      label={describeDay(day, extras)}
       padding={padding}
-      style={{ flexGap: buttons ? 12 : 9, justifyContent: 'center' }}
+      style={{ flexGap: gap, justifyContent: 'center' }}
     >
       <Energy barHeight={9} day={day} size={buttons ? 30 : 25} width={inner} />
       <MacroColumns day={day} showLabels width={inner} />
-      {buttons ? <ActionButtons height={36} width={inner} /> : null}
+      {extras ? <ExtraColumns day={day} width={inner} /> : null}
+      {buttons ? <ActionButtons height={roomy ? 46 : 36} width={inner} /> : null}
     </Frame>
   );
+}
+
+/** The day with salt, saturated fat, and fiber. */
+function DetailsWidget(props: DayProps) {
+  // Squeezed to two rows there is no place for them.
+  return <DayWidget {...props} extras={props.height >= 180} />;
 }
 
 /** One row high: kcal above, macros below. */
@@ -178,10 +191,21 @@ function ActionsWidget({ height, width }: SizeProps) {
 }
 
 /** Names as in `app.json`. An added widget keeps its name for life, so do not rename them. */
-export const WIDGET_NAMES = ['CaloriesRing', 'CaloriesDay', 'CaloriesStrip', 'AddFood'] as const;
+export const WIDGET_NAMES = [
+  'CaloriesRing',
+  'CaloriesDay',
+  'CaloriesDetails',
+  'CaloriesStrip',
+  'AddFood',
+] as const;
 export type WidgetName = (typeof WIDGET_NAMES)[number];
 
-const dayWidgets = { CaloriesDay: DayWidget, CaloriesRing: RingWidget, CaloriesStrip: StripWidget };
+const dayWidgets = {
+  CaloriesDay: DayWidget,
+  CaloriesDetails: DetailsWidget,
+  CaloriesRing: RingWidget,
+  CaloriesStrip: StripWidget,
+};
 
 export function drawWidget(name: string, state: WidgetState, { height, width }: SizeProps) {
   // Fractions of a point would leave thin gaps between the parts.

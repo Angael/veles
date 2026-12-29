@@ -1,68 +1,74 @@
 import type { CalorieDashboardDay } from '@/pages/calories/calories.api';
+import { useQuery } from '@tanstack/react-query';
 import { calorieWeekDates } from '@/pages/calories/calorieHelpers';
 import ChevronLeftIcon from 'lucide-react-native/icons/chevron-left';
 import ChevronRightIcon from 'lucide-react-native/icons/chevron-right';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { scheduleOnRN } from 'react-native-worklets';
-import { formatDate, formatWhole, locale, t } from '../i18n';
+import { addDays, formatDate, formatWhole, locale, t } from '../i18n';
 import { colors, macroColors, radius } from '../theme';
+import { weekIndex, weekStart } from '../ui/calendarPages';
 import { tick } from '../ui/haptics';
+import { Pager } from '../ui/Pager';
 import { Txt } from '../ui/Txt';
-
-const SWIPE_DISTANCE = 45;
+import { calorieDashboardQueryOptions } from './dashboard.query';
 
 type WeekStripProps = {
   date: string;
-  days: CalorieDashboardDay[] | undefined;
   onSelect: (date: string) => void;
-  onShiftWeek: (direction: -1 | 1) => void;
   today: string;
 };
 
-/** Monday to Sunday with each day's kcal progress. Arrows or a swipe change the week. */
-export function WeekStrip({ date, days, onSelect, onShiftWeek, today }: WeekStripProps) {
-  const swipe = Gesture.Pan()
-    .activeOffsetX([-16, 16])
-    .failOffsetY([-12, 12])
-    .onEnd((event) => {
-      if (Math.abs(event.translationX) < SWIPE_DISTANCE) return;
-      scheduleOnRN(onShiftWeek, event.translationX > 0 ? -1 : 1);
-    });
+/** Monday to Sunday with each day's kcal progress. The weeks follow the finger; arrows work too. */
+export function WeekStrip({ date, onSelect, today }: WeekStripProps) {
+  const week = weekIndex(date);
+
+  /** The previous week opens on its Sunday and the next one on its Monday: the nearest days. */
+  function openWeek(next: number) {
+    tick();
+    const monday = weekStart(next);
+    onSelect(next < week ? addDays(monday, 6) : monday);
+  }
 
   return (
-    <GestureDetector gesture={swipe}>
-      <View style={styles.strip}>
-        <Arrow direction={-1} onPress={onShiftWeek} />
-        <View style={styles.days}>
-          {calorieWeekDates(date).map((day) => (
-            <DayButton
-              date={day}
-              day={days?.find((candidate) => candidate.date === day)}
-              key={day}
-              onPress={() => {
-                if (day === date) return;
-                tick();
-                onSelect(day);
-              }}
-              selected={day === date}
-              today={today}
-            />
-          ))}
-        </View>
-        <Arrow direction={1} onPress={onShiftWeek} />
+    <View style={styles.strip}>
+      <Arrow direction={-1} onPress={() => openWeek(week - 1)} />
+      <View style={styles.pager}>
+        <Pager
+          index={week}
+          onChange={openWeek}
+          renderPage={(index) => (
+            <Week date={date} onSelect={onSelect} start={weekStart(index)} today={today} />
+          )}
+        />
       </View>
-    </GestureDetector>
+      <Arrow direction={1} onPress={() => openWeek(week + 1)} />
+    </View>
   );
 }
 
-function Arrow({
-  direction,
-  onPress,
-}: {
-  direction: -1 | 1;
-  onPress: (direction: -1 | 1) => void;
-}) {
+function Week({ date, onSelect, start, today }: WeekStripProps & { start: string }) {
+  const { data } = useQuery(calorieDashboardQueryOptions(start));
+  return (
+    <View style={styles.days}>
+      {calorieWeekDates(start).map((day) => (
+        <DayButton
+          date={day}
+          day={data?.days.find((candidate) => candidate.date === day)}
+          key={day}
+          onPress={() => {
+            if (day === date) return;
+            tick();
+            onSelect(day);
+          }}
+          selected={day === date}
+          today={today}
+        />
+      ))}
+    </View>
+  );
+}
+
+function Arrow({ direction, onPress }: { direction: -1 | 1; onPress: () => void }) {
   const Icon = direction === 1 ? ChevronRightIcon : ChevronLeftIcon;
   return (
     <Pressable
@@ -73,10 +79,7 @@ function Arrow({
       }
       accessibilityRole='button'
       android_ripple={{ borderless: true, color: colors.ripple, radius: 22 }}
-      onPress={() => {
-        tick();
-        onPress(direction);
-      }}
+      onPress={onPress}
       style={styles.arrow}
     >
       <Icon color={colors.muted} size={18} />
@@ -180,7 +183,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     paddingBottom: 6,
   },
-  days: { flex: 1, flexDirection: 'row', gap: 3 },
+  days: { flexDirection: 'row', gap: 3 },
   fill: { height: '100%' },
   future: { opacity: 0.5 },
   number: { fontVariant: ['tabular-nums'] },
@@ -191,6 +194,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
+  pager: { flex: 1 },
   progress: {
     backgroundColor: 'rgba(148, 163, 184, 0.2)',
     borderRadius: radius.pill,

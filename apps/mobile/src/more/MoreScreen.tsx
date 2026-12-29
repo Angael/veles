@@ -17,7 +17,7 @@ import { Btn } from '../ui/Btn';
 import { PressableScale } from '../ui/PressableScale';
 import { Screen } from '../ui/Screen';
 import { Txt } from '../ui/Txt';
-import { UpdateBanner } from '../ui/UpdateBanner';
+import { UpdateBanner } from '../updates/UpdateBanner';
 import { useRefresh } from '../ui/useRefresh';
 import { VersionInfo } from '../ui/VersionInfo';
 import { useToday } from '../useToday';
