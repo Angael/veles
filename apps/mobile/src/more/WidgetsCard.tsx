@@ -16,6 +16,11 @@ const WIDGETS: { description: string; label: string; name: WidgetName }[] = [
     name: 'CaloriesRing',
   },
   {
+    description: t({ en: 'kcal and a barcode scan button', pl: 'Kcal i przycisk skanowania kodu' }),
+    label: t({ en: 'Calories and scanner', pl: 'Kalorie i skaner' }),
+    name: 'CaloriesScan',
+  },
+  {
     description: t({
       en: 'kcal, macros with goals, add buttons',
       pl: 'Kcal, makro z celami i przyciski dodawania',
