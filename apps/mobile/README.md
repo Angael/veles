@@ -44,11 +44,11 @@ apps/mobile/scripts/emulator.sh        # emulator, app, live reload, signed in a
 
 ## Look at the widgets in a browser
 
-The app can run in a desktop browser with small stand-ins for the native parts (`preview`). It shows layout and logic, not the camera, keyboard, or speed.
+All widgets on one page, in a desktop browser, with small stand-ins for the native parts (`preview`). For the app itself, use the emulator.
 
 ```sh
 EXPO_OVERRIDE_METRO_CONFIG=preview/metro.config.js npx expo start --port 8099
 ```
 
-- App: `/apps/mobile/index.bundle?platform=web&dev=true`. All widgets on one page: `/apps/mobile/preview/widgets.bundle?platform=web&dev=true`. Load the bundle in an empty HTML page with a `<div id="root">`.
+- Page: `/apps/mobile/preview/widgets.bundle?platform=web&dev=true`. Load the bundle in an empty HTML page with a `<div id="root">`.
 - `assets/widget-*.png` are pictures of that widget page; the Android widget list shows them.
