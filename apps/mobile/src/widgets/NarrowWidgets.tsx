@@ -14,7 +14,7 @@ export type FullDayProps = DayProps & { extras?: boolean };
 type RingProps = { day: WidgetDay; size: number };
 
 /** kcal in a ring; a small ring keeps only the number. */
-function Ring({ day: { goal, totals }, size }: RingProps) {
+export function Ring({ day: { goal, totals }, size }: RingProps) {
   const scale = size / 140;
   const details = size >= 84;
   const number = details ? 32 * scale : size * 0.28;
@@ -117,6 +117,31 @@ export function MiniWidget({ day, height, width }: DayProps) {
   );
 }
 
+type KcalBarProps = { day: WidgetDay; width: number };
+
+/** Eaten kcal above the goal bar, for places too low for a ring. */
+export function KcalBar({ day: { goal, totals }, width }: KcalBarProps) {
+  // The eaten number must stay whole, so a very narrow place drops the goal, not the digits.
+  const tight = width < 96;
+  return (
+    <FlexWidget style={{ flexGap: 6, width }}>
+      <FlexWidget style={{ alignItems: 'flex-end', flexDirection: 'row', width }}>
+        <Label color={colors.textStrong} size={tight ? 18 : 22} weight='SemiBold'>
+          {formatWhole(totals.kcal)}
+        </Label>
+        {tight ? null : (
+          <Label color={colors.mutedStrong} size={11} style={{ paddingBottom: 3 }}>
+            {goal ? ` / ${formatWhole(goal.kcal)}` : ' kcal'}
+          </Label>
+        )}
+      </FlexWidget>
+      {goal ? (
+        <Bar color={colors.accent} goal={goal.kcal} height={6} value={totals.kcal} width={width} />
+      ) : null}
+    </FlexWidget>
+  );
+}
+
 /** Two or three cells wide and one high: kcal, the bar, and the macros when they fit. */
 export function SmallWidget({ day, height, width }: DayProps) {
   const { goal, totals } = day;
@@ -128,17 +153,7 @@ export function SmallWidget({ day, height, width }: DayProps) {
       padding={padding}
       style={{ flexGap: 6, justifyContent: 'center' }}
     >
-      <FlexWidget style={{ alignItems: 'flex-end', flexDirection: 'row', width: inner }}>
-        <Label color={colors.textStrong} size={22} weight='SemiBold'>
-          {formatWhole(totals.kcal)}
-        </Label>
-        <Label color={colors.mutedStrong} size={11} style={{ paddingBottom: 3 }}>
-          {goal ? ` / ${formatWhole(goal.kcal)}` : ' kcal'}
-        </Label>
-      </FlexWidget>
-      {goal ? (
-        <Bar color={colors.accent} goal={goal.kcal} height={6} value={totals.kcal} width={inner} />
-      ) : null}
+      <KcalBar day={day} width={inner} />
       {goal && height >= 104 ? (
         <Label color={leftColor(totals.kcal, goal.kcal)} size={11} weight='Medium'>
           {leftText(totals.kcal, goal.kcal)}

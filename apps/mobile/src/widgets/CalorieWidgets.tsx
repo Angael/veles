@@ -11,6 +11,7 @@ import {
   SmallWidget,
 } from './NarrowWidgets';
 import { ExtraColumns, MacroColumns } from './Nutrients';
+import { ScanWidget } from './ScanWidget';
 import type { WidgetDay, WidgetState } from './widgetDay';
 import { Bar, describeDay, Frame, Label, leftColor, leftText } from './widgetParts';
 
@@ -120,6 +121,7 @@ function MessageWidget({ status, width }: MessageProps) {
 /** Names as in `app.json`. An added widget keeps its name for life, so do not rename them. */
 export const WIDGET_NAMES = [
   'CaloriesRing',
+  'CaloriesScan',
   'CaloriesDay',
   'CaloriesDetails',
   'CaloriesStrip',
@@ -129,6 +131,7 @@ export type WidgetName = (typeof WIDGET_NAMES)[number];
 
 /** The launcher can give a widget any size, so the size decides the layout before its kind does. */
 function dayLayout(name: string, { height, width }: SizeProps) {
+  if (name === 'CaloriesScan') return ScanWidget;
   const isRing = name === 'CaloriesRing';
   if (width < 100) return MiniWidget;
   if (width < 210) {

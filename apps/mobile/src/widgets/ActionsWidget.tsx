@@ -4,7 +4,9 @@ import { colors } from '../theme';
 import { Frame, Label, openLink } from './widgetParts';
 import { iconSvg, type WidgetIcon } from './widgetSvg';
 
-const ACTIONS: { icon: WidgetIcon; label: string; short: string }[] = [
+type Action = { icon: WidgetIcon; label: string; short: string };
+
+const ACTIONS: Action[] = [
   {
     icon: 'search',
     label: t({ en: 'Search food', pl: 'Szukaj jedzenia' }),
@@ -31,38 +33,49 @@ const GAP = 6;
 /** Smallest button that a thumb can hit. */
 const MIN_BUTTON = 36;
 
+type ActionButtonProps = { height: number; icon: WidgetIcon; width: number };
+
+/** One way to add food. The name is below the icon, beside it in a low wide button, or left out. */
+export function ActionButton({ height, icon, width }: ActionButtonProps) {
+  const action = ACTIONS.find((item) => item.icon === icon);
+  const beside = width >= 90 && width > height * 1.5;
+  const showLabel = beside || (height >= 46 && width >= 50);
+  return (
+    <FlexWidget
+      {...openLink(icon)}
+      accessibilityLabel={action?.label}
+      style={{
+        alignItems: 'center',
+        backgroundColor: '#1c2a36',
+        borderRadius: 14,
+        flexDirection: beside ? 'row' : 'column',
+        flexGap: beside ? 7 : 3,
+        height,
+        justifyContent: 'center',
+        width,
+      }}
+    >
+      <SvgWidget style={{ height: 20, width: 20 }} svg={iconSvg(icon)} />
+      {action && showLabel ? (
+        <Label color={colors.text} size={beside ? 13 : 11} weight='Medium'>
+          {action.short}
+        </Label>
+      ) : null}
+    </FlexWidget>
+  );
+}
+
 type ActionButtonsProps = { columns?: number; height: number; rows?: number; width: number };
 
 /** Ways to add food; each opens its screen at once. `height` is of one button. */
 export function ActionButtons({ columns = 4, height, rows = 1, width }: ActionButtonsProps) {
   const button = Math.floor((width - GAP * (columns - 1)) / columns);
-  const showLabels = height >= 46 && button >= 50;
   return (
     <FlexWidget style={{ flexGap: GAP, width }}>
       {Array.from({ length: rows }, (_, row) => (
         <FlexWidget key={row} style={{ flexDirection: 'row', flexGap: GAP, width }}>
-          {ACTIONS.slice(row * columns, (row + 1) * columns).map(({ icon, label, short }) => (
-            <FlexWidget
-              {...openLink(icon)}
-              accessibilityLabel={label}
-              key={icon}
-              style={{
-                alignItems: 'center',
-                backgroundColor: '#1c2a36',
-                borderRadius: 14,
-                flexGap: 3,
-                height,
-                justifyContent: 'center',
-                width: button,
-              }}
-            >
-              <SvgWidget style={{ height: 20, width: 20 }} svg={iconSvg(icon)} />
-              {showLabels ? (
-                <Label color={colors.text} size={11} weight='Medium'>
-                  {short}
-                </Label>
-              ) : null}
-            </FlexWidget>
+          {ACTIONS.slice(row * columns, (row + 1) * columns).map(({ icon }) => (
+            <ActionButton height={height} icon={icon} key={icon} width={button} />
           ))}
         </FlexWidget>
       ))}

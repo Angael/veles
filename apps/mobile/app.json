@@ -2,7 +2,7 @@
   "expo": {
     "name": "Veles",
     "slug": "veles",
-    "version": "0.6.1",
+    "version": "0.7.0",
     "platforms": ["android"],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -104,6 +104,21 @@
               "maxResizeWidth": "600dp",
               "maxResizeHeight": "600dp",
               "previewImage": "./assets/widget-CaloriesRing.png",
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000,
+              "widgetCategory": "home_screen"
+            },
+            {
+              "name": "CaloriesScan",
+              "label": "Veles: kalorie i skaner",
+              "description": "Kalorie i skanowanie kodu kreskowego",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 2,
+              "maxResizeWidth": "600dp",
+              "maxResizeHeight": "600dp",
+              "previewImage": "./assets/widget-CaloriesScan.png",
               "resizeMode": "horizontal|vertical",
               "updatePeriodMillis": 1800000,
               "widgetCategory": "home_screen"

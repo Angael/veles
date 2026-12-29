@@ -15,7 +15,14 @@ const day = (kcal: number, protein: number, fat: number, carbs: number): WidgetS
 const good = day(1240, 104, 48, 121);
 const over = day(2210, 93, 71, 259);
 
-const NAMES = ['CaloriesRing', 'CaloriesDay', 'CaloriesDetails', 'CaloriesStrip', 'AddFood'];
+const NAMES = [
+  'CaloriesRing',
+  'CaloriesScan',
+  'CaloriesDay',
+  'CaloriesDetails',
+  'CaloriesStrip',
+  'AddFood',
+];
 
 /** One to five columns and one to three rows of a Galaxy S25+ home screen, and a smaller grid. */
 const SIZES = [
@@ -35,6 +42,7 @@ const SIZES = [
   [172, 100],
   [250, 60],
   [360, 192],
+  [172, 192],
 ] as const;
 
 const samples = NAMES.flatMap((name) =>
