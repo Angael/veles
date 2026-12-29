@@ -43,6 +43,8 @@ export const ExerciseCard = memo(function ExerciseCard({
   reorder,
 }: Props) {
   const [menu, setMenu] = useState<'main' | 'history' | 'rest' | 'measure' | 'name' | null>(null);
+  // Keep Android in charge of the cursor and whitespace while autosave returns trimmed notes.
+  const [noteAtFocus, setNoteAtFocus] = useState<string | null>(null);
   const { id, name, exerciseId, measure, restSeconds, previousNote } = slot;
   const numbers = workingSetNumbers(slot.sets);
   const close = () => setMenu(null);
@@ -101,7 +103,10 @@ export const ExerciseCard = memo(function ExerciseCard({
       <TextInput
         multiline
         maxLength={2000}
-        value={slot.note}
+        defaultValue={noteAtFocus ?? undefined}
+        value={noteAtFocus === null ? slot.note : undefined}
+        onFocus={() => setNoteAtFocus(slot.note)}
+        onBlur={() => setNoteAtFocus(null)}
         placeholder={
           previousNote
             ? t({ en: `Last time: ${previousNote}`, pl: `Ostatnio: ${previousNote}` })
