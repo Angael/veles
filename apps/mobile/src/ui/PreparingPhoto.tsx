@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
   Easing,
-  FadeOut,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,

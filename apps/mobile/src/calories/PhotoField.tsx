@@ -9,8 +9,8 @@ import { t } from '../i18n';
 import { colors, radius, space } from '../theme';
 import { Btn } from '../ui/Btn';
 import { Field } from '../ui/Field';
-import { pickPhotos } from '../ui/photos';
-import { PickedImage, PreparingPhoto } from '../ui/PreparingPhoto';
+import { type PickedPhoto, pickPhotos } from '../ui/photos';
+import { PickedImage } from '../ui/PreparingPhoto';
 import type { ImageChange } from './foodLogs.query';
 
 type PhotoFieldProps = {
@@ -50,14 +50,7 @@ export function PhotoField({
     <Field hint={hint} label={t({ en: 'Photo', pl: 'Zdjęcie' })}>
       <View style={styles.box}>
         <View style={styles.preview}>
-          {shown && value.photo ? (
-            <PickedImage key={shown} photo={value.photo} />
-          ) : shown ? (
-            <Image contentFit='cover' source={shown} style={StyleSheet.absoluteFill} />
-          ) : (
-            <ImageIcon color={colors.mutedStrong} size={26} strokeWidth={1.6} />
-          )}
-          {preparing ? <PreparingPhoto uri={preparing} /> : null}
+          <Preview existingUrl={shown} photo={preparing ? { preview: preparing } : value.photo} />
         </View>
         <View style={styles.actions}>
           {allowUpload || !shown ? (
@@ -96,6 +89,20 @@ export function PhotoField({
       </View>
     </Field>
   );
+}
+
+function Preview({
+  existingUrl,
+  photo,
+}: {
+  existingUrl: string | null;
+  photo?: Partial<PickedPhoto>;
+}) {
+  if (photo) return <PickedImage key={photo.preview ?? photo.uri} photo={photo} />;
+  if (existingUrl) {
+    return <Image contentFit='cover' source={existingUrl} style={StyleSheet.absoluteFill} />;
+  }
+  return <ImageIcon color={colors.mutedStrong} size={26} strokeWidth={1.6} />;
 }
 
 const styles = StyleSheet.create({
