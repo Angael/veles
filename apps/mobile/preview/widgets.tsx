@@ -15,21 +15,36 @@ const day = (kcal: number, protein: number, fat: number, carbs: number): WidgetS
 const good = day(1240, 104, 48, 121);
 const over = day(2210, 93, 71, 259);
 
-/** Sizes of a Galaxy S25+ home screen, and smaller ones. */
-const samples: [name: string, width: number, height: number, state: WidgetState][] = [
-  ['CaloriesRing', 172, 192, good],
-  ['CaloriesRing', 150, 150, over],
-  ['CaloriesDay', 360, 192, good],
-  ['CaloriesDay', 320, 150, over],
-  ['CaloriesDetails', 360, 292, good],
-  ['CaloriesDetails', 320, 200, over],
-  ['CaloriesStrip', 360, 84, good],
-  ['CaloriesStrip', 320, 76, over],
-  ['AddFood', 360, 84, good],
-  ['AddFood', 300, 60, good],
-  ['CaloriesRing', 172, 100, { status: 'signedOut' }],
-  ['CaloriesDay', 172, 100, { status: 'noData' }],
-];
+const NAMES = ['CaloriesRing', 'CaloriesDay', 'CaloriesDetails', 'CaloriesStrip', 'AddFood'];
+
+/** One to five columns and one to three rows of a Galaxy S25+ home screen, and a smaller grid. */
+const SIZES = [
+  [62, 115],
+  [62, 239],
+  [133, 115],
+  [133, 239],
+  [133, 363],
+  [204, 115],
+  [204, 239],
+  [275, 115],
+  [275, 239],
+  [275, 363],
+  [346, 239],
+  [50, 50],
+  [120, 56],
+  [172, 100],
+  [250, 60],
+  [360, 192],
+] as const;
+
+const samples = NAMES.flatMap((name) =>
+  SIZES.map(([width, height], index) => ({
+    height,
+    name,
+    state: index % 2 === 0 ? over : good,
+    width,
+  })),
+);
 
 /** All home screen widgets on one page, to check how they look without a phone. */
 function WidgetSamples() {
@@ -43,10 +58,10 @@ function WidgetSamples() {
         padding: 14,
       }}
     >
-      {samples.map(([name, width, height, state]) => (
+      {samples.map(({ height, name, state, width }) => (
         <View
           key={`${name}-${width}-${height}`}
-          nativeID={`${name}-${width}`}
+          nativeID={`${name}-${width}-${height}`}
           style={{ height, width }}
         >
           {drawWidget(name, state, { height, width })}
