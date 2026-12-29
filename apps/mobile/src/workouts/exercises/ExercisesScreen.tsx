@@ -147,7 +147,7 @@ function Editor({ exercise, close }: { exercise: Exercise; close: () => void }) 
     <>
       <Sheet open onClose={close} title={t({ en: 'Edit exercise', pl: 'Edytuj ćwiczenie' })}>
         <Field label={t({ en: 'Name', pl: 'Nazwa' })}>
-          <TextField value={name} onChangeText={setName} maxLength={200} />
+          <TextField defaultValue={exercise.name} onChangeText={setName} maxLength={200} />
         </Field>
         <MeasurePicker value={measure} onChange={setMeasure} />
         <Field label={t({ en: 'Rest timer', pl: 'Czas przerwy' })}>

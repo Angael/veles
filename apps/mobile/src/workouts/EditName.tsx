@@ -25,11 +25,16 @@ export function EditName({ title, name, description, onClose, save }: Props) {
   return (
     <Sheet open title={title} onClose={onClose}>
       <Field label={t({ en: 'Name', pl: 'Nazwa' })}>
-        <TextField autoFocus value={value} onChangeText={setValue} maxLength={200} />
+        <TextField autoFocus defaultValue={name} onChangeText={setValue} maxLength={200} />
       </Field>
       {description !== undefined ? (
         <Field label={t({ en: 'Description (optional)', pl: 'Opis (opcjonalnie)' })}>
-          <TextField multiline maxLength={2000} value={detail} onChangeText={setDetail} />
+          <TextField
+            multiline
+            maxLength={2000}
+            defaultValue={description}
+            onChangeText={setDetail}
+          />
         </Field>
       ) : null}
       <Btn
