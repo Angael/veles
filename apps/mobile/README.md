@@ -26,6 +26,7 @@ Both kinds reach the phone without the owner:
 - `@/` points to `apps/web/src`. Import types freely. Import code only from small pure files; React, `date-fns`, and `arktype` do not belong in the app bundle.
 - `src/widgets`: home screen widgets, drawn with `react-native-android-widget`. Their names in `app.json` must not change: a placed widget keeps its name. A calorie change in the app redraws them, and Android asks for new data about every 30 minutes.
 - `src/ui/Pager.tsx`: pages that follow the finger, for calendars.
+- A user can resize every widget to any size, also one cell. `dayLayout()` picks the layout from the size; check all sizes on the widget page below.
 - `veles://` links open screens directly, for example from a widget. See `linking` in `src/navigation/RootNavigator.tsx`.
 - Confirm with `confirm()` and show menus with `Menu`, not with system dialogs.
 - Hermes asks Android's Java code for each `localeCompare` and `normalize`, which is very slow in loops. `src/fastText.ts` replaces them. Create `Intl` formatters once and reuse them (`src/i18n.ts`).
