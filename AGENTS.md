@@ -7,13 +7,19 @@
 - Display kcal as a distinct energy metric, never grouped on the same row with macros; group macros together in this order: protein, fat, carbs.
 - Generated files are exempt and must not be hand-edited.
 - Skip adding tests unless user tells you to write them
-- Current major experiment: Veles as an Android app with Expo. Read and follow https://github.com/Angael/veles/issues/367 before any work on it.
+- Veles has two clients: the web app and the native Android app in `apps/mobile` (Expo). Read https://github.com/Angael/veles/issues/367 and `apps/mobile/README.md` before work on the Android app.
 
 ## Commands
 - Fresh checkout or worktree: run `pnpm install --frozen-lockfile` first; `pnpm check:fix` fails without `node_modules`.
 - Full gate: `pnpm check:fix` (format, lint, CSS lint, typecheck, tests).
 - Single web test file: `pnpm --filter @veles/web test -- <path relative to apps/web>`. Vitest is not installed at the root, so root `pnpm exec vitest` fails.
 - Typecheck one package: `pnpm --filter <@veles/web|@veles/mobile|@veles/worker|@veles/db|@veles/preview> typecheck`.
+
+## Web and Android parity
+- Both clients have the same features and logic. When you add, change, or remove a user-facing feature in one, do the same in the other in the same PR, or say in the PR what is missing and why.
+- The layout and wording match, but each client uses its own native patterns. The Android app may have extra phone features, such as widgets, gestures, and the rest timer notification.
+- A new or changed server function that the app needs goes to `apps/web/src/pages/mobile-app/appFunctions.ts`. Installed apps are older than the server: keep inputs and results compatible.
+- Test Android changes in the local emulator (`apps/mobile/scripts/emulator.sh`). Build APKs locally (`apps/mobile/scripts/build-apk.sh`). Expo cloud builds and emulators in GitHub Actions are the last resort: they are slow and limited.
 
 ## CI/CD
 - Avoid GitHub Actions and GitHub CI/CD for sensitive prod workflows; this repo is public

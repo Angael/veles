@@ -1,14 +1,14 @@
-import { Image } from 'expo-image';
 import CameraIcon from 'lucide-react-native/icons/camera';
 import ImagesIcon from 'lucide-react-native/icons/images';
 import XIcon from 'lucide-react-native/icons/x';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { t } from '../i18n';
 import { colors, radius, space } from '../theme';
 import { Btn } from './Btn';
 import { Field } from './Field';
 import { type PickedPhoto, pickPhotos } from './photos';
+import { PickedImage } from './PreparingPhoto';
 
 /** A new photo, or one that the server already has (`id`). */
 export type FormPhoto = PickedPhoto & { id?: string };
@@ -28,13 +28,17 @@ export function PhotosField({
   onChange,
   photos,
 }: PhotosFieldProps) {
+  /** Photos that were just chosen and are still being made smaller. */
+  const [preparing, setPreparing] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const left = max - photos.length;
+  const tiles: Partial<FormPhoto>[] = [...photos, ...preparing.map((preview) => ({ preview }))];
 
   async function add(source: 'camera' | 'gallery') {
     setBusy(true);
-    const picked = await pickPhotos({ limit: left, source });
+    const picked = await pickPhotos({ limit: left, onPicked: setPreparing, source });
     setBusy(false);
+    setPreparing([]);
     if (picked.length > 0) onChange([...photos, ...picked]);
   }
 
@@ -44,35 +48,33 @@ export function PhotosField({
       label={label}
     >
       <View style={styles.box}>
-        {photos.length > 0 || busy ? (
+        {tiles.length > 0 ? (
           <View style={styles.grid}>
-            {photos.map((photo, index) => (
-              <View key={photo.uri} style={styles.thumb}>
-                <Image
-                  accessibilityLabel={t({ en: `Photo ${index + 1}`, pl: `Zdjęcie ${index + 1}` })}
-                  contentFit='cover'
-                  source={photo.uri}
-                  style={styles.image}
-                />
-                <Pressable
-                  accessibilityLabel={t({
-                    en: `Remove photo ${index + 1}`,
-                    pl: `Usuń zdjęcie ${index + 1}`,
-                  })}
-                  accessibilityRole='button'
-                  hitSlop={10}
-                  onPress={() => onChange(photos.filter((item) => item !== photo))}
-                  style={styles.remove}
-                >
-                  <XIcon color='#ffffff' size={16} strokeWidth={2.4} />
-                </Pressable>
+            {tiles.map((photo, index) => (
+              // The same key before and after preparing, so the photo does not blink.
+              <View key={photo.preview ?? photo.uri} style={styles.thumb}>
+                <View style={styles.frame}>
+                  <PickedImage
+                    label={t({ en: `Photo ${index + 1}`, pl: `Zdjęcie ${index + 1}` })}
+                    photo={photo}
+                  />
+                </View>
+                {photo.uri ? (
+                  <Pressable
+                    accessibilityLabel={t({
+                      en: `Remove photo ${index + 1}`,
+                      pl: `Usuń zdjęcie ${index + 1}`,
+                    })}
+                    accessibilityRole='button'
+                    hitSlop={10}
+                    onPress={() => onChange(photos.filter((item) => item !== photo))}
+                    style={styles.remove}
+                  >
+                    <XIcon color='#ffffff' size={16} strokeWidth={2.4} />
+                  </Pressable>
+                ) : null}
               </View>
             ))}
-            {busy ? (
-              <View style={[styles.thumb, styles.busy]}>
-                <ActivityIndicator color={colors.accent} />
-              </View>
-            ) : null}
           </View>
         ) : null}
         <View style={styles.actions}>
@@ -111,9 +113,9 @@ const styles = StyleSheet.create({
     gap: space.sm,
     padding: space.sm,
   },
-  busy: { alignItems: 'center', backgroundColor: colors.inset, justifyContent: 'center' },
+  /** Gives the tile its size: with only absolute children it gets no width. */
+  frame: { aspectRatio: 3 / 4, width: '100%' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  image: { height: '100%', width: '100%' },
   remove: {
     alignItems: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.66)',
@@ -125,5 +127,5 @@ const styles = StyleSheet.create({
     top: 5,
     width: 28,
   },
-  thumb: { aspectRatio: 3 / 4, borderRadius: radius.sm, overflow: 'hidden', width: '31.5%' },
+  thumb: { borderRadius: radius.sm, overflow: 'hidden', width: '31.5%' },
 });

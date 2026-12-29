@@ -28,13 +28,27 @@ Run these commands in `apps/mobile`. Log in once with `npx eas-cli@28.5.0 login`
 - The JavaScript engine (Hermes) misses some new functions, such as `Array.prototype.toSorted` and `Intl.PluralRules`. See `src/polyfills.ts`.
 - To use a local server, start Expo with `EXPO_PUBLIC_API_URL=http://<PC address>:3000`.
 
-## Look at the app without a phone
+## Run the app in an emulator
 
-The app can run in a desktop browser with small stand-ins for the native parts (`preview`). It shows layout and logic, not the camera, keyboard, or speed.
+An emulator is an Android phone inside the PC. Use it instead of cloud builds; it needs the Android SDK, JDK 17, and `pnpm dev` with the development database.
+
+```sh
+pnpm dev                               # in the repository root
+apps/mobile/scripts/emulator.sh        # emulator, app, live reload, signed in as the development user
+```
+
+- JavaScript changes show at once. After a native change (library, Kotlin, `app.json`) run it with `REBUILD=1`.
+- A second checkout can run its own emulator: `scripts/emulator.sh veles2 8082 5556`. One emulator uses about 4 GB of memory; stop it with `adb -s emulator-5556 emu kill`.
+- Screenshot: `adb exec-out screencap -p > shot.png`. Texts and positions on the screen: `adb shell uiautomator dump`.
+- The emulator is slow and draws without a graphics card. Judge speed and gestures on the phone.
+
+## Look at the widgets in a browser
+
+All widgets on one page, in a desktop browser, with small stand-ins for the native parts (`preview`). For the app itself, use the emulator.
 
 ```sh
 EXPO_OVERRIDE_METRO_CONFIG=preview/metro.config.js npx expo start --port 8099
 ```
 
-- App: `/apps/mobile/index.bundle?platform=web&dev=true`. All widgets on one page: `/apps/mobile/preview/widgets.bundle?platform=web&dev=true`. Load the bundle in an empty HTML page with a `<div id="root">`.
+- Page: `/apps/mobile/preview/widgets.bundle?platform=web&dev=true`. Load the bundle in an empty HTML page with a `<div id="root">`.
 - `assets/widget-*.png` are pictures of that widget page; the Android widget list shows them.

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Veles",
     "slug": "veles",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "platforms": ["android"],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -84,13 +84,6 @@
         }
       ],
       [
-        "expo-camera",
-        {
-          "recordAudioAndroid": false,
-          "barcodeScannerEnabled": true
-        }
-      ],
-      [
         "react-native-android-widget",
         {
           "fonts": [
@@ -162,7 +155,8 @@
           ]
         }
       ],
-      "./plugins/withDarkCalendar"
+      "./plugins/withDarkCalendar",
+      "./plugins/withShortcuts"
     ],
     "extra": {
       "eas": {

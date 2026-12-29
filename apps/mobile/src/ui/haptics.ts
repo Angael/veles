@@ -13,3 +13,7 @@ export function longPressFeedback() {
 export function successFeedback() {
   void Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Confirm).catch(() => undefined);
 }
+
+export function errorFeedback() {
+  void Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Reject).catch(() => undefined);
+}

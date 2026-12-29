@@ -1,6 +1,6 @@
 import type { AppFunctions } from '@/pages/mobile-app/appFunctions';
 import { locale, t } from '../i18n';
-import { API_URL } from './config';
+import { API_URL, DEV_COOKIE } from './config';
 import { markSignedOut } from './session';
 
 type Name = keyof AppFunctions;
@@ -22,7 +22,7 @@ export async function callApi<N extends Name>(name: N, data: ApiInput<N>): Promi
   const isUpload = data instanceof FormData;
   const headers: Record<string, string> = {
     'Accept-Language': locale,
-    Cookie: await authClient.getCookie(),
+    Cookie: DEV_COOKIE ?? (await authClient.getCookie()),
     'x-veles-app': '1',
   };
   // For a form, `fetch` writes the content type itself, with the boundary between the parts.

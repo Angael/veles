@@ -10,7 +10,7 @@ import { Btn } from '../ui/Btn';
 import { Screen } from '../ui/Screen';
 import { TextField } from '../ui/TextField';
 import { useToday } from '../useToday';
-import { openAddFood } from './addFood';
+import { openAddFood, useAddFoodState } from './addFood';
 import { ScreenBarcodeCamera } from './BarcodeCamera';
 import { useLookupBarcodeMutation } from './foods.query';
 import { LookupNotice } from './LookupNotice';
@@ -21,11 +21,12 @@ export function ScanFoodScreen({ route }: ScreenProps<'ScanFood'>) {
   const date = route.params?.date ?? today;
   const insets = useSafeAreaInsets();
   const [typed, setTyped] = useState('');
+  const isAdding = useAddFoodState() !== null;
   const { mutateAsync } = useLookupBarcodeMutation();
   const { dismiss, lookup, lookupBarcode } = useBarcodeLookup(async (barcode) => {
     const result = await mutateAsync(barcode);
     if (result.status !== 'found') return false;
-    nav.toDiary(date);
+    // Over the scanner: saving goes to the diary, closing the sheet scans the next product.
     openAddFood(result.food, date);
     return true;
   });
@@ -35,6 +36,7 @@ export function ScanFoodScreen({ route }: ScreenProps<'ScanFood'>) {
       <KeyboardAvoidingView behavior='padding' style={styles.fill}>
         <View style={[styles.content, { paddingBottom: insets.bottom + space.sm }]}>
           <ScreenBarcodeCamera
+            covered={isAdding}
             notice={
               <LookupNotice
                 lookup={lookup}
@@ -44,7 +46,7 @@ export function ScanFoodScreen({ route }: ScreenProps<'ScanFood'>) {
               />
             }
             onScan={(barcode) => void lookupBarcode(barcode)}
-            paused={lookup.status !== 'idle'}
+            paused={isAdding || lookup.status !== 'idle'}
           />
           <View style={styles.manual}>
             <TextField

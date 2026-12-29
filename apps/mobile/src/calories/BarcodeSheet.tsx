@@ -19,6 +19,7 @@ export function BarcodeSheet({ onClose, onScan, open }: BarcodeSheetProps) {
     >
       <View style={styles.camera}>
         <BarcodeCamera
+          covered={!open}
           onScan={(barcode) => {
             onClose();
             onScan(barcode);

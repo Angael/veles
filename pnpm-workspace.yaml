@@ -66,6 +66,7 @@ overrides:
   ws: 8.23.1
   domutils: 4.1.0
   es-toolkit: 1.53.1
+  node-forge: 1.5.0
 
 auditConfig:
   ignoreGhsas:

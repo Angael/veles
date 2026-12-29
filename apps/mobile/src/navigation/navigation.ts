@@ -7,8 +7,11 @@ import {
 } from '@react-navigation/native';
 
 export type TabParams = {
+  Diary: undefined;
   Notes: undefined;
+  Recipes: undefined;
   Body: undefined;
+  Workouts: undefined;
   Calories: { date?: string } | undefined;
   More: undefined;
 };
@@ -51,6 +54,20 @@ export type RootParams = {
   NewNote: undefined;
   /** `query`: words from the search, shown in the checklist rows. */
   Note: { id: string; query?: string };
+
+  Exercises: undefined;
+  Routine: { id: string };
+  Workout: { id: string };
+  WorkoutHistory: undefined;
+  WorkoutStats: undefined;
+
+  Recipe: { id: string };
+  /** Without `id` it creates a recipe. */
+  RecipeForm: { id: string } | undefined;
+
+  DiaryEntry: { id: string };
+
+  Account: undefined;
 };
 
 type ScreenName = keyof RootParams;
@@ -67,8 +84,12 @@ export const nav = {
   },
   open<Name extends ScreenName>(name: Name, ...[params]: Params<Name>) {
     if (navigationRef.isReady()) {
-      navigationRef.dispatch(CommonActions.navigate({ name, params }));
+      navigationRef.dispatch(CommonActions.navigate(name, params));
     }
+  },
+  /** Opens a main section from any screen. */
+  toSection(screen: keyof TabParams) {
+    if (navigationRef.isReady()) navigationRef.dispatch(StackActions.popTo('Tabs', { screen }));
   },
   /** Closes every form above the diary and shows one day. */
   toDiary(date: string) {
