@@ -39,6 +39,7 @@ apps/mobile/scripts/emulator.sh        # emulator, app, live reload, signed in a
 
 - JavaScript changes show at once. After a native change (library, Kotlin, `app.json`) run it with `REBUILD=1`.
 - A second checkout can run its own emulator: `scripts/emulator.sh veles2 8082 5556`. One emulator uses about 4 GB of memory; stop it with `adb -s emulator-5556 emu kill`.
+- Before a new APK for the phone, run `scripts/test-release.sh` and open the changed screens. A release build removes unused code, so it can fail where a debug build works.
 - Screenshot: `adb exec-out screencap -p > shot.png`. Texts and positions on the screen: `adb shell uiautomator dump`.
 - The emulator is slow and draws without a graphics card. Judge speed and gestures on the phone.
 

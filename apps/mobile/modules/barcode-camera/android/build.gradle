@@ -9,6 +9,7 @@ version = '1.0.0'
 android {
   namespace "me.widacki.veles.barcodecamera"
   defaultConfig {
+    consumerProguardFiles 'consumer-rules.pro'
     versionCode 1
     versionName '1.0.0'
   }
