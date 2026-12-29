@@ -3,6 +3,7 @@ import { DEV_COOKIE } from './config';
 import { pickGoogleAccount } from './googleSignIn';
 import { jsonFile } from './jsonFile';
 import { clearFoodDrafts } from '../calories/foodDraft';
+import { forgetDiary } from '../diary/lockDiary';
 import { unsavedTexts } from '../notes/unsaved';
 import { clearSavedQueries } from './queryClient';
 
@@ -21,6 +22,7 @@ function setSignedIn(next: boolean) {
     clearSavedQueries();
     clearFoodDrafts();
     unsavedTexts.clear();
+    forgetDiary();
   }
   for (const listener of listeners) listener();
 }

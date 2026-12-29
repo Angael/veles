@@ -26,5 +26,11 @@ export function useSetShowExtraNutrientsMutation() {
         user ? { ...user, showExtraNutrients } : user,
       );
     },
+    // Offline there is no refetch to correct the switch.
+    onError: (_error, showExtraNutrients, _result, { client }) => {
+      client.setQueryData(sessionUserQueryOptions.queryKey, (user) =>
+        user ? { ...user, showExtraNutrients: !showExtraNutrients } : user,
+      );
+    },
   });
 }

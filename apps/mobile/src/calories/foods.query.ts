@@ -23,23 +23,11 @@ export function foodQueryOptions(id: string) {
   });
 }
 
-const recipesKey = ['recipes'] as const;
-
 export const recipesQueryOptions = queryOptions({
   queryFn: () => callApi('getRecipeLibrary', undefined),
-  queryKey: recipesKey,
+  queryKey: ['recipes'],
   staleTime: 30_000,
 });
-
-export function useCreateRecipeMutation() {
-  return useMutation({
-    meta: {
-      invalidate: [recipesKey],
-      success: t({ en: 'Recipe created', pl: 'Utworzono przepis' }),
-    },
-    mutationFn: (form: FormData) => callApi('createRecipe', form),
-  });
-}
 
 export type FoodValues = {
   barcode?: string;

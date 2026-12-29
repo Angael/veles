@@ -1,10 +1,30 @@
 import { getLocales } from 'expo-localization';
 import type { I18n } from '@/lib/i18n/I18nProvider';
+import { jsonFile } from './api/jsonFile';
 
 type Localized<T> = { en: T; pl: T };
+export type Locale = 'en' | 'pl';
 
-/** The app follows the phone language: Polish phones get Polish, all others get English. */
-export const locale = getLocales()[0].languageCode === 'pl' ? 'pl' : 'en';
+const languageFile = jsonFile('language.json');
+
+function readChosenLocale(): Locale | null {
+  const saved = languageFile.read();
+  return saved === 'en' || saved === 'pl' ? saved : null;
+}
+
+/** The language chosen in the settings; null follows the phone. */
+export const chosenLocale = readChosenLocale();
+/** Polish phones get Polish, all others get English. */
+export const phoneLocale: Locale = getLocales()[0].languageCode === 'pl' ? 'pl' : 'en';
+/** Fixed while the app runs, because many texts are read only once; see `account/language.ts`. */
+export const locale = chosenLocale ?? phoneLocale;
+
+/** Takes effect at the next start of the app's JavaScript. */
+export function saveChosenLocale(next: Locale | null) {
+  if (next) languageFile.write(next);
+  else languageFile.remove();
+}
+
 /** English dates stay day-first, as on the website. */
 const dateLocale = locale === 'pl' ? 'pl' : 'en-GB';
 
