@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import { uuid } from 'expo';
 import { Directory, File } from 'expo-file-system';
 import { useState } from 'react';
 import { pluralEn, pluralPl } from '@/lib/i18n/locale';
@@ -6,7 +7,12 @@ import { callApi } from '../api/callApi';
 import { t, toLocalDate } from '../i18n';
 import { showToast } from '../ui/toast';
 import { diaryQueryOptions } from './diary.query';
-import { createDiaryBackup, parseDiaryBackup, selectNewEntries } from './diaryBackup';
+import {
+  type BackupEntry,
+  createDiaryBackup,
+  parseDiaryBackup,
+  selectNewEntries,
+} from './diaryBackup';
 import { encryptDiaryEntry } from './diaryCrypto';
 import type { DiaryEntry } from './useDiaryEntries';
 
@@ -53,25 +59,17 @@ export function useExportDiaryMutation(entries: readonly DiaryEntry[]) {
   });
 }
 
-/** Saves one entry from a backup. An entry that got no text does not stay behind. */
-async function importEntry(
-  diaryKey: string,
-  { entryDate, markdown, title }: { entryDate: string; markdown: string; title: string },
-) {
-  const { id } = await callApi('createDiaryEntry', { entryDate });
-  try {
-    const ciphertext = await encryptDiaryEntry(diaryKey, id, { markdown, title });
-    await callApi('updateDiaryEntry', { ciphertext, entryDate, id });
-  } catch (error) {
-    await callApi('deleteDiaryEntry', { id }).catch(() => undefined);
-    throw error;
-  }
+/** Entries in one request: small enough for a slow mobile network. */
+const BATCH = 50;
+
+async function encryptEntry(diaryKey: string, { markdown, title, ...entry }: BackupEntry) {
+  const id = uuid.v4();
+  return { ...entry, ciphertext: await encryptDiaryEntry(diaryKey, id, { markdown, title }), id };
 }
 
 /**
- * Adds the entries of an export file that are not in the diary yet. They go one by one, oldest
- * first, so entries of one day keep their order. After an error the same file can be imported
- * again: it goes on with the missing entries.
+ * Adds the entries of an export file that are not in the diary yet, with their original times. After
+ * an error the same file can be imported again: it goes on with the missing entries.
  */
 export function useImportDiaryMutation(diaryKey: string, existing: readonly DiaryEntry[]) {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -89,10 +87,15 @@ export function useImportDiaryMutation(diaryKey: string, existing: readonly Diar
       if (picked.canceled) return null;
       const backup = parseDiaryBackup(await picked.result.text());
       const entries = selectNewEntries(existing, backup);
-      for (const [done, entry] of entries.entries()) {
+      for (let done = 0; done < entries.length; done += BATCH) {
         setProgress({ done, total: entries.length });
-        // oxlint-disable-next-line no-await-in-loop -- Keeps the order; see above.
-        await importEntry(diaryKey, entry);
+        // oxlint-disable-next-line no-await-in-loop -- One request at a time, for the progress.
+        await callApi('importDiaryEntries', {
+          // oxlint-disable-next-line no-await-in-loop
+          entries: await Promise.all(
+            entries.slice(done, done + BATCH).map((entry) => encryptEntry(diaryKey, entry)),
+          ),
+        });
       }
       return { imported: entries.length, skipped: backup.length - entries.length };
     },

@@ -5,6 +5,7 @@ import { jsonFile } from './jsonFile';
 import { clearFoodDrafts } from '../calories/foodDraft';
 import { forgetDiary } from '../diary/lockDiary';
 import { unsavedTexts } from '../notes/unsaved';
+import { restTimer } from '../workouts/rest/restTimer';
 import { clearSavedQueries } from './queryClient';
 
 const file = jsonFile('session.json');
@@ -23,6 +24,7 @@ function setSignedIn(next: boolean) {
     clearFoodDrafts();
     unsavedTexts.clear();
     forgetDiary();
+    restTimer.stop();
   }
   for (const listener of listeners) listener();
 }

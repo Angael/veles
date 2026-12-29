@@ -63,6 +63,7 @@ import {
   setupDiaryKey,
   updateDiaryEntry,
 } from '@/pages/diary/diary.api';
+import { importDiaryEntries } from '@/pages/diary/diaryBackup.api';
 import { getHomeDashboard } from '@/pages/home/home.api';
 import { addRecipeToNote, logRecipe } from '@/pages/recipes/recipeActions.api';
 import { getRecipeSourceLogs } from '@/pages/recipes/editor/recipeFromLogs.api';
@@ -201,6 +202,7 @@ export const appFunctions = {
   deleteDiaryEntry,
   getDiaryEntries,
   getDiaryEntryById,
+  importDiaryEntries,
   setupDiaryKey,
   updateDiaryEntry,
 

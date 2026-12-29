@@ -7,7 +7,13 @@ const MAX_ENTRIES = 5000;
 const MAX_TITLE_LENGTH = 160;
 const MAX_TEXT_LENGTH = 16_000;
 
-export type BackupEntry = { entryDate: string; markdown: string; title: string };
+export type BackupEntry = {
+  createdAt?: string;
+  entryDate: string;
+  markdown: string;
+  title: string;
+  updatedAt?: string;
+};
 
 /** Text of the export file, oldest entry first. */
 export function createDiaryBackup(entries: readonly DiaryEntry[]) {
@@ -43,7 +49,20 @@ function parseEntry(value: unknown): BackupEntry | null {
   if (typeof entryDate !== 'string' || !isDate(entryDate)) return null;
   if (typeof markdown !== 'string' || markdown.length > MAX_TEXT_LENGTH) return null;
   if (typeof title !== 'string' || title.length > MAX_TITLE_LENGTH) return null;
-  return { entryDate, markdown, title };
+  return {
+    createdAt: 'createdAt' in value ? readTime(value.createdAt) : undefined,
+    entryDate,
+    markdown,
+    title,
+    updatedAt: 'updatedAt' in value ? readTime(value.updatedAt) : undefined,
+  };
+}
+
+/** Full ISO time, or undefined: the server then uses the current time. */
+function readTime(value: unknown) {
+  if (typeof value !== 'string') return undefined;
+  const time = new Date(value);
+  return Number.isNaN(time.valueOf()) ? undefined : time.toISOString();
 }
 
 function readEntries(value: unknown): unknown[] | null {
@@ -77,7 +96,8 @@ export function parseDiaryBackup(json: string): BackupEntry[] {
   return entries;
 }
 
-const keyOf = ({ entryDate, markdown, title }: BackupEntry) =>
+type Content = Pick<BackupEntry, 'entryDate' | 'markdown' | 'title'>;
+const keyOf = ({ entryDate, markdown, title }: Content) =>
   JSON.stringify([entryDate, title, markdown]);
 
 /** Drops entries that already exist or repeat in the file, so importing twice changes nothing. */

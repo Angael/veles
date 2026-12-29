@@ -128,7 +128,9 @@ function DockItem({ active, icon: Icon, label, onLongPress, onPress }: DockItemP
         <Icon color={active ? colors.textStrong : colors.muted} size={20} strokeWidth={1.9} />
       </Animated.View>
       <Txt
+        adjustsFontSizeToFit
         maxFontSizeMultiplier={1.1}
+        minimumFontScale={0.8}
         numberOfLines={1}
         size={11}
         tone={active ? 'strong' : 'muted'}
