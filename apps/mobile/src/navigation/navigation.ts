@@ -84,7 +84,7 @@ export const nav = {
   },
   open<Name extends ScreenName>(name: Name, ...[params]: Params<Name>) {
     if (navigationRef.isReady()) {
-      navigationRef.dispatch(CommonActions.navigate({ name, params }));
+      navigationRef.dispatch(CommonActions.navigate(name, params));
     }
   },
   /** Opens a main section from any screen. */

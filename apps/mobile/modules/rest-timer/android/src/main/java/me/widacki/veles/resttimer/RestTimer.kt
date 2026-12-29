@@ -59,7 +59,15 @@ object RestTimer {
   var onScreen = false
 
   fun start(context: Context, rest: Rest) {
+    val now = System.currentTimeMillis()
+    val wasOver = (load(context)?.endsAt ?: 0) <= now
     save(context, rest)
+    if (rest.endsAt <= now) {
+      // "-15" went past the end. Android would delay an alarm in the past by about 5 seconds.
+      alarms(context).cancel(broadcast(context, ACTION_DONE))
+      if (!wasOver) finish(context)
+      return
+    }
     NotificationManagerCompat.from(context).cancel(DONE_ID)
     setAlarm(context, rest.endsAt)
     showCountdown(context, rest)
