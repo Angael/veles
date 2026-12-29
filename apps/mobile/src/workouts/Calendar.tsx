@@ -2,18 +2,17 @@ import { Day } from './CalendarDay';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import ChevronLeftIcon from 'lucide-react-native/icons/chevron-left';
 import ChevronRightIcon from 'lucide-react-native/icons/chevron-right';
-import { useEffect, useState } from 'react';
+import { memo, useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { FadeIn } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
 import type { WorkoutSummary } from '@/pages/workouts/workouts.server';
 import { callApi } from '../api/callApi';
 import { queryClient } from '../api/queryClient';
-import { addDays, formatDate, parseLocalDate, t, toLocalDate } from '../i18n';
+import { addDays, formatDate, t } from '../i18n';
 import { colors } from '../theme';
 import { Btn } from '../ui/Btn';
+import { monthIndex, monthStart, weekIndex, weekStart } from '../ui/calendarPages';
 import { tick } from '../ui/haptics';
+import { Pager } from '../ui/Pager';
 import { LoadState } from '../ui/States';
 import { Txt } from '../ui/Txt';
 import { useToday } from '../useToday';
@@ -21,15 +20,18 @@ import { compact } from './display';
 import { WorkoutRow } from './WorkoutRow';
 import { summariesKey } from './workouts.query';
 
-const monday = (date: string) => addDays(date, -((parseLocalDate(date).getDay() + 6) % 7));
-function month(date: string, offset = 0) {
-  const d = parseLocalDate(date);
-  d.setDate(1);
-  d.setMonth(d.getMonth() + offset);
-  return toLocalDate(d);
+/** One page: a week, or six fixed rows, so the list below stays still. */
+function pageStart(index: number, week: boolean) {
+  return week ? weekStart(index) : weekStart(weekIndex(monthStart(index)));
 }
-function calendar(start: string, week: boolean) {
-  const from = monday(start);
+
+function pageDays(index: number, week: boolean) {
+  const first = pageStart(index, week);
+  return Array.from({ length: week ? 7 : 42 }, (_, day) => addDays(first, day));
+}
+
+function calendar(index: number, week: boolean) {
+  const from = pageStart(index, week);
   const to = addDays(from, week ? 6 : 41);
   return queryOptions({
     queryKey: [...summariesKey, from, to],
@@ -37,54 +39,59 @@ function calendar(start: string, week: boolean) {
   });
 }
 
+/** Five years back and three months ahead. */
+function limits(today: string) {
+  const month = monthIndex(today);
+  return { first: monthStart(month - 60), last: addDays(monthStart(month + 4), -1) };
+}
+
 const duration = (rows: WorkoutSummary[]) =>
   rows.reduce((sum, row) => sum + (row.durationSeconds ?? 0), 0);
 
-/** Six fixed rows keep the agenda still while swiping months. Each page includes adjacent days. */
+/** Workouts by week or month; the pages follow the finger. Below is the chosen day. */
 export function Calendar({ week }: { week: boolean }) {
   const today = useToday();
   const [picked, select] = useState<string | null>(null);
   const date = picked ?? today;
-  const start = week ? monday(date) : month(date);
-  const first = monday(start);
-  const { data, error, refetch } = useQuery(calendar(start, week));
-  const days = Array.from({ length: week ? 7 : 42 }, (_, i) => addDays(first, i));
+  const toIndex = week ? weekIndex : monthIndex;
+  const index = toIndex(date);
+  const { data, error, refetch } = useQuery(calendar(index, week));
+  const firstDay = pageStart(index, week);
   const rows = data ?? [];
-  const current = week ? rows : rows.filter((row) => row.date.startsWith(start.slice(0, 7)));
+  const current = week ? rows : rows.filter((row) => monthIndex(row.date) === index);
   const chosen = rows.reduce<WorkoutSummary[]>(
     (list, row) => (row.date === date ? [row, ...list] : list),
     [],
   );
   const seconds = duration(current);
   const title = week
-    ? [first, addDays(first, 6)]
+    ? [firstDay, addDays(firstDay, 6)]
         .map((day) => formatDate(day, { day: 'numeric', month: 'short' }))
         .join(' – ')
-    : formatDate(start, { month: 'long', year: 'numeric' });
-  useEffect(() => {
-    for (const direction of [-1, 1])
-      void queryClient.prefetchQuery(
-        calendar(week ? addDays(start, direction * 7) : month(start, direction), week),
-      );
-  }, [start, week]);
-  const min = month(today, -60);
-  const max = month(today, 4);
-  const canGoBack = first > min;
-  const canGoForward = addDays(start, week ? 7 : 0) < max && (week || month(start, 1) < max);
-  function page(direction: number) {
-    if (direction < 0 ? !canGoBack : !canGoForward) return;
+    : formatDate(monthStart(index), { month: 'long', year: 'numeric' });
+  const { first, last } = limits(today);
+  const min = toIndex(first);
+  const max = toIndex(last);
+
+  function openPage(next: number) {
+    if (next < min || next > max) return;
     tick();
-    const next = week ? addDays(start, direction * 7) : month(start, direction);
-    const includes = (day: string) => (week ? monday(day) === next : month(day) === next);
+    const includes = (day: string) => toIndex(day) === next;
     const cached = queryClient.getQueryData(calendar(next, week).queryKey);
-    select(includes(today) ? null : (cached?.find((row) => includes(row.date))?.date ?? next));
+    const start = week ? weekStart(next) : monthStart(next);
+    select(includes(today) ? null : (cached?.find((row) => includes(row.date))?.date ?? start));
   }
-  const swipe = Gesture.Pan()
-    .activeOffsetX([-16, 16])
-    .failOffsetY([-12, 12])
-    .onEnd((e) => {
-      if (Math.abs(e.translationX) > 42) scheduleOnRN(page, e.translationX > 0 ? -1 : 1);
-    });
+
+  const pick = useCallback(
+    (day: string) => {
+      const range = limits(today);
+      if (day < range.first || day > range.last) return;
+      tick();
+      select(day === today ? null : day);
+    },
+    [today],
+  );
+
   return (
     <View style={{ gap: 10 }}>
       <View style={styles.row}>
@@ -105,47 +112,41 @@ export function Calendar({ week }: { week: boolean }) {
         ) : null}
         <Btn
           icon={ChevronLeftIcon}
-          disabled={!canGoBack}
+          disabled={index <= min}
           label={t({ en: 'Previous', pl: 'Wstecz' })}
           variant='ghost'
-          onPress={() => page(-1)}
+          onPress={() => openPage(index - 1)}
         />
         <Btn
           icon={ChevronRightIcon}
-          disabled={!canGoForward}
+          disabled={index >= max}
           label={t({ en: 'Next', pl: 'Dalej' })}
           variant='ghost'
-          onPress={() => page(1)}
+          onPress={() => openPage(index + 1)}
         />
       </View>
-      <GestureDetector gesture={swipe}>
-        <View>
-          <View style={styles.row}>
-            {days.slice(0, 7).map((day) => (
+      <View>
+        <View style={styles.row}>
+          {pageDays(index, week)
+            .slice(0, 7)
+            .map((day) => (
               <Txt key={day} size={12} tone='muted' style={styles.label}>
                 {formatDate(day, { weekday: 'short' })}
               </Txt>
             ))}
-          </View>
-          <Animated.View entering={FadeIn.duration(150)} key={start} style={styles.grid}>
-            {days.map((day) => (
-              <Day
-                key={day}
-                day={day}
-                outside={!week && month(day) !== start}
-                selected={day === date}
-                today={day === today}
-                onPress={() => {
-                  if (day < min || day >= max) return;
-                  tick();
-                  select(day === today ? null : day);
-                }}
-                rows={rows.filter((row) => row.date === day)}
-              />
-            ))}
-          </Animated.View>
         </View>
-      </GestureDetector>
+        <Pager
+          // Weeks and months count differently, so each has its own row of pages.
+          key={week ? 'week' : 'month'}
+          index={index}
+          max={max}
+          min={min}
+          onChange={openPage}
+          renderPage={(page) => (
+            <Page index={page} onPick={pick} selected={date} today={today} week={week} />
+          )}
+        />
+      </View>
       {!data ? <LoadState error={error} onRetry={refetch} /> : null}
       {chosen.map((row) => (
         <WorkoutRow key={row.id} workout={row} detailed />
@@ -160,6 +161,33 @@ export function Calendar({ week }: { week: boolean }) {
     </View>
   );
 }
+
+type PageProps = {
+  index: number;
+  onPick: (day: string) => void;
+  selected: string;
+  today: string;
+  week: boolean;
+};
+
+const Page = memo(function Page({ index, onPick, selected, today, week }: PageProps) {
+  const { data } = useQuery(calendar(index, week));
+  return (
+    <View style={styles.grid}>
+      {pageDays(index, week).map((day) => (
+        <Day
+          key={day}
+          day={day}
+          outside={!week && monthIndex(day) !== index}
+          selected={day === selected}
+          today={day === today}
+          onPress={() => onPick(day)}
+          rows={data?.filter((row) => row.date === day) ?? []}
+        />
+      ))}
+    </View>
+  );
+});
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },

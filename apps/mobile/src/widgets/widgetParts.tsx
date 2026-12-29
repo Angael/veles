@@ -7,9 +7,15 @@ import {
   TextWidget,
   type TextWidgetStyle,
 } from 'react-native-android-widget';
-import { formatWhole, t } from '../i18n';
+import { EXTRA_NUTRIENTS, type ExtraNutrient } from '@/lib/nutrition';
+import {
+  EXTRA_NUTRIENT_FRACTION_DIGITS,
+  EXTRA_NUTRIENT_LABELS,
+  EXTRA_NUTRIENT_SHORT_LABELS,
+} from '@/lib/nutritionLabels';
+import { formatNumber, formatWhole, t } from '../i18n';
 import { MACROS } from '../calories/macros';
-import { colors } from '../theme';
+import { colors, extraNutrientColors } from '../theme';
 import type { WidgetDay } from './widgetDay';
 import { barSvg, iconSvg, WIDGET_BACKGROUND, type WidgetIcon } from './widgetSvg';
 
@@ -83,12 +89,15 @@ export function Frame({ children, label, padding, style }: FrameProps) {
   );
 }
 
-export function describeDay({ goal, totals }: WidgetDay) {
+export function describeDay({ goal, totals }: WidgetDay, withExtras = false) {
   const kcal = goal
     ? `${formatWhole(totals.kcal)} / ${formatWhole(goal.kcal)} kcal`
     : `${formatWhole(totals.kcal)} kcal`;
   const macros = MACROS.map(({ key, label }) => `${label} ${formatWhole(totals[key] ?? 0)} g`);
-  return ['Veles', kcal, ...macros].join(', ');
+  const extras = EXTRA_NUTRIENTS.map(
+    (key) => `${t(EXTRA_NUTRIENT_LABELS[key])} ${formatExtra(key, totals[key] ?? 0)} g`,
+  );
+  return ['Veles', kcal, ...macros, ...(withExtras ? extras : [])].join(', ');
 }
 
 export function leftText(kcal: number, goal: number) {
@@ -104,17 +113,28 @@ export function Bar({ color, goal, height, value, width }: BarProps) {
   return <SvgWidget style={{ height, width }} svg={barSvg(width, height, color, value, goal)} />;
 }
 
-type MacroColumnsProps = { day: WidgetDay; showLabels: boolean; width: number };
+type NutrientColumn = {
+  color: `#${string}`;
+  format: (value: number) => string;
+  goal: number | null;
+  key: string;
+  label: string;
+  /** `max` turns red above the goal; `min` is a goal to reach, so more is never too much. */
+  limit?: 'max' | 'min';
+  value: number;
+};
 
-/** Protein, fat, and carbs side by side. Without room for names, their first letters stay. */
-export function MacroColumns({ day, showLabels, width }: MacroColumnsProps) {
+type ColumnsProps = { columns: NutrientColumn[]; showLabels: boolean; width: number };
+
+/** Three nutrients side by side. Without room for names, their first letters stay. */
+function NutrientColumns({ columns, showLabels, width }: ColumnsProps) {
   const gap = 12;
   const column = Math.floor((width - gap * 2) / 3);
   return (
     <FlexWidget style={{ flexDirection: 'row', flexGap: gap, width }}>
-      {MACROS.map(({ color, key, label }) => {
-        const value = day.totals[key] ?? 0;
-        const goal = day.goal?.[key] ?? null;
+      {columns.map(({ color, format, goal, key, label, limit, value }) => {
+        const over = limit === 'max' && goal !== null && value > goal;
+        const valueColor = showLabels ? colors.textStrong : color;
         return (
           <FlexWidget key={key} style={{ flexGap: 3, width: column }}>
             {showLabels ? (
@@ -123,21 +143,67 @@ export function MacroColumns({ day, showLabels, width }: MacroColumnsProps) {
               </Label>
             ) : null}
             <FlexWidget style={{ alignItems: 'flex-end', flexDirection: 'row' }}>
-              <Label color={showLabels ? colors.textStrong : color} size={14} weight='SemiBold'>
-                {showLabels ? formatWhole(value) : `${label.charAt(0)} ${formatWhole(value)}`}
+              <Label color={over ? colors.dangerStrong : valueColor} size={14} weight='SemiBold'>
+                {showLabels ? format(value) : `${label.charAt(0)} ${format(value)}`}
               </Label>
               <Label color={colors.mutedStrong} size={12}>
-                {goal === null ? ' g' : ` / ${formatWhole(goal)} g`}
+                {goal === null ? ' g' : ` / ${limit === 'min' ? '≥' : ''}${format(goal)} g`}
               </Label>
             </FlexWidget>
             {goal === null ? null : (
-              <Bar color={color} goal={goal} height={5} value={value} width={column} />
+              <Bar
+                color={color}
+                goal={goal}
+                height={5}
+                value={limit === 'min' ? Math.min(value, goal) : value}
+                width={column}
+              />
             )}
           </FlexWidget>
         );
       })}
     </FlexWidget>
   );
+}
+
+type DayColumnsProps = { day: WidgetDay; width: number };
+
+/** Protein, fat, and carbs. */
+export function MacroColumns({
+  day,
+  showLabels,
+  width,
+}: DayColumnsProps & { showLabels: boolean }) {
+  const columns = MACROS.map(({ color, key, label }) => ({
+    color,
+    format: (value: number) => formatWhole(value),
+    goal: day.goal?.[key] ?? null,
+    key,
+    label,
+    value: day.totals[key] ?? 0,
+  }));
+  return <NutrientColumns columns={columns} showLabels={showLabels} width={width} />;
+}
+
+function formatExtra(key: ExtraNutrient, value: number) {
+  return formatNumber(value, { maximumFractionDigits: EXTRA_NUTRIENT_FRACTION_DIGITS[key] });
+}
+
+/** Salt, saturated fat, and fiber. */
+export function ExtraColumns({ day, width }: DayColumnsProps) {
+  const columns = EXTRA_NUTRIENTS.map((key) => {
+    const label = t(EXTRA_NUTRIENT_SHORT_LABELS[key]);
+    return {
+      color: extraNutrientColors[key],
+      format: (value: number) => formatExtra(key, value),
+      goal: day.goal?.[key] ?? null,
+      key,
+      label: label.charAt(0).toUpperCase() + label.slice(1),
+      limit: key === 'fiber' ? ('min' as const) : ('max' as const),
+      value: day.totals[key] ?? 0,
+    };
+  });
+  return <NutrientColumns columns={columns} showLabels width={width} />;
 }
 
 const ACTIONS: { icon: WidgetIcon; label: string; short: string }[] = [

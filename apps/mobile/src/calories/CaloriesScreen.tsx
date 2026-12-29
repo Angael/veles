@@ -1,5 +1,5 @@
 import type { CalorieLog } from '@/pages/calories/calories.api';
-import { calorieWeekStart, productCountText } from '@/pages/calories/calorieHelpers';
+import { productCountText } from '@/pages/calories/calorieHelpers';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useQueryClient } from '@tanstack/react-query';
 import CalendarDaysIcon from 'lucide-react-native/icons/calendar-days';
@@ -15,11 +15,7 @@ import { LoadState } from '../ui/States';
 import { useRefresh } from '../ui/useRefresh';
 import { useToday } from '../useToday';
 import { AddMenu } from './AddMenu';
-import {
-  calorieDashboardKey,
-  calorieDashboardQueryOptions,
-  useCalorieDay,
-} from './dashboard.query';
+import { calorieDashboardKey, useCalorieDay } from './dashboard.query';
 import { DayLogs } from './DayLogs';
 import { DayNote } from './DayNote';
 import { DaySummary } from './DaySummary';
@@ -36,7 +32,7 @@ import { WeekStrip } from './WeekStrip';
 export function CaloriesScreen({ navigation, route }: BottomTabScreenProps<TabParams, 'Calories'>) {
   const today = useToday();
   const date = route.params?.date ?? today;
-  const { data, day, error, refetch } = useCalorieDay(date);
+  const { day, error, refetch } = useCalorieDay(date);
   const queryClient = useQueryClient();
   const deleteLogs = useDeleteLogsMutation();
   const refresh = useRefresh(() =>
@@ -61,18 +57,6 @@ export function CaloriesScreen({ navigation, route }: BottomTabScreenProps<TabPa
     setSelection([]);
     navigation.setParams({ date: next === today ? undefined : next });
   }
-
-  /** The previous week opens on its Sunday and the next one on its Monday: the nearest days. */
-  function shiftWeek(direction: -1 | 1) {
-    selectDay(addDays(calorieWeekStart(date), direction === -1 ? -1 : 7));
-  }
-
-  // The weeks next to this one are ready before the user swipes.
-  useEffect(() => {
-    for (const offset of [-7, 7]) {
-      void queryClient.prefetchQuery(calorieDashboardQueryOptions(addDays(date, offset)));
-    }
-  }, [date, queryClient]);
 
   // The selection bar takes the place of the dock, and Back closes it first.
   useEffect(() => {
@@ -143,13 +127,7 @@ export function CaloriesScreen({ navigation, route }: BottomTabScreenProps<TabPa
       scrollRef={scrollRef}
       title={t({ en: 'Calories', pl: 'Kalorie' })}
     >
-      <WeekStrip
-        date={date}
-        days={data?.days}
-        onSelect={selectDay}
-        onShiftWeek={shiftWeek}
-        today={today}
-      />
+      <WeekStrip date={date} onSelect={selectDay} today={today} />
       {day ? (
         <>
           <DaySwipe onSwipe={(direction) => selectDay(addDays(date, direction))}>

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Veles",
     "slug": "veles",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "platforms": ["android"],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -118,6 +118,21 @@
               "maxResizeWidth": "500dp",
               "maxResizeHeight": "320dp",
               "previewImage": "./assets/widget-CaloriesDay.png",
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000,
+              "widgetCategory": "home_screen"
+            },
+            {
+              "name": "CaloriesDetails",
+              "label": "Veles: szczegóły dnia",
+              "description": "Kalorie, makro, sól, tłuszcze nasycone, błonnik",
+              "minWidth": "250dp",
+              "minHeight": "180dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "maxResizeWidth": "500dp",
+              "maxResizeHeight": "420dp",
+              "previewImage": "./assets/widget-CaloriesDetails.png",
               "resizeMode": "horizontal|vertical",
               "updatePeriodMillis": 1800000,
               "widgetCategory": "home_screen"

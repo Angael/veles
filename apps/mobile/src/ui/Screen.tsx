@@ -51,7 +51,13 @@ export function Screen({
   return (
     <View style={styles.screen}>
       <PageBackground />
-      <View style={[styles.header, { paddingTop: insets.top + space.xs }]}>
+      <View
+        style={[
+          styles.header,
+          // Room for a button, so the page stays still when one appears.
+          { minHeight: insets.top + 60, paddingTop: insets.top + space.xs },
+        ]}
+      >
         {kind === 'task' ? (
           <Btn
             icon={ChevronLeftIcon}
@@ -108,7 +114,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: space.sm,
-    minHeight: 60,
     paddingBottom: space.xs,
     paddingHorizontal: space.sm,
   },
